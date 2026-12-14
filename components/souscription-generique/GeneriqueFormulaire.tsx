@@ -282,6 +282,37 @@ interface DropzoneGenProps {
   onDrop: (files: FileList) => void;
 }
 
+// FIX: validation fichier au niveau MODULE — DropzoneGen (hors composant)
+// l'appelait, elle était définie dans GeneriqueFormulaire => ReferenceError
+// 'validateFile is not defined' au premier upload (bloquait TOUTE souscription).
+const MAX_FILE_SIZE = 8 * 1024 * 1024; // 8 Mo
+
+function validateFile(file: File, accept: string): string | null {
+  if (file.size > MAX_FILE_SIZE) {
+    return `Le fichier "${file.name}" est trop lourd (max 8 Mo).`;
+  }
+  const acceptTypes = accept
+    .split(",")
+    .map((t) => t.trim().toLowerCase())
+    .filter(Boolean);
+  if (acceptTypes.length === 0) return null;
+  const mime = file.type.toLowerCase();
+  const nameLower = file.name.toLowerCase();
+  const matches = acceptTypes.some((t) => {
+    if (t.startsWith(".")) {
+      return nameLower.endsWith(t);
+    }
+    if (t.endsWith("/*")) {
+      return mime.startsWith(t.slice(0, -1));
+    }
+    return mime === t;
+  });
+  if (!matches) {
+    return `Le fichier "${file.name}" n'a pas un type accepté (${accept}).`;
+  }
+  return null;
+}
+
 function DropzoneGen({
   field,
   file,
@@ -455,7 +486,11 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
     try {
       const searchParams = new URLSearchParams(window.location.search);
       const urlPack = searchParams.get("pack");
-      if (urlPack && spec.packDetails && spec.packDetails[urlPack]) {
+      if (!urlPack) return;
+      // Le pack cliqué depuis la page tarif doit être présélectionné dans le
+      // formulaire — sinon le récapitulatif facture silencieusement le pack
+      // par défaut (bug constaté en recette : ?pack=national-business ignoré).
+      if (spec.packDetails?.[urlPack]) {
         const gamme = urlPack.startsWith("national-") ? "nationale" : "internationale";
         set("gamme", gamme);
         set("pack", urlPack);
@@ -729,34 +764,9 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
     return s;
   }
 
-  // ---------- Validation fichier côté client (taille + MIME) ----------
-  const MAX_FILE_SIZE = 8 * 1024 * 1024; // 8 Mo
-
-  function validateFile(file: File, accept: string): string | null {
-    if (file.size > MAX_FILE_SIZE) {
-      return `Le fichier "${file.name}" est trop lourd (max 8 Mo).`;
-    }
-    const acceptTypes = accept
-      .split(",")
-      .map((t) => t.trim().toLowerCase())
-      .filter(Boolean);
-    if (acceptTypes.length === 0) return null;
-    const mime = file.type.toLowerCase();
-    const nameLower = file.name.toLowerCase();
-    const matches = acceptTypes.some((t) => {
-      if (t.startsWith(".")) {
-        return nameLower.endsWith(t);
-      }
-      if (t.endsWith("/*")) {
-        return mime.startsWith(t.slice(0, -1));
-      }
-      return mime === t;
-    });
-    if (!matches) {
-      return `Le fichier "${file.name}" n'a pas un type accepté (${accept}).`;
-    }
-    return null;
-  }
+  // Validation fichier déplacée au niveau module (validateFileModule ci-dessous)
+  // — elle était définie dans le composant mais appelée par DropzoneGen
+  // (hors scope) d'où le crash 'validateFile is not defined' à l'upload KYC.
 
   function validateFinal(): string[] {
     const allErrs: string[] = [];

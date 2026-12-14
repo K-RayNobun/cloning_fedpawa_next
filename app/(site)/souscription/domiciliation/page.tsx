@@ -13,7 +13,7 @@ const { meta } = getDictionary("fr").shared;
 
 export const metadata: Metadata = {
   title: { absolute: `Domiciliation d'Entreprise — Souscription en Ligne | ${meta.siteName}` },
-  description: "Souscrivez à la domiciliation d'entreprise FEDPAWA : 6 étapes (entreprise, représentant, contact, formule, documents KYC, facturation), packs nationaux et internationaux, paiement Mobile Money.",
+  description: "Souscrivez à la domiciliation d'entreprise FEDPAWA : 5 étapes (entreprise, représentant, contact, formule & pack, documents KYC), packs nationaux et internationaux, paiement Mobile Money.",
   alternates: {
     canonical: SITE_URL + "/souscription/domiciliation",
     languages: {

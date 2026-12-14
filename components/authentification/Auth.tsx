@@ -289,7 +289,10 @@ export default function Auth({ locale = "fr" }: AuthProps) {
 
           {/* ---------- LOGIN ---------- */}
           <div className={"form-wrapper" + (tab === "login" ? " active" : "")} id="loginForm">
-            <form onSubmit={handleLogin}>
+            {/* method="dialog" : si l'utilisateur soumet avant la fin de l'hydratation
+                React (clic trop rapide), le submit natif ne recharge PAS la page —
+                avant, le mot de passe finissait en clair dans l'URL (GET). */}
+            <form onSubmit={handleLogin} method="dialog">
               <div className="form-group">
                 <label htmlFor="login_email">{t.lblEmail}</label>
                 <input
@@ -397,7 +400,7 @@ export default function Auth({ locale = "fr" }: AuthProps) {
 
           {/* ---------- SIGNUP ---------- */}
           <div className={"form-wrapper" + (tab === "signup" ? " active" : "")} id="signupForm">
-            <form onSubmit={handleSignup}>
+            <form onSubmit={handleSignup} method="dialog">
               <div className="form-row">
                 <div className="form-group">
                   <label htmlFor="civility">{t.lblCivility}</label>

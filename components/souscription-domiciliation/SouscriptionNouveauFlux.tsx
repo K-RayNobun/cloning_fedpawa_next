@@ -1432,7 +1432,7 @@ export default function SouscriptionNouveauFlux({
                             marginBottom: 6,
                           }}
                         >
-                          <strong>Montant :</strong> {fmtFCFA(total)} FCFA
+                          <strong>Montant :</strong> {fmtFCFA(total)}
                         </p>
                         <p
                           style={{
@@ -1471,7 +1471,7 @@ export default function SouscriptionNouveauFlux({
                             marginBottom: 0,
                           }}
                         >
-                          <strong>Adresse :</strong>{form.adresse}, {form.ville},{" "}
+                          <strong>Adresse :</strong>{' '}{form.adresse}, {form.ville},{" "}
                           {form.pays}
                         </p>
                       </div>
@@ -1647,7 +1647,7 @@ export default function SouscriptionNouveauFlux({
                             </div>
                             <div className="amount-row">
                               <span className="amount-row-label">Montant</span>
-                              <span className="amount-row-value">{fmtFCFA(total)} FCFA</span>
+                              <span className="amount-row-value">{fmtFCFA(total)}</span>
                             </div>
                             <div className="bg-amber-50 border border-amber-200 rounded p-3 mb-4">
                               <p className="text-sm text-amber-800">
@@ -1659,7 +1659,7 @@ export default function SouscriptionNouveauFlux({
                               disabled={true}
                               className="btn-pay opacity-50 cursor-not-allowed"
                             >
-                              {`Payer ${fmtFCFA(total)} FCFA (via lien dédié)`}
+                              {`Payer ${fmtFCFA(total)} (via lien dédié)`}
                             </button>
                           </form>
                           {directPaymentErrorMsg && (
@@ -1759,7 +1759,7 @@ export default function SouscriptionNouveauFlux({
                           <strong>Forfait :</strong> {packLabel}
                         </p>
                         <p style={{ fontSize: "0.85rem", color: "#64748b", marginBottom: 6 }}>
-                          <strong>Montant :</strong> {fmtFCFA(total)} FCFA
+                          <strong>Montant :</strong> {fmtFCFA(total)}
                         </p>
                         <p style={{ fontSize: "0.85rem", color: "#64748b", marginBottom: 6 }}>
                           <strong>Client :</strong> {form.nomComplet || "—"}
@@ -1867,7 +1867,7 @@ export default function SouscriptionNouveauFlux({
                           <strong>Forfait :</strong> {packLabel}
                         </p>
                         <p style={{ fontSize: "0.85rem", color: "#64748b", marginBottom: 6 }}>
-                          <strong>Montant :</strong> {fmtFCFA(total)} FCFA
+                          <strong>Montant :</strong> {fmtFCFA(total)}
                         </p>
                         <p style={{ fontSize: "0.85rem", color: "#64748b", marginBottom: 6 }}>
                           <strong>Client :</strong> {form.nomComplet || "—"}
@@ -1958,7 +1958,7 @@ export default function SouscriptionNouveauFlux({
                                 disabled={loading || !phone || !operator}
                                 className="btn btn-primary btn-block"
                               >
-                                {loading ? "Paiement en cours..." : `Payer ${fmtFCFA(total)} FCFA`}
+                                {loading ? "Paiement en cours..." : `Payer ${fmtFCFA(total)}`}
                               </button>
                             </form>
                           )}
@@ -2279,7 +2279,7 @@ export default function SouscriptionNouveauFlux({
                     <div className="bg-gray-50 p-4 rounded border border-gray-200 inline-block">
                       <p className="text-sm text-gray-700">
                         Forfait : <strong>{packLabel}</strong><br />
-                        Montant : <strong>{fmtFCFA(total)} FCFA</strong><br />
+                        Montant : <strong>{fmtFCFA(total)}</strong><br />
                         {hashSha256 && (<> <br /> Empreinte SHA-256 : <code className="text-xs break-all">{hashSha256}</code> </>)}
                       </p>
                     </div>

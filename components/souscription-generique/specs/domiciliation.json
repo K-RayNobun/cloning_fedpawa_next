@@ -17,22 +17,110 @@
   "successWithClient": true,
   "hideStepper": false,
   "totalSteps": 5,
-  "formTitle": "Souscription Domiciliation — 6 Étapes",
-  "formSubtitle": "6 étapes (entreprise, représentant, contact, formule, documents KYC, facturation), packs nationaux et internationaux, paiement Mobile Money.",
+  "formTitle": "Souscription Domiciliation — 5 Étapes",
+  "formSubtitle": "5 étapes (entreprise, représentant, contact, formule & pack, documents KYC), packs nationaux et internationaux, paiement Mobile Money.",
   "steps": [
     {
       "id": 1,
       "title": "Situation de l'entreprise",
       "description": "Définissez l'identité et l'activité de votre entreprise.",
       "fields": [
-        { "name": "denomination", "label": "Dénomination sociale / Nom commercial", "type": "text", "placeholder": "Exemple : FEDPAWA CORPORATE SOLUTIONS SARL", "required": true, "errorRequired": "La dénomination est requise", "hint": "Nom officiel de votre société" },
-        { "name": "formeJuridique", "label": "Forme juridique", "type": "select", "placeholder": "Sélectionner la forme juridique", "required": true, "errorRequired": "La forme juridique est requise", "options": [ "SARL", "SARLU", "SAS", "SASU", "SA", "Établissement (Nom propre)", "GIE (Groupement d'Intérêt Économique)", "Succursale / Filiale", "Autre" ], "hint": "Forme légale de votre entreprise" },
-        { "name": "formeAutre", "label": "Précisez la forme juridique", "type": "text", "placeholder": "Autre forme juridique", "required": false, "errorRequired": "", "hint": "Uniquement si 'Autre' est sélectionné ci-dessus" },
-        { "name": "rccm", "label": "RCCM", "type": "text", "placeholder": "Numéro RCCM", "required": true, "errorRequired": "Le RCCM est requis", "hint": "Registre du Commerce et du Crédit Mobilier" },
-        { "name": "niu", "label": "NIU", "type": "text", "placeholder": "Numéro NIU", "required": true, "errorRequired": "Le NIU est requis", "hint": "Numéro d'Identification Unique" },
-        { "name": "noImmat", "label": "Je n'ai pas encore de RCCM / NIU", "type": "checkbox", "placeholder": "", "required": false, "errorRequired": "", "hint": "Cochez si votre entreprise n'est pas encore immatriculée" },
-        { "name": "secteur", "label": "Secteur d'activité principal", "type": "select", "placeholder": "Sélectionner le secteur", "required": true, "errorRequired": "Le secteur est requis", "options": [ "Commerce et distribution", "Services aux entreprises / Conseil", "Bâtiment et travaux publics (BTP)", "Agroalimentaire & Agriculture", "Technologie, Numérique & E-commerce", "Santé, Pharmacie & Bien-être", "Éducation, Formation & Coaching", "Transport, Logistique & Import-Export", "Finance, Assurance & Immobilier", "Autre" ], "hint": "Domaine d'activité principal" },
-        { "name": "description", "label": "Description synthétique des activités", "type": "textarea", "placeholder": "Décrivez brièvement l'objet social de votre entreprise.", "required": true, "errorRequired": "La description est requise", "rows": 3, "hint": "Que fait concrètement votre entreprise ?" }
+        {
+          "name": "denomination",
+          "label": "Dénomination sociale / Nom commercial",
+          "type": "text",
+          "placeholder": "Exemple : FEDPAWA CORPORATE SOLUTIONS SARL",
+          "required": true,
+          "errorRequired": "La dénomination est requise",
+          "hint": "Nom officiel de votre société"
+        },
+        {
+          "name": "formeJuridique",
+          "label": "Forme juridique",
+          "type": "select",
+          "placeholder": "Sélectionner la forme juridique",
+          "required": true,
+          "errorRequired": "La forme juridique est requise",
+          "options": [
+            "SARL",
+            "SARLU",
+            "SAS",
+            "SASU",
+            "SA",
+            "Établissement (Nom propre)",
+            "GIE (Groupement d'Intérêt Économique)",
+            "Succursale / Filiale",
+            "Autre"
+          ],
+          "hint": "Forme légale de votre entreprise"
+        },
+        {
+          "name": "formeAutre",
+          "label": "Précisez la forme juridique",
+          "type": "text",
+          "placeholder": "Autre forme juridique",
+          "required": false,
+          "errorRequired": "",
+          "hint": "Uniquement si 'Autre' est sélectionné ci-dessus"
+        },
+        {
+          "name": "rccm",
+          "label": "RCCM",
+          "type": "text",
+          "placeholder": "Numéro RCCM",
+          "required": true,
+          "errorRequired": "Le RCCM est requis",
+          "hint": "Registre du Commerce et du Crédit Mobilier"
+        },
+        {
+          "name": "niu",
+          "label": "NIU",
+          "type": "text",
+          "placeholder": "Numéro NIU",
+          "required": true,
+          "errorRequired": "Le NIU est requis",
+          "hint": "Numéro d'Identification Unique"
+        },
+        {
+          "name": "noImmat",
+          "label": "Je n'ai pas encore de RCCM / NIU",
+          "type": "checkbox",
+          "placeholder": "",
+          "required": false,
+          "errorRequired": "",
+          "hint": "Cochez si votre entreprise n'est pas encore immatriculée"
+        },
+        {
+          "name": "secteur",
+          "label": "Secteur d'activité principal",
+          "type": "select",
+          "placeholder": "Sélectionner le secteur",
+          "required": true,
+          "errorRequired": "Le secteur est requis",
+          "options": [
+            "Commerce et distribution",
+            "Services aux entreprises / Conseil",
+            "Bâtiment et travaux publics (BTP)",
+            "Agroalimentaire & Agriculture",
+            "Technologie, Numérique & E-commerce",
+            "Santé, Pharmacie & Bien-être",
+            "Éducation, Formation & Coaching",
+            "Transport, Logistique & Import-Export",
+            "Finance, Assurance & Immobilier",
+            "Autre"
+          ],
+          "hint": "Domaine d'activité principal"
+        },
+        {
+          "name": "description",
+          "label": "Description synthétique des activités",
+          "type": "textarea",
+          "placeholder": "Décrivez brièvement l'objet social de votre entreprise.",
+          "required": true,
+          "errorRequired": "La description est requise",
+          "rows": 3,
+          "hint": "Que fait concrètement votre entreprise ?"
+        }
       ]
     },
     {
@@ -40,12 +128,69 @@
       "title": "Représentant légal",
       "description": "Désignez le représentant légal de l'entreprise.",
       "fields": [
-        { "name": "civilite", "label": "Civilité", "type": "select", "placeholder": "Sélectionner", "required": true, "errorRequired": "La civilité est requise", "options": [ "Monsieur", "Madame" ] },
-        { "name": "nomComplet", "label": "Nom complet", "type": "text", "placeholder": "Exemple : Jean Dupont", "required": true, "errorRequired": "Le nom complet est requis" },
-        { "name": "fonction", "label": "Fonction / Qualité", "type": "select", "placeholder": "Sélectionner", "required": true, "errorRequired": "La fonction est requise", "options": [ "Gérant / Co-gérant", "Président / Director", "Directeur Général", "Fondateur / Promoteur", "Mandataire / Fondé de pouvoir" ] },
-        { "name": "nationalite", "label": "Nationalité", "type": "text", "placeholder": "Exemple : Camerounaise", "required": false },
-        { "name": "typePiece", "label": "Type de pièce d'identité", "type": "select", "placeholder": "Sélectionner le type", "required": true, "errorRequired": "Le type de pièce est requis", "options": [ "Carte Nationale d'Identité (CNI)", "Passeport", "Carte de Séjour / Titre de Résidence" ] },
-        { "name": "numPiece", "label": "Numéro de pièce d'identité", "type": "text", "placeholder": "Numéro de la pièce", "required": true, "errorRequired": "Le numéro de pièce est requis" }
+        {
+          "name": "civilite",
+          "label": "Civilité",
+          "type": "select",
+          "placeholder": "Sélectionner",
+          "required": true,
+          "errorRequired": "La civilité est requise",
+          "options": [
+            "Monsieur",
+            "Madame"
+          ]
+        },
+        {
+          "name": "nomComplet",
+          "label": "Nom complet",
+          "type": "text",
+          "placeholder": "Exemple : Jean Dupont",
+          "required": true,
+          "errorRequired": "Le nom complet est requis"
+        },
+        {
+          "name": "fonction",
+          "label": "Fonction / Qualité",
+          "type": "select",
+          "placeholder": "Sélectionner",
+          "required": true,
+          "errorRequired": "La fonction est requise",
+          "options": [
+            "Gérant / Co-gérant",
+            "Président / Director",
+            "Directeur Général",
+            "Fondateur / Promoteur",
+            "Mandataire / Fondé de pouvoir"
+          ]
+        },
+        {
+          "name": "nationalite",
+          "label": "Nationalité",
+          "type": "text",
+          "placeholder": "Exemple : Camerounaise",
+          "required": false
+        },
+        {
+          "name": "typePiece",
+          "label": "Type de pièce d'identité",
+          "type": "select",
+          "placeholder": "Sélectionner le type",
+          "required": true,
+          "errorRequired": "Le type de pièce est requis",
+          "options": [
+            "Carte Nationale d'Identité (CNI)",
+            "Passeport",
+            "Carte de Séjour / Titre de Résidence"
+          ]
+        },
+        {
+          "name": "numPiece",
+          "label": "Numéro de pièce d'identité",
+          "type": "text",
+          "placeholder": "Numéro de la pièce",
+          "required": true,
+          "errorRequired": "Le numéro de pièce est requis"
+        }
       ]
     },
     {
@@ -53,11 +198,61 @@
       "title": "Coordonnées & notification",
       "description": "Fournissez vos coordonnées pour le suivi de votre dossier.",
       "fields": [
-        { "name": "email", "label": "Adresse e-mail professionnelle", "type": "email", "placeholder": "vous@entreprise.com", "required": true, "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", "errorRequired": "L'email est requis", "errorPattern": "Email invalide", "hint": "Adresse e-mail pour les notifications" },
-        { "name": "telephone", "label": "Téléphone principal (WhatsApp)", "type": "tel", "placeholder": "+237 6XX XXX XXX", "required": true, "pattern": "^\\+?[0-9\\s]{9,16}$", "errorRequired": "Le téléphone est requis", "errorPattern": "Téléphone invalide", "hint": "Numéro joignable sur WhatsApp" },
-        { "name": "adresse", "label": "Adresse de résidence / Siège actuel", "type": "text", "placeholder": "Exemple : Immeuble X, Quartier Y, Douala", "required": true, "errorRequired": "L'adresse est requise" },
-        { "name": "ville", "label": "Ville", "type": "text", "placeholder": "Douala", "required": true, "errorRequired": "La ville est requise" },
-        { "name": "pays", "label": "Pays", "type": "select", "placeholder": "", "required": true, "errorRequired": "Le pays est requis", "options": [ "Cameroun", "France", "Belgique", "Suisse", "Canada", "Autre" ], "default": "Cameroun" }
+        {
+          "name": "email",
+          "label": "Adresse e-mail professionnelle",
+          "type": "email",
+          "placeholder": "vous@entreprise.com",
+          "required": true,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "errorRequired": "L'email est requis",
+          "errorPattern": "Email invalide",
+          "hint": "Adresse e-mail pour les notifications"
+        },
+        {
+          "name": "telephone",
+          "label": "Téléphone principal (WhatsApp)",
+          "type": "tel",
+          "placeholder": "+237 6XX XXX XXX",
+          "required": true,
+          "pattern": "^\\+?[0-9\\s]{9,16}$",
+          "errorRequired": "Le téléphone est requis",
+          "errorPattern": "Téléphone invalide",
+          "hint": "Numéro joignable sur WhatsApp"
+        },
+        {
+          "name": "adresse",
+          "label": "Adresse de résidence / Siège actuel",
+          "type": "text",
+          "placeholder": "Exemple : Immeuble X, Quartier Y, Douala",
+          "required": true,
+          "errorRequired": "L'adresse est requise"
+        },
+        {
+          "name": "ville",
+          "label": "Ville",
+          "type": "text",
+          "placeholder": "Douala",
+          "required": true,
+          "errorRequired": "La ville est requise"
+        },
+        {
+          "name": "pays",
+          "label": "Pays",
+          "type": "select",
+          "placeholder": "",
+          "required": true,
+          "errorRequired": "Le pays est requis",
+          "options": [
+            "Cameroun",
+            "France",
+            "Belgique",
+            "Suisse",
+            "Canada",
+            "Autre"
+          ],
+          "default": "Cameroun"
+        }
       ]
     },
     {
@@ -65,9 +260,36 @@
       "title": "Formule & Pack",
       "description": "Choisissez votre gamme, votre pack et la périodicité de facturation.",
       "fields": [
-        { "name": "gamme", "label": "Gamme", "type": "select", "placeholder": "Sélectionner la gamme", "required": true, "errorRequired": "La gamme est requise" },
-        { "name": "pack", "label": "Pack", "type": "select", "placeholder": "Sélectionner le pack", "required": true, "errorRequired": "Le pack est requis" },
-        { "name": "periodicite", "label": "Périodicité", "type": "select", "placeholder": "Sélectionner la périodicité", "required": true, "errorRequired": "La périodicité est requise", "options": [ "Mensuel", "Semestriel", "Annuel" ], "hint": "Fréquence de facturation" }
+        {
+          "name": "gamme",
+          "label": "Gamme",
+          "type": "select",
+          "placeholder": "Sélectionner la gamme",
+          "required": true,
+          "errorRequired": "La gamme est requise"
+        },
+        {
+          "name": "pack",
+          "label": "Pack",
+          "type": "select",
+          "placeholder": "Sélectionner le pack",
+          "required": true,
+          "errorRequired": "Le pack est requis"
+        },
+        {
+          "name": "periodicite",
+          "label": "Périodicité",
+          "type": "select",
+          "placeholder": "Sélectionner la périodicité",
+          "required": true,
+          "errorRequired": "La périodicité est requise",
+          "options": [
+            "Mensuel",
+            "Semestriel",
+            "Annuel"
+          ],
+          "hint": "Fréquence de facturation"
+        }
       ]
     },
     {
@@ -75,14 +297,47 @@
       "title": "Documents KYC & Validation",
       "description": "Téléchargez les documents requis et validez les conditions.",
       "files": [
-        { "id": "identite", "title": "Pièce d'identité", "hint": "CNI ou Passeport du représentant légal", "accept": ".pdf,.jpg,.jpeg,.png", "required": true },
-        { "id": "statuts", "title": "Statuts de l'entreprise", "hint": "Statuts constitutifs ou projets de statuts", "accept": ".pdf", "required": true },
-        { "id": "domicile", "title": "Justificatif de domicile", "hint": "Justificatif de domicile du représentant légal", "accept": ".pdf,.jpg,.jpeg,.png", "required": false }
+        {
+          "id": "identite",
+          "title": "Pièce d'identité",
+          "hint": "CNI ou Passeport du représentant légal",
+          "accept": ".pdf,.jpg,.jpeg,.png",
+          "required": true
+        },
+        {
+          "id": "statuts",
+          "title": "Statuts de l'entreprise",
+          "hint": "Statuts constitutifs ou projets de statuts",
+          "accept": ".pdf",
+          "required": true
+        },
+        {
+          "id": "domicile",
+          "title": "Justificatif de domicile",
+          "hint": "Justificatif de domicile du représentant légal",
+          "accept": ".pdf,.jpg,.jpeg,.png",
+          "required": false
+        }
       ],
       "checkboxes": [
-        { "name": "chkCgv", "label": "J'accepte les Conditions Générales de Vente", "required": true, "errorRequired": "Vous devez accepter les CGV" },
-        { "name": "chkCadre", "label": "J'accepte le cadre contractuel (Convention de mise à disposition d'infrastructures et de services)", "required": true, "errorRequired": "Vous devez accepter le cadre contractuel" },
-        { "name": "chkExactitude", "label": "Je certifie l'exactitude des informations fournies", "required": true, "errorRequired": "Vous devez certifier l'exactitude des informations" }
+        {
+          "name": "chkCgv",
+          "label": "J'accepte les Conditions Générales de Vente",
+          "required": true,
+          "errorRequired": "Vous devez accepter les CGV"
+        },
+        {
+          "name": "chkCadre",
+          "label": "J'accepte le cadre contractuel (Convention de mise à disposition d'infrastructures et de services)",
+          "required": true,
+          "errorRequired": "Vous devez accepter le cadre contractuel"
+        },
+        {
+          "name": "chkExactitude",
+          "label": "Je certifie l'exactitude des informations fournies",
+          "required": true,
+          "errorRequired": "Vous devez certifier l'exactitude des informations"
+        }
       ]
     }
   ],
@@ -94,9 +349,60 @@
       "title": "Gamme Nationale",
       "desc": "Domiciliation sur le territoire national uniquement",
       "packs": [
-        { "id": "national-basic", "label": "National Basic", "priceFCFA": 25000, "badge": "Entrée de gamme", "usd": 42, "features": { "fr": [ "Domiciliation commerciale", "Réexpédition du courrier mensuelle", "Accès salle de réunion 2h/mois" ] } },
-        { "id": "national-pro", "label": "National Pro", "priceFCFA": 45000, "badge": "Populaire", "usd": 75, "features": { "fr": [ "Domiciliation commerciale", "Réexpédition du courrier hebdomadaire", "Accès salle de réunion 8h/mois", "Scan couleur illimité" ] } },
-        { "id": "national-premium", "label": "National Premium", "priceFCFA": 75000, "badge": "Luxe", "usd": 125, "features": { "fr": [ "Domiciliation commerciale", "Réexpédition du courrier quotidienne", "Accès salle de réunion illimité", "Scan couleur illimité", "Archivage longue durée" ] } }
+        {
+          "id": "national-essential",
+          "label": "Pack ESSENTIAL",
+          "priceFCFA": 25000,
+          "badge": "Nationale",
+          "usd": null,
+          "features": {
+            "fr": [
+              "Adresse de siège social à Logpom, Douala",
+              "Réception du courrier",
+              "Scan systématique de chaque courrier",
+              "Archivage numérique (1 mois)",
+              "Notification par email et WhatsApp à chaque réception",
+              "6 heures de bureau privé par mois incluses"
+            ]
+          }
+        },
+        {
+          "id": "national-business",
+          "label": "Pack BUSINESS",
+          "priceFCFA": 45000,
+          "badge": "Nationale",
+          "usd": null,
+          "features": {
+            "fr": [
+              "Adresse de siège social à Logpom, Douala",
+              "Réception du courrier",
+              "Scan systématique de chaque courrier",
+              "Archivage numérique (1 mois)",
+              "Notification par email et WhatsApp à chaque réception",
+              "Réexpédition physique mensuelle du courrier",
+              "10 heures de bureau privé par mois incluses (WiFi haute performance)"
+            ]
+          }
+        },
+        {
+          "id": "national-premium",
+          "label": "Pack PREMIUM",
+          "priceFCFA": 70000,
+          "badge": "Populaire",
+          "usd": null,
+          "features": {
+            "fr": [
+              "Adresse de siège social à Logpom, Douala",
+              "Réception du courrier",
+              "Scan systématique de chaque courrier",
+              "Archivage numérique (1 mois)",
+              "Notification par email et WhatsApp à chaque réception",
+              "Réexpédition physique instantanée du courrier",
+              "Réceptionniste dédiée bilingue + ligne téléphonique locale",
+              "15 heures de bureau privé par mois incluses (WiFi haute performance)"
+            ]
+          }
+        }
       ]
     },
     {
@@ -106,22 +412,177 @@
       "title": "Gamme Internationale",
       "desc": "Domiciliation avec ouverture à l'international",
       "packs": [
-        { "id": "international-basic", "label": "International Basic", "priceFCFA": 120000, "badge": "Entrée de gamme", "usd": 200, "features": { "fr": [ "Domiciliation commerciale internationale", "Réexpédition internationale mensuelle", "Numéro de téléphone local" ] } },
-        { "id": "international-pro", "label": "International Pro", "priceFCFA": 200000, "badge": "Populaire", "usd": 333, "features": { "fr": [ "Domiciliation commerciale internationale", "Réexpédition internationale hebdomadaire", "Numéro de téléphone local", "Scan couleur illimité" ] } }
+        {
+          "id": "international-essential",
+          "label": "ESSENTIAL DIGITAL",
+          "priceFCFA": 50000,
+          "badge": "Internationale",
+          "usd": 88,
+          "features": {
+            "fr": [
+              "Adresse officielle du siège social à Logpom",
+              "Réception physique des plis et colis",
+              "Numérisation et scan instantané de chaque courrier",
+              "Envoi immédiat des documents scannés par e-mail ou WhatsApp",
+              "Réexpédition physique des colis vers l'étranger (frais de port au réel)"
+            ]
+          }
+        },
+        {
+          "id": "international-business",
+          "label": "BUSINESS VIRTUAL",
+          "priceFCFA": 110000,
+          "badge": "Internationale",
+          "usd": 180,
+          "features": {
+            "fr": [
+              "Adresse officielle du siège social à Logpom",
+              "Recherche de numéros d'immatriculation et filiales",
+              "Gestion et dépôt des courriers administratifs",
+              "Assistance téléphonique dédiée"
+            ]
+          }
+        },
+        {
+          "id": "international-premium",
+          "label": "PREMIUM EXECUTIVE",
+          "priceFCFA": 175000,
+          "badge": "Internationale",
+          "usd": 290,
+          "features": {
+            "fr": [
+              "Adresse officielle du siège social à Logpom",
+              "Recherche de numéros d'immatriculation et filiales",
+              "Gestion et dépôt des courriers administratifs",
+              "Assistance téléphonique dédiée",
+              "Réexpédition internationale prioritaire",
+              "Support juridique dédié"
+            ]
+          }
+        }
       ]
     }
   ],
   "packDetails": {
-    "national-basic": { "id": "national-basic", "label": "National Basic", "priceFCFA": 25000, "badge": "Entrée de gamme", "usd": 42, "features": { "fr": [ "Domiciliation commerciale", "Réexpédition du courrier mensuelle", "Accès salle de réunion 2h/mois" ] } },
-    "national-pro": { "id": "national-pro", "label": "National Pro", "priceFCFA": 45000, "badge": "Populaire", "usd": 75, "features": { "fr": [ "Domiciliation commerciale", "Réexpédition du courrier hebdomadaire", "Accès salle de réunion 8h/mois", "Scan couleur illimité" ] } },
-    "national-premium": { "id": "national-premium", "label": "National Premium", "priceFCFA": 75000, "badge": "Luxe", "usd": 125, "features": { "fr": [ "Domiciliation commerciale", "Réexpédition du courrier quotidienne", "Accès salle de réunion illimité", "Scan couleur illimité", "Archivage longue durée" ] } },
-    "international-basic": { "id": "international-basic", "label": "International Basic", "priceFCFA": 120000, "badge": "Entrée de gamme", "usd": 200, "features": { "fr": [ "Domiciliation commerciale internationale", "Réexpédition internationale mensuelle", "Numéro de téléphone local" ] } },
-    "international-pro": { "id": "international-pro", "label": "International Pro", "priceFCFA": 200000, "badge": "Populaire", "usd": 333, "features": { "fr": [ "Domiciliation commerciale internationale", "Réexpédition internationale hebdomadaire", "Numéro de téléphone local", "Scan couleur illimité" ] } }
+    "national-essential": {
+      "id": "national-essential",
+      "label": "Pack ESSENTIAL",
+      "priceFCFA": 25000,
+      "badge": "Nationale",
+      "usd": null,
+      "features": {
+        "fr": [
+          "Adresse de siège social à Logpom, Douala",
+          "Réception du courrier",
+          "Scan systématique de chaque courrier",
+          "Archivage numérique (1 mois)",
+          "Notification par email et WhatsApp à chaque réception",
+          "6 heures de bureau privé par mois incluses"
+        ]
+      }
+    },
+    "national-business": {
+      "id": "national-business",
+      "label": "Pack BUSINESS",
+      "priceFCFA": 45000,
+      "badge": "Nationale",
+      "usd": null,
+      "features": {
+        "fr": [
+          "Adresse de siège social à Logpom, Douala",
+          "Réception du courrier",
+          "Scan systématique de chaque courrier",
+          "Archivage numérique (1 mois)",
+          "Notification par email et WhatsApp à chaque réception",
+          "Réexpédition physique mensuelle du courrier",
+          "10 heures de bureau privé par mois incluses (WiFi haute performance)"
+        ]
+      }
+    },
+    "national-premium": {
+      "id": "national-premium",
+      "label": "Pack PREMIUM",
+      "priceFCFA": 70000,
+      "badge": "Populaire",
+      "usd": null,
+      "features": {
+        "fr": [
+          "Adresse de siège social à Logpom, Douala",
+          "Réception du courrier",
+          "Scan systématique de chaque courrier",
+          "Archivage numérique (1 mois)",
+          "Notification par email et WhatsApp à chaque réception",
+          "Réexpédition physique instantanée du courrier",
+          "Réceptionniste dédiée bilingue + ligne téléphonique locale",
+          "15 heures de bureau privé par mois incluses (WiFi haute performance)"
+        ]
+      }
+    },
+    "international-essential": {
+      "id": "international-essential",
+      "label": "ESSENTIAL DIGITAL",
+      "priceFCFA": 50000,
+      "badge": "Internationale",
+      "usd": 88,
+      "features": {
+        "fr": [
+          "Adresse officielle du siège social à Logpom",
+          "Réception physique des plis et colis",
+          "Numérisation et scan instantané de chaque courrier",
+          "Envoi immédiat des documents scannés par e-mail ou WhatsApp",
+          "Réexpédition physique des colis vers l'étranger (frais de port au réel)"
+        ]
+      }
+    },
+    "international-business": {
+      "id": "international-business",
+      "label": "BUSINESS VIRTUAL",
+      "priceFCFA": 110000,
+      "badge": "Internationale",
+      "usd": 180,
+      "features": {
+        "fr": [
+          "Adresse officielle du siège social à Logpom",
+          "Recherche de numéros d'immatriculation et filiales",
+          "Gestion et dépôt des courriers administratifs",
+          "Assistance téléphonique dédiée"
+        ]
+      }
+    },
+    "international-premium": {
+      "id": "international-premium",
+      "label": "PREMIUM EXECUTIVE",
+      "priceFCFA": 175000,
+      "badge": "Internationale",
+      "usd": 290,
+      "features": {
+        "fr": [
+          "Adresse officielle du siège social à Logpom",
+          "Recherche de numéros d'immatriculation et filiales",
+          "Gestion et dépôt des courriers administratifs",
+          "Assistance téléphonique dédiée",
+          "Réexpédition internationale prioritaire",
+          "Support juridique dédié"
+        ]
+      }
+    }
   },
   "periodicites": [
-    { "id": "mensuel", "label": "Mensuel", "months": 1 },
-    { "id": "semestriel", "label": "Semestriel", "months": 6 },
-    { "id": "annuel", "label": "Annuel", "months": 12 }
+    {
+      "id": "mensuel",
+      "label": "Mensuel",
+      "months": 1
+    },
+    {
+      "id": "semestriel",
+      "label": "Semestriel",
+      "months": 6
+    },
+    {
+      "id": "annuel",
+      "label": "Annuel",
+      "months": 12
+    }
   ],
   "invoiceDetail": {
     "label": "Facture proforma",
@@ -154,5 +615,15 @@
   "localStorageKey": "souscription_domiciliation_draft_v1",
   "successMessage": "Votre dossier de domiciliation a bien été transmis à nos équipes.",
   "successLink": "Aller à mon Espace Client",
-  "autoFillFromMe": [ "nomComplet", "civilite", "nationalite", "email", "telephone", "adresse", "ville", "rccm", "niu" ]
+  "autoFillFromMe": [
+    "nomComplet",
+    "civilite",
+    "nationalite",
+    "email",
+    "telephone",
+    "adresse",
+    "ville",
+    "rccm",
+    "niu"
+  ]
 }
