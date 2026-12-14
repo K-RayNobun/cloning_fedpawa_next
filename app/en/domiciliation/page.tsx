@@ -17,11 +17,11 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: {
-    canonical: "https://www.fedpawa.com/en/domiciliation.php",
+    canonical: "https://www.fedpawa.com/en/domiciliation",
     languages: {
-      fr: "https://www.fedpawa.com/domiciliation.php",
-      en: "https://www.fedpawa.com/en/domiciliation.php",
-      "x-default": "https://www.fedpawa.com/domiciliation.php",
+      fr: "https://www.fedpawa.com/domiciliation",
+      en: "https://www.fedpawa.com/en/domiciliation",
+      "x-default": "https://www.fedpawa.com/domiciliation",
     },
   },
   openGraph: {
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     siteName: meta.siteName,
     title,
     description,
-    url: "https://www.fedpawa.com/en/domiciliation.php",
+    url: "https://www.fedpawa.com/en/domiciliation",
     locale: "en_US",
     alternateLocale: "fr_FR",
     images: [

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     canonical: "https://www.fedpawa.com/",
     languages: {
       fr: "https://www.fedpawa.com/",
-      en: "https://www.fedpawa.com/en/index.php",
+      en: "https://www.fedpawa.com/en",
       "x-default": "https://www.fedpawa.com/",
     },
   },
@@ -51,13 +51,13 @@ export const metadata: Metadata = {
 const localBusinessJsonLd = {
   "@context": "https://schema.org",
   "@type": ["LocalBusiness", "ProfessionalService"],
-  "@id": "https://www.fedpawa.com/#localbusiness.php",
+  "@id": "https://www.fedpawa.com/#localbusiness",
   name: "FEDPAWA CORPORATE SOLUTIONS SARL",
   description:
     "Centre de domiciliation et infrastructure d'affaires à Logpom, Douala : adresse commerciale, gestion de courrier, création d'entreprise, conseil fiscal, OAPI et contrats.",
   url: "https://www.fedpawa.com/",
-  image: "https://www.fedpawa.com/assets/images/og-cover.jpg.php",
-  logo: "https://www.fedpawa.com/assets/images/logo.jpg.php",
+  image: "https://www.fedpawa.com/assets/images/og-cover.jpg",
+  logo: "https://www.fedpawa.com/assets/images/logo.jpg",
   telephone: "+237691704802",
   email: "contact@fedpawa.com",
   priceRange: "FCFA 25,000 - FCFA 70,000",

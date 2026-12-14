@@ -18,11 +18,11 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: {
-    canonical: "https://www.fedpawa.com/qui-sommes-nous.php",
+    canonical: "https://www.fedpawa.com/qui-sommes-nous",
     languages: {
-      fr: "https://www.fedpawa.com/qui-sommes-nous.php",
-      en: "https://www.fedpawa.com/en/qui-sommes-nous.php",
-      "x-default": "https://www.fedpawa.com/qui-sommes-nous.php",
+      fr: "https://www.fedpawa.com/qui-sommes-nous",
+      en: "https://www.fedpawa.com/en/qui-sommes-nous",
+      "x-default": "https://www.fedpawa.com/qui-sommes-nous",
     },
   },
   openGraph: {
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     siteName: meta.siteName,
     title,
     description,
-    url: "https://www.fedpawa.com/qui-sommes-nous.php",
+    url: "https://www.fedpawa.com/qui-sommes-nous",
     locale: "fr_FR",
     alternateLocale: "en_US",
     images: [

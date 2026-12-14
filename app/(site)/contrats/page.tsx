@@ -17,11 +17,11 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: {
-    canonical: "https://www.fedpawa.com/contrats.php",
+    canonical: "https://www.fedpawa.com/contrats",
     languages: {
-      fr: "https://www.fedpawa.com/contrats.php",
-      en: "https://www.fedpawa.com/en/contrats.php",
-      "x-default": "https://www.fedpawa.com/contrats.php",
+      fr: "https://www.fedpawa.com/contrats",
+      en: "https://www.fedpawa.com/en/contrats",
+      "x-default": "https://www.fedpawa.com/contrats",
     },
   },
   openGraph: {
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     siteName: meta.siteName,
     title,
     description,
-    url: "https://www.fedpawa.com/contrats.php",
+    url: "https://www.fedpawa.com/contrats",
     locale: "fr_FR",
     alternateLocale: "en_US",
     images: [
