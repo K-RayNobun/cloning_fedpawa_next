@@ -8,6 +8,7 @@
 // app/en/layout.tsx rend <html lang="en">.
 
 import type { Metadata, Viewport } from "next";
+import { Playfair_Display, Open_Sans } from "next/font/google";
 import "../globals.css";
 import "../../styles/mobile-nav-override.css";
 import Header from "@/components/site/Header";
@@ -23,6 +24,25 @@ import { getDictionary } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/routes";
 
 const { meta } = getDictionary("fr").shared;
+
+// Phase 1 — socle design : polices de la référence via next/font
+// (variables CSS consommées par les tokens --font-serif / --font-sans),
+// à la place du <link> Google Fonts (auto-hébergement, zéro FOUT).
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["500", "700", "800"],
+  style: ["normal", "italic"],
+  variable: "--font-playfair",
+  display: "swap",
+});
+
+const openSans = Open_Sans({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-open-sans",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -141,18 +161,8 @@ const jsonLd = {
 
 export default function FrRootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" data-theme="navy" data-mode="dark">
+    <html lang="fr" data-theme="navy" data-mode="dark" className={`${playfair.variable} ${openSans.variable}`}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin=""
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Open+Sans:wght@300;400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

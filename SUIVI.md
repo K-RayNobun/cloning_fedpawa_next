@@ -35,19 +35,23 @@
 
 ---
 
-## Phase 1 — Socle design (en cours)
+## Phase 1 — Socle design (faite)
 
 Objectif : portage des tokens et de la base `globals.css` de la référence ; polices en `next/font` ; gel du thème navy ; interdiction des hex hors tokens.
 
-**Critère de validation :** les deux layouts (FR `app/(site)/layout.tsx` et EN `app/en/layout.tsx`) rendent le thème de la référence ; aucun flash de thème.
+**Critère de validation :** les deux layouts (FR `app/(site)/layout.tsx` et EN `app/en/layout.tsx`) rendent le thème de la référence ; aucun flash de thème. ✅ **Validé** (dev FR + EN en HTTP 200, tokens compilés `#d4af37` / `#0a1424`, capture 1440×900 conforme).
 
 **Avancement :**
-- [ ] Ajout du bloc de tokens de la référence en tête de `app/globals.css`
-- [ ] Polices Playfair Display + Open Sans via `next/font` dans les deux layouts
-- [ ] Gel du thème navy (tokens `--gold`, `--navy`, `--ink`… prioritaires sur les palettes concurrentes)
+- [x] Bloc de tokens de la référence en tête de `app/globals.css` : palette navy + or gelée (`--color-primary: #D4AF37`, surfaces `#070E1D` / `#101E38` / `#0A1424`…), tokens manquants ajoutés (`--color-bg-input`, `--shadow-gold`, `--transition-fast/normal`, `--glass-bg/border`)
+- [x] Suppression des 4 blocs concurrents (`:root` clair, `html[data-theme="navy"]` clair, `html[data-mode="dark"]` rouge, combiné) → **thème unique gelé, donc plus aucun flash de thème possible**
+- [x] Correctif majeur au passage : `--transition-fast` était utilisé partout mais **jamais défini** dans l'ancien CSS (toutes les transitions étaient cassées) — désormais défini comme dans la référence
+- [x] Extras socle de la référence : `::selection` doré, scrollbar custom, `a` doré + `a:hover`, `ol` sans puces, `prefers-reduced-motion`
+- [x] Polices Playfair Display + Open Sans via `next/font` (auto-hébergées, `--font-playfair` / `--font-open-sans`) dans FR, EN **et** le 404 racine ; `<link>` Google Fonts retirés (3 fichiers)
+- [x] Alias legacy conservés (`--color-bg-soft`, `--text-muted`) pour les espaces connectés (harmonisation complète en phase 6)
 
 **Commits :**
-- (à venir)
+- `p1.1` — tokens gelés + socle globals.css
+- `p1.2` — polices next/font FR/EN/404, retrait des <link> Google Fonts
 
 ---
 

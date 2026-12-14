@@ -8,9 +8,27 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Playfair_Display, Open_Sans } from "next/font/google";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import "./globals.css";
+
+// Phase 1 — socle design : même socle next/font que les layouts FR/EN
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["500", "700", "800"],
+  style: ["normal", "italic"],
+  variable: "--font-playfair",
+  display: "swap",
+});
+
+const openSans = Open_Sans({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-open-sans",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "404 — Page introuvable",
@@ -21,19 +39,7 @@ export const metadata: Metadata = {
 
 export default function RootNotFound() {
   return (
-    <html lang="fr" data-theme="navy" data-mode="dark">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin=""
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Open+Sans:wght@300;400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="fr" data-theme="navy" data-mode="dark" className={`${playfair.variable} ${openSans.variable}`}>
       <body>
         <Header locale="fr" />
         <main>
