@@ -7,7 +7,7 @@ export const metadata = buildMetadata("/temoignages", "en", getTemoignages("en")
 
 export default function Page() {
   return (
-    <>
+    <div>
       <TemoignagesView locale="en" />
       <Newsletter
         title="Receive our case studies"
@@ -17,5 +17,6 @@ export default function Page() {
         successText="Thanks! You will receive our case studies."
         errorText="Error, please try again."
       />
-    </>
+    </div>
   );
+}
