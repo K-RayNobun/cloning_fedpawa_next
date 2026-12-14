@@ -7,14 +7,14 @@ export function generateStaticParams() {
   return profileSlugs.map((profil) => ({ profil }));
 }
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params }: any) {
   const { profil } = await params;
   const profile = getProfile(profil, "en");
   if (!profile) return {};
   return buildMetadata(`/profils/${profil}`, "en", profile.content.seo);
 }
 
-export default async function Page({ params }) {
+export default async function Page({ params }: any) {
   const { profil } = await params;
   if (!profileSlugs.includes(profil)) notFound();
   return <ProfilView slug={profil} locale="en" />;
