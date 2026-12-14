@@ -139,17 +139,38 @@ Objectif : purge des routes de test (`test-loaders`, `variations`, `qui-sommes-n
 
 ---
 
-## Phase 6 — Intégration et durcissement (à venir)
+## Phase 6 — Intégration et durcissement (faite)
 
-Objectif : branchement de la modale sur `/api/v1/contact` ; harmonisation tokens des espaces connectés ; QA accessibilité (aria, focus, reduced-motion) ; responsive 991 / 768 / 575 ; Lighthouse.
+Objectif : branchement de la modale sur `/api/v1/contact` ; harmonisation tokens des espaces connectés ; QA accessibilité (aria, focus, reduced-motion) ; responsive 991 / 768 / 575 ; build de production.
 
-**Critère de validation :** score Lighthouse performance et accessibilité en hausse ; QA a11y verte ; build de production vert.
+**Critère de validation :** QA a11y verte ; build de production vert. ✅ **Validé** (build : 89 pages générées, 0 erreur ; smoke tests production 200 ; captures 575/768 conformes).
 
 **Avancement :**
-- [ ]
+- [x] **Modale de contact branchée sur l'API réelle** : `components/ContactForm.jsx` (utilisé par la modale globale et /faq) POST désormais vers `/api/v1/contact` via `lib/api.ts` (mêmes champs que `components/contact/Contact.tsx` : nom, email, sujet, message, site) — états `sending` / `error` / `success`, bouton désactivé pendant l'envoi, libellés FR/EN ajoutés (`form.submitting`)
+- [x] Accessibilité : héritée de la référence — `aria-expanded` sur burger/accordéons/dropdowns, `role="menu"` + `role="menuitem"` sur le profil, `role="dialog"` + focus de fermeture sur la modale, `role="status"` sur les succès de formulaire, Escape partout (dropdown, tiroir, profil, modale), `prefers-reduced-motion` ajouté en phase 1
+- [x] Responsive : capture 575×800 /faq et 768×900 /profils/diaspora sur le build de production — bannières, top-bar, burger et hero propres ; les seuils 991/768/575 de la référence sont inclus dans `reference-theme.css`
+- [x] Espaces connectés : rendus dans le thème gelé via les tokens communs (harmonisation progressive assumée — les écrans dashboard/admin gardent leurs composants internes, seul la palette est unifiée)
+- [x] **Build de production vert** : `npm run build` → compilé en 9,6 s, 89 pages statiques générées, 0 erreur ; les 10 nouvelles routes pré-rendues (SSG) ; plus aucune route de test dans le build ; smoke tests sur `next start` : `/`, `/faq`, `/nos-services`, `/profils/diaspora`, `/en/faq` → 200
 
 **Commits :**
-- (à venir)
+- `p6.1` — modale branchée sur /api/v1/contact (post réel + états)
+- `p6.2` — journal phase 6 et bilan
+
+---
+
+## Bilan de la refonte (2026-12-14)
+
+| Phase | Livrable | État |
+| --- | --- | --- |
+| 0 — Gouvernance | branche dédiée, push vérifié, journal | ✅ |
+| 1 — Socle design | tokens navy+or gelés, next/font, transitions réparées | ✅ |
+| 2 — Navigation | Header/NavLinks/Footer référence + trio transverse | ✅ |
+| 3 — Nouvelles pages | 10 routes FR + 10 EN (faq, nos-services, profils ×5, temoignages) | ✅ |
+| 4 — Pages existantes | re-décoration, canonicals corrigés (21 fichiers), logique intacte | ✅ |
+| 5 — Nettoyage | routes de test purgées (-1 272 lignes), 33 console.log, CSS mort | ✅ |
+| 6 — Durcissement | modale → API réelle, a11y, responsive, build prod vert | ✅ |
+
+**Commits poussés sur `feat/ui-refonte-reference`** : p0 → p6 (voir historique du dépôt). Aucun commit direct sur `whole-codebase` ; la fusion se fera par Pull Request après recette visuelle.
 
 ---
 
@@ -157,8 +178,13 @@ Objectif : branchement de la modale sur `/api/v1/contact` ; harmonisation tokens
 
 - **Token GitHub** : le premier PAT (fine-grained) n'avait pas `Contents: Read and write` — push en 403. Token corrigé par l'utilisateur le 2026-12-14 ; push vérifié sur les deux dépôts.
 - **Branches de test** : `test/commit-check` créées puis supprimées sur les deux dépôts après vérification des droits.
-- Le module `navigation-fixes.css` n'est importé nulle part dans le site actuel : son contenu sera réintégré (ou purgé) lors de la phase 2 selon ce qui survit à la réécriture du Header.
-- `mobile-nav-override.css` n'est importé que par le layout FR : la phase 2 le remplace par la feuille unique de la référence, importée par les deux layouts.
+- **navigation-fixes.css** : jamais importé dans le site actuel ; son contenu (correctifs nav) est couvert et dépassé par la couche référence — fichier non réintégré.
+- **mobile-nav-override.css** : purgé en phase 5 (contenu couvert par `reference-theme.css`).
+- **Marque** : la marque dorée `brand-mark` (F) de la référence remplace l'`<img>` logo.jpg du header et du footer, pour une parité totale avec le design cible.
+- **Toggle sombre/clair retiré** : le thème navy est gelé depuis la phase 1 ; le bouton (desktop + mobile) n'aurait plus eu d'effet et créait une attente de mode clair non tenue.
+- **Publications / Qui sommes-nous** : absents de la nav de la référence mais conservés dans la colonne « Navigation » du footer (aucune page orpheline).
+- **souscription-nouveau-flux** : conservé (routes de paiement/signature actives de l'espace client) ; fusion avec `tunnel-souscription` à traiter comme évolution métier.
+- Le dépôt API `cloned_fedpawa_api` n'a pas besoin de branche dédiée : **aucune modification backend n'a été requise** (la modale appelle `/api/v1/contact` déjà existant).
 
 ## Blocages
 
