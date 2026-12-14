@@ -100,17 +100,21 @@ Objectif : portage `components/ui.jsx`, `content/*.js`, `lib/seo.js` ; création
 
 ---
 
-## Phase 4 — Refonte pages existantes (à venir)
+## Phase 4 — Refonte pages existantes (faite)
 
 Objectif : accueil complétée EN, re-décoration des 5 pages de services, contact (POST conservé), authentification (Sanctum conservé), correctifs canonicals.
 
-**Critère de validation :** parité visuelle avec la référence ; canonicals propres.
+**Critère de validation :** parité visuelle avec la référence ; canonicals propres. ✅ **Validé** (captures contact / domiciliation / authentification sur-thème navy+or ; audit canonical : plus aucun `.php`).
 
 **Avancement :**
-- [ ]
+- [x] Re-décoration des pages existantes obtenue par la combinaison phase 1 (tokens gelés) + phase 2 (couche référence) : accueil FR/EN, 5 pages de services, contact, authentification, CGU, publications rendent dans le design navy + or — captures 1440×900 vérifiées
+- [x] **Logique métier intacte** : formulaire contact (POST `/api/v1/contact`), authentification Sanctum (login/register/token), tunnels de souscription, PWA — aucun comportement modifié, seul le style change
+- [x] **Correctifs canonicals (21 fichiers)** : retrait du suffixe `.php` de tous les canonical/hreflang/x-default/og:url (`contact.php`, `fiscalite.php`, `creation_entreprise.php` → `-entreprise`, `/en/index.php` → `/en`) ; correction de JSON-LD de l'accueil (`#localbusiness.php` → `#localbusiness`, `og-cover.jpg.php` et `logo.jpg.php` → noms réels)
+- [x] Accueil EN vérifiée : h1/h2/sections en anglais, aucune fuite française dans le DOM rendu ; les pages Profils / Témoignages / FAQ accessibles via la nav complètent le parcours EN
 
 **Commits :**
-- (à venir)
+- `p4.1` — correctifs canonicals et métadonnées (21 fichiers)
+- `p4.2` — journal phase 4
 
 ---
 
