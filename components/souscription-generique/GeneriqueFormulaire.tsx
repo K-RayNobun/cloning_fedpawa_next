@@ -480,21 +480,24 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
     })();
   }, []);
 
+  // Le pack cliqué depuis la page tarif doit être présélectionné dans le
+  // formulaire — sinon le récapitulatif facture silencieusement le pack
+  // par défaut (bug constaté en recette : ?pack=national-business ignoré).
+  const applyUrlPack = (urlPack: string) => {
+    if (spec.packDetails?.[urlPack]) {
+      const gamme = urlPack.startsWith("national-") ? "nationale" : "internationale";
+      set("gamme", gamme);
+      set("pack", urlPack);
+    }
+  };
+
   // ---------- Paramètre URL ?pack= ----------
   useEffect(() => {
     if (!spec.urlPackParam) return;
     try {
       const searchParams = new URLSearchParams(window.location.search);
       const urlPack = searchParams.get("pack");
-      if (!urlPack) return;
-      // Le pack cliqué depuis la page tarif doit être présélectionné dans le
-      // formulaire — sinon le récapitulatif facture silencieusement le pack
-      // par défaut (bug constaté en recette : ?pack=national-business ignoré).
-      if (spec.packDetails?.[urlPack]) {
-        const gamme = urlPack.startsWith("national-") ? "nationale" : "internationale";
-        set("gamme", gamme);
-        set("pack", urlPack);
-      }
+      if (urlPack) applyUrlPack(urlPack);
     } catch {
       /* ignoré */
     }
@@ -529,6 +532,19 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
       skipNextSave.current = true;
       const merged: any = { ...emptyState(spec), ...d, options: [], files: {} };
       setForm(merged);
+      // FIX : le pack choisi sur la page tarif (?pack=...) doit gagner sur le
+      // pack du brouillon restauré — sinon l'utilisateur qui a cliqué BUSINESS
+      // se retrouve facturé le pack du brouillon précédent (recette).
+      try {
+        const up = new URLSearchParams(window.location.search).get("pack");
+        if (up && spec.packDetails?.[up] && merged.pack !== up) {
+          setForm((prev: Record<string, any>) => ({
+            ...prev,
+            pack: up,
+            gamme: up.startsWith("national-") ? "nationale" : "internationale",
+          }));
+        }
+      } catch { /* ignoré */ }
       const nextStep =
         typeof d.step === "number" && d.step >= 1 && d.step <= TOTAL_STEPS ? d.step : 1;
       setStep(nextStep);

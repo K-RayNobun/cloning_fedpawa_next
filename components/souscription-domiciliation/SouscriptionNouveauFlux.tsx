@@ -20,7 +20,7 @@ import "./SouscriptionNouveauFlux.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { apiAuthGet, apiAuthPost, apiAuthPostForm, authHeaders, fetchMe } from "@/lib/auth";
-import { ApiError, apiPost } from "@/lib/api";
+import { API_BASE_URL, ApiError, apiPost } from "@/lib/api";
 import { resolveFormError, ErrorContext } from "@/lib/form-errors";
 import { emailNonVerifieMessage, isEmailNonVerifieError } from "@/lib/verification";
 import { useEmailVerification } from "@/components/verification/EmailVerificationProvider";
@@ -478,7 +478,7 @@ export default function SouscriptionNouveauFlux({
     if (!draftId || previewUrl) return;
     (async () => {
       try {
-        const res = await fetch(`/api/v1/souscription/${draftId}/preview`, {
+        const res = await fetch(`${API_BASE_URL}/api/v1/souscription/${draftId}/preview`, {
           headers: { ...authHeaders() },
           credentials: "include",
         });
@@ -651,7 +651,7 @@ export default function SouscriptionNouveauFlux({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/v1/souscription/${draftId}/preview`, {
+      const res = await fetch(`${API_BASE_URL}/api/v1/souscription/${draftId}/preview`, {
         headers: { ...authHeaders() },
         credentials: "include",
       });
@@ -1471,7 +1471,7 @@ export default function SouscriptionNouveauFlux({
                             marginBottom: 0,
                           }}
                         >
-                          <strong>Adresse :</strong>{' '}{form.adresse}, {form.ville},{" "}
+                          <strong>Adresse :</strong>{' '}{[form.adresse, form.ville].filter(Boolean).join(', ')},{" "}
                           {form.pays}
                         </p>
                       </div>
