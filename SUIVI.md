@@ -79,17 +79,24 @@ Objectif : réécriture Header / NavLinks sur le modèle de la référence (tiro
 
 ---
 
-## Phase 3 — Nouvelles pages (à venir)
+## Phase 3 — Nouvelles pages (faite)
 
 Objectif : portage `components/ui.jsx`, `content/*.js`, `lib/seo.js` ; création FAQ, profils (hub + 4 pages), témoignages, nos-services ; copie des visuels profils ; sitemap et routes.
 
-**Critère de validation :** 10 nouvelles routes FR + 10 EN navigables, données structurées validées.
+**Critère de validation :** 10 nouvelles routes FR + 10 EN navigables, données structurées validées. ✅ **Validé** (10 routes en HTTP 200 sur le dev FR et EN ; captures `/nos-services` et `/profils/diaspora` conformes).
 
 **Avancement :**
-- [ ]
+- [x] Kit UI de la référence copié dans `components/` : `ui.jsx` (PageHero, SectionHeader, CtaBand, Breadcrumb + JSON-LD, ProfileSelector, ComparisonTable, StatBand, PlanCards…), `Counter`, `Reveal`, `Accordion`, `FaqExplorer`, `TestimonialsExplorer`, `TestimonialsCarousel`, `BeforeAfterSlider`, `ProfileQuiz`, `ServicesExplorer`, `CompareToggle`, `QuoteCalculator`, `TableOfContents`, `ProcessStepper`, `JourneyPlayer` (+ `icons.jsx` et `ContactForm.jsx` à la racine pour leurs imports relatifs)
+- [x] Contenus portés : `content/faq.js`, `content/profiles.js`, `content/profilesExtended.js`, `content/profilesMedia.js`, `content/testimonials.js` (FR + EN)
+- [x] `lib/seo.js` porté (canonical auto-référencée + hreflang fr/en/x-default, règle §2.4 du cahier des charges)
+- [x] Vues portées : `components/pages/{FaqView,NosServicesView,ProfilsHubView,ProfilView,TemoignagesView}.jsx` (les vues Connexion/Contact/EspaceClient/Home sont copiées pour la phase 4)
+- [x] Visuels profils copiés : `public/images/profils/` (14 fichiers, 2,0 Mo)
+- [x] Routes créées — FR : `/faq`, `/nos-services`, `/profils`, `/profils/[profil]` (4 slugs), `/temoignages` ; EN : miroir sous `/en/...` (avec `generateStaticParams` et `generateMetadata` en `await params` — exigence Next 16)
+- [x] `app/sitemap.ts` : 10 nouvelles URLs par locale (lastmod 2026-12-14)
 
 **Commits :**
-- (à venir)
+- `p3.a` — kit UI + contenus + lib/seo + vues de la référence
+- `p3.b` — 10 routes FR + 10 EN, visuels profils, sitemap
 
 ---
 
