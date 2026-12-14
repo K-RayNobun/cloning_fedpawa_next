@@ -55,17 +55,27 @@ Objectif : portage des tokens et de la base `globals.css` de la référence ; po
 
 ---
 
-## Phase 2 — Navigation (à venir)
+## Phase 2 — Navigation (faite)
 
 Objectif : réécriture Header / NavLinks sur le modèle de la référence (tiroir mobile plein écran, accordéons localisés, aria, état `scrolled`, dropdown clavier, profil réactif) ; footer 4 colonnes ; PromoBanner ; ContactModal ; BackToTop.
 
-**Critère de validation :** menu mobile conforme aux figures 1 et 2 du rapport sur mobile réel ; FR et EN complets.
+**Critère de validation :** menu mobile conforme aux figures 1 et 2 du rapport sur mobile réel ; FR et EN complets. ✅ **Validé** (captures 390×844 tiroir ouvert + accordéon services, desktop FR/EN HTTP 200, structure nav-drop/footer-trust rendue).
 
 **Avancement :**
-- [ ]
+- [x] `app/reference-theme.css` : couche design complète de la référence (1 028 lignes) importée APRÈS `globals.css` dans les layouts FR **et** EN → surcharge les blocs legacy, corrige le tiroir transform diagonal, le max-height 90vh, les toggles absolus et le `border-bottom: 2px` de top-bar
+- [x] `styles/mobile-nav-override.css` retiré des imports (contenu couvert par la couche référence ; fichier purgé en phase 5)
+- [x] `lib/routes.ts` : ajout de `nosServices` / `profils` / `temoignages` / `faq` (+ segments miroir FR↔EN)
+- [x] Portage `content/site.js` (textes UI, numéros réels +237 691 70 48 02, libellés « démo » retirés) et `content/services.js` (5 services, FR/EN)
+- [x] Portage `components/site/icons.jsx` (jeu d'icônes de la référence, zéro dépendance)
+- [x] **NavLinks.tsx** réécrit : dropdown « Nos services » avec icônes, ouverture survol + clic + Escape, fermeture au changement de page, ancres `/nos-services#slug`, liens Profils / Témoignages / FAQ (pages créées en phase 3)
+- [x] **Header.tsx** réécrit : état `.scrolled` au scroll (fix : n'était jamais activé), top-bar avec mailto cliquable, marque dorée `brand-mark`, tiroir mobile plein écran avec accordéons `aria-expanded`, toggles groupés + bouton fermer (plus aucun style inline), profil réactif Sanctum conservé, lien Notifications mobile conservé, i18n complet FR/EN (plus de texte français codé en dur côté EN)
+- [x] Toggle sombre/clair **retiré** (thème navy gelé depuis la phase 1 — le bouton n'aurait plus eu d'effet)
+- [x] **Footer.tsx** réécrit : 4 colonnes (marque, navigation, services, contact avec WhatsApp réel), bande de badges de confiance (`footer-trust`), barre inférieure CGU/confidentialité ; Publications et Qui sommes-nous conservés en colonne navigation (la nav de la référence ne les liste pas — décision : pas de page orpheline)
+- [x] Trio transverse câblé dans les 2 layouts : `PromoBanner` (fermable, localStorage), `ContactModal` (délégation `data-open-contact`, 3 canaux, numéro WhatsApp réel), `BackToTop`
 
 **Commits :**
-- (à venir)
+- `p2.a` — couche design référence FR+EN, routes nouvelles pages, portage content + composants transverses
+- `p2.b/c/d` — Header + NavLinks réécrits, Footer 4 colonnes, trio câblé, journal
 
 ---
 
