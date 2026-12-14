@@ -70,14 +70,10 @@ const nextConfig: NextConfig = {
     }
     return [
       { source: "/paiement-conseil-fiscal", destination: "/paiement-conseil-fiscal.html" },
-      {
-        source: "/souscription-nouveau-flux/paiement/:token*",
-        destination: "/souscription-nouveau-flux/paiement/[token]",
-      },
-      {
-        source: "/souscription-nouveau-flux/signature/:token*",
-        destination: "/souscription-nouveau-flux/signature/[token]",
-      },
+      // FIX : les rewrites /souscription-nouveau-flux/{paiement,signature}/:token*
+      // réécrivaient vers "/[token]" LITTÉRAL — la page dynamique recevait
+      // params.token="[token]" et le lien e-mail était toujours "invalide".
+      // Les vraies routes dynamiques existent désormais : plus de rewrite.
     ];
   },
   // 404 globale brandée — nécessaire avec les layouts racines

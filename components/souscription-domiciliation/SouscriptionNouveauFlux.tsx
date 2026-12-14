@@ -755,8 +755,10 @@ export default function SouscriptionNouveauFlux({
       setEmailPaymentErrorMsg(msg);
       setEmailPaymentState("error");
     } finally {
+      // FIX : ne PAS remettre "idle" ici — le try pose "sent" (écran de
+      // confirmation) et le catch pose "error" ; le reset systématique
+      // écrasait l'état de succès et réaffichait le formulaire d'e-mail.
       setPaymentLoading(false);
-      setEmailPaymentState("idle");
     }
   };
 
