@@ -10,7 +10,12 @@
 import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Open_Sans } from "next/font/google";
 import "../globals.css";
-import "../../styles/mobile-nav-override.css";
+// Phase 2 — couche design de la référence : importée APRÈS globals.css,
+// elle surcharge les blocs legacy (top-bar, header, nav, footer) et
+// apporte les styles des nouvelles pages (nos-services, profils,
+// témoignages, FAQ) et des composants transverses (PromoBanner,
+// ContactModal, BackToTop). Remplace mobile-nav-override.css (purgé).
+import "../reference-theme.css";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import RevealOnScroll from "@/components/site/RevealOnScroll";

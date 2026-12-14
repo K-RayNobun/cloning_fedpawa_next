@@ -16,6 +16,11 @@ export interface RouteMap {
   notifications: string;
   aboutUs: string;
   contact: string;
+  /** Phase 2/3 — nouvelles pages de la référence. */
+  nosServices: string;
+  profils: string;
+  temoignages: string;
+  faq: string;
   cgu: string;
   privacy: string;
   auth: string;
@@ -42,6 +47,10 @@ export const frRoutes: RouteMap = {
   notifications: "/notifications",
   aboutUs: "/qui-sommes-nous",
   contact: "/contact",
+  nosServices: "/nos-services",
+  profils: "/profils",
+  temoignages: "/temoignages",
+  faq: "/faq",
   cgu: "/cgu",
   privacy: "/politique-confidentialite",
   auth: "/authentification",
@@ -69,6 +78,10 @@ export const enRoutes: RouteMap = {
   notifications: "/en/notifications",
   aboutUs: "/en/qui-sommes-nous",
   contact: "/en/contact",
+  nosServices: "/en/nos-services",
+  profils: "/en/profils",
+  temoignages: "/en/temoignages",
+  faq: "/en/faq",
   cgu: "/en/cgu",
   privacy: "/en/politique-confidentialite",
   auth: "/en/authentification",
@@ -118,6 +131,10 @@ const MIRROR_SEGMENTS = [
   "notifications",
   "qui-sommes-nous",
   "contact",
+  "nos-services",
+  "profils",
+  "temoignages",
+  "faq",
   "cgu",
   "politique-confidentialite",
   "authentification",

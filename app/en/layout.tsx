@@ -6,6 +6,8 @@
 import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Open_Sans } from "next/font/google";
 import "../globals.css";
+// Phase 2 — couche design de la référence (miroir FR), voir (site)/layout.tsx
+import "../reference-theme.css";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import RevealOnScroll from "@/components/site/RevealOnScroll";
