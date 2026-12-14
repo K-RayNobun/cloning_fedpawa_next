@@ -2,24 +2,39 @@
 
 import { useState } from "react";
 import { Icon } from "./icons";
+import { apiPost } from "@/lib/api";
 
-// Formulaire court B3 (/faq) et page /contact — démo front : le POST vers
-// l'API Laravel reste à brancher (cf. exigences techniques §1.4).
+// Formulaire court B3 (/faq) et page /contact — phase 6 : le POST vers
+// l'API Laravel (/api/v1/contact) est désormais branché (mêmes champs que
+// components/contact/Contact.tsx : nom, email, sujet, message, site).
 // Segmentation profil : defaultProfile pré-remplit le champ « Je suis… »
 // (slug du profil de la page consultée, passé par la modale de contact).
 export default function ContactForm({ t, compact = false, defaultProfile = "" }) {
   const [values, setValues] = useState({ firstName: "", email: "", question: "", profile: defaultProfile });
-  const [state, setState] = useState("idle"); // idle | error | success
+  const [state, setState] = useState("idle"); // idle | sending | error | success
 
   const onChange = (e) => setValues({ ...values, [e.target.name]: e.target.value });
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
     if (!values.firstName.trim() || !values.email.trim() || !values.question.trim()) {
       setState("error");
       return;
     }
-    setState("success");
+    setState("sending");
+    try {
+      await apiPost("/api/v1/contact", {
+        nom: values.firstName,
+        email: values.email,
+        telephone: "",
+        sujet: values.profile ? `Question — ${values.profile}` : "Question site",
+        message: values.question,
+        site: "",
+      });
+      setState("success");
+    } catch {
+      setState("error");
+    }
   };
 
   const profileOptions = t.form.profileOptions || [];
@@ -86,7 +101,9 @@ export default function ContactForm({ t, compact = false, defaultProfile = "" })
       </div>
       {state === "error" ? <p className="form-feedback error">{t.form.errorRequired}</p> : null}
       <div className="contact-form-foot">
-        <button type="submit" className="btn btn-primary">{t.form.submit}</button>
+        <button type="submit" className="btn btn-primary" disabled={state === "sending"}>
+          {state === "sending" ? (t.form.submitting || "…") : t.form.submit}
+        </button>
         <p className="form-promise">{t.form.promise}</p>
       </div>
     </form>

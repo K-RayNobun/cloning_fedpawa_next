@@ -75,6 +75,7 @@ export const ui = {
       ],
       question: "Votre question",
       submit: "Envoyer ma question",
+      submitting: "Envoi en cours…",
       promise: "Réponse sous 24 h ouvrées",
       successTitle: "Merci, votre question est bien envoyée.",
       successText:
@@ -187,6 +188,7 @@ export const ui = {
       ],
       question: "Your question",
       submit: "Send my question",
+      submitting: "Sending…",
       promise: "Reply within 24 business hours",
       successTitle: "Thank you, your question has been sent.",
       successText:
