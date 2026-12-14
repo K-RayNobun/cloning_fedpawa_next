@@ -18,6 +18,9 @@ import "../globals.css";
 import "../reference-theme.css";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
+import PromoBanner from "@/components/site/PromoBanner";
+import ContactModal from "@/components/site/ContactModal";
+import BackToTop from "@/components/site/BackToTop";
 import RevealOnScroll from "@/components/site/RevealOnScroll";
 import AnalyticsBeacon from "@/components/AnalyticsBeacon";
 import PwaProvider from "@/components/pwa/PwaProvider";
@@ -175,6 +178,9 @@ export default function FrRootLayout({ children }: { children: React.ReactNode }
       </head>
       <body>
         <GlobalLoaderProvider>
+          {/* Phase 2 — bandeau promo (fermable) : trio transverse de la
+              référence (PromoBanner + ContactModal + BackToTop). */}
+          <PromoBanner />
           <script dangerouslySetInnerHTML={{ __html: `(function(){try{var p=location.pathname;var m=document.querySelectorAll(".main-nav a[href]\");for(var i=0;i<m.length;i++){var a=m[i];var h=a.getAttribute("href");if(!h||h==="#")continue;var act=(p===h)||(h!=="/"&&p.indexOf(h+"/")===0);if(act){a.classList.add("is-active");var dd=a.closest(".nav-dropdown");if(dd){var t=dd.querySelector(":scope>a.nav-link");if(t)t.classList.add("is-active")}}}}catch(e){}})();` }} />
           {/* is-active polyfill: parité PHP (état actif rendu avant JS, aucun flash) */}
           {/* PWA : enregistre /sw.js + bouton notifications (contexte) */}
@@ -187,6 +193,8 @@ export default function FrRootLayout({ children }: { children: React.ReactNode }
                 {children}
               </main>
               <Footer locale="fr" />
+              <BackToTop />
+              <ContactModal />
               <NotificationPopup locale="fr" />
             </PwaProvider>
           </EmailVerificationProvider>

@@ -1,109 +1,114 @@
 "use client";
 
+// NavLinks — réécrit sur le modèle de components/NavLinks.jsx de la
+// référence (phase 2) : Accueil, Nos services (dropdown des 5 services,
+// ancres de /nos-services), Profils, Témoignages, FAQ, Contact.
+// Le dropdown s'ouvre au survol ET au clic (tablettes), se ferme avec
+// Escape (A11Y) et à chaque changement de page. État actif déduit du
+// pathname (plus de prop `active` obligatoire).
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { getDictionary } from "@/lib/i18n";
-import { routesFor } from "@/lib/routes";
+import { useEffect, useState } from "react";
+import { getUi } from "@/content/site";
+import { getServices } from "@/content/services";
+import { routesFor, type RouteMap } from "@/lib/routes";
+import { Icon } from "./icons";
 
-// NavLinks — client component : rend is-active selon la route courante
-// (extrait de Header.tsx ; parité site-header.php source : nav-link is-active)
 export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
-  const pathname = usePathname();
-  const routes = routesFor(locale);
-  const { shared } = getDictionary(locale);
-  const isActive = (href: string) =>
-    pathname === href || (href !== "/" && pathname.startsWith(href + "/"));
-  // Le dropdown « services » est actif si l'une de ses sous-pages l'est
-  const servicesActive =
-    isActive(routes.domiciliation) ||
-    isActive(routes.creationEntreprise) ||
-    isActive(routes.fiscalite) ||
-    isActive(routes.oapi) ||
-    isActive(routes.contrats);
+  const pathname = usePathname() || "/";
+  const t = getUi(locale);
+  const routes: RouteMap = routesFor(locale);
+  const services = getServices(locale);
+  const p = locale === "en" ? "/en" : "";
+  const [servicesOpen, setServicesOpen] = useState(false);
+
+  // Fermeture du dropdown à chaque changement de page.
+  useEffect(() => {
+    setServicesOpen(false);
+  }, [pathname]);
+
+  // Escape ferme le dropdown (A11Y, même pattern que le menu profil).
+  useEffect(() => {
+    if (!servicesOpen) return;
+    const onKeydown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setServicesOpen(false);
+    };
+    document.addEventListener("keydown", onKeydown);
+    return () => document.removeEventListener("keydown", onKeydown);
+  }, [servicesOpen]);
+
+  const isActive = (href: string) => {
+    const clean = href.replace(/\/$/, "") || "/";
+    const current = pathname.replace(/\/$/, "") || "/";
+    return current === clean || (clean !== "/" && current.startsWith(clean));
+  };
+
+  const servicesActive = isActive(routes.nosServices);
 
   return (
-    <nav className="main-nav">
+    <nav className="main-nav" aria-label={locale === "en" ? "Main navigation" : "Navigation principale"}>
       <ul className="nav-list">
         <li>
-          <Link
-            className={`nav-link${isActive(routes.home) ? " is-active" : ""}`}
-            href={routes.home}
-          >
-            {shared.nav.home}
+          <Link href={`${p}/`} className={`nav-link${isActive(`${p}/`) ? " is-active" : ""}`}>
+            {t.nav.home}
           </Link>
         </li>
-        <li className="nav-dropdown">
-          <a
-            className={`nav-link${servicesActive ? " is-active" : ""}`}
-            href="#"
+
+        {/* Dropdown « Nos services » — 5 services réels (ancres de la page) */}
+        <li
+          className={`nav-drop${servicesOpen ? " open" : ""}`}
+          onMouseEnter={() => setServicesOpen(true)}
+          onMouseLeave={() => setServicesOpen(false)}
+        >
+          <button
+            type="button"
+            className={`nav-link nav-drop-btn${servicesActive ? " is-active" : ""}`}
+            aria-haspopup="true"
+            aria-expanded={servicesOpen}
+            aria-label={t.nav.services}
+            onClick={() => setServicesOpen((v) => !v)}
           >
-            {shared.nav.services}
-          </a>
-          <ul className="dropdown-menu">
-            <li>
+            {t.nav.services}
+            <Icon name="chevron" size={12} />
+          </button>
+          <div className="nav-drop-panel">
+            {services.map((s) => (
               <Link
-                className={isActive(routes.domiciliation) ? "is-active" : ""}
-                href={routes.domiciliation}
+                key={s.slug}
+                href={`${routes.nosServices}#${s.slug}`}
+                className="nav-drop-item"
               >
-                {shared.nav.domiciliation}
+                <Icon name={s.icon} size={18} />
+                <span>{s.name}</span>
               </Link>
-            </li>
-            <li>
-              <Link
-                className={isActive(routes.creationEntreprise) ? "is-active" : ""}
-                href={routes.creationEntreprise}
-              >
-                {shared.nav.companyFormation}
+            ))}
+            <div className="nav-drop-footer">
+              <Link href={routes.nosServices}>
+                {locale === "en" ? "All services →" : "Tous les services →"}
               </Link>
-            </li>
-            <li>
-              <Link
-                className={isActive(routes.fiscalite) ? "is-active" : ""}
-                href={routes.fiscalite}
-              >
-                {shared.nav.taxLegalAdvisory}
-              </Link>
-            </li>
-            <li>
-              <Link
-                className={isActive(routes.oapi) ? "is-active" : ""}
-                href={routes.oapi}
-              >
-                {shared.nav.oapiProtection}
-              </Link>
-            </li>
-            <li>
-              <Link
-                className={isActive(routes.contrats) ? "is-active" : ""}
-                href={routes.contrats}
-              >
-                {shared.nav.contracts}
-              </Link>
-            </li>
-          </ul>
+            </div>
+          </div>
         </li>
+
         <li>
-          <Link
-            className={`nav-link${isActive(routes.publications) ? " is-active" : ""}`}
-            href={routes.publications}
-          >
-            {shared.nav.publications}
+          <Link href={routes.profils} className={`nav-link${isActive(routes.profils) ? " is-active" : ""}`}>
+            {t.nav.profils}
           </Link>
         </li>
         <li>
-          <Link
-            className={`nav-link${isActive(routes.aboutUs) ? " is-active" : ""}`}
-            href={routes.aboutUs}
-          >
-            {shared.nav.aboutUs}
+          <Link href={routes.temoignages} className={`nav-link${isActive(routes.temoignages) ? " is-active" : ""}`}>
+            {t.nav.temoignages}
           </Link>
         </li>
         <li>
-          <Link
-            className={`nav-link${isActive(routes.contact) ? " is-active" : ""}`}
-            href={routes.contact}
-          >
-            {shared.nav.contact}
+          <Link href={routes.faq} className={`nav-link${isActive(routes.faq) ? " is-active" : ""}`}>
+            {t.nav.faq}
+          </Link>
+        </li>
+        <li>
+          <Link href={routes.contact} className={`nav-link${isActive(routes.contact) ? " is-active" : ""}`}>
+            {t.nav.contact}
           </Link>
         </li>
       </ul>

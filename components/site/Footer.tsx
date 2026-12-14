@@ -1,11 +1,17 @@
-// Footer FEDPAWA — conversion de templates/partials/site-footer.php (vague A).
-// Server component (aucune interactivité). Textes via lib/i18n.ts (FR/EN du
-// partial source), liens via lib/routes.ts. Le <span id="currentYear"> est
-// hydraté par un petit composant client (année courante).
+// Footer FEDPAWA — réécrit sur le modèle de components/Footer.jsx de la
+// référence (phase 2) : 4 colonnes (marque, navigation, services, contact),
+// bande de badges de confiance, barre inférieure. Données réelles conservées
+// (adresse Logpom, +237 691 70 48 02, WhatsApp wa.me/237691704802) et liens
+// CGU / confidentialité du site actuel. Publications et Qui sommes-nous
+// restent accessibles ici (la navigation référence ne les liste pas).
+// Server component (aucune interactivité) ; l'année reste hydratée par
+// CurrentYear.
 
 import Link from "next/link";
-import { getDictionary, type Locale } from "@/lib/i18n";
-import { routesFor } from "@/lib/routes";
+import { getUi } from "@/content/site";
+import { getServices } from "@/content/services";
+import { routesFor, type Locale } from "@/lib/routes";
+import { Icon } from "./icons";
 import CurrentYear from "./CurrentYear";
 
 export interface FooterProps {
@@ -13,9 +19,25 @@ export interface FooterProps {
 }
 
 export default function Footer({ locale = "fr" }: FooterProps) {
-  const { shared } = getDictionary(locale);
+  const t = getUi(locale);
   const routes = routesFor(locale);
-  const f = shared.footer;
+  const services = getServices(locale);
+  const f = t.footer;
+
+  const navLinks = [
+    { href: routes.home, label: t.nav.home },
+    { href: routes.profils, label: t.nav.profils },
+    { href: routes.nosServices, label: t.nav.services },
+    { href: routes.temoignages, label: t.nav.temoignages },
+    { href: routes.faq, label: t.nav.faq },
+    { href: routes.aboutUs, label: locale === "en" ? "About us" : "Qui sommes-nous" },
+    { href: routes.publications, label: locale === "en" ? "Publications" : "Publications" },
+  ];
+
+  const serviceLinks = services.map((s) => ({
+    href: `${routes.nosServices}#${s.slug}`,
+    label: s.name,
+  }));
 
   return (
     <>
@@ -24,76 +46,104 @@ export default function Footer({ locale = "fr" }: FooterProps) {
         <div className="container">
           <div className="footer-grid">
             <div className="footer-brand">
-              <Link className="brand" href={routes.home}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- <Image> interdit: dimensions source inconnues en vague A */}
-                <img
-                  className="brand-logo"
-                  src="/assets/images/logo.jpg"
-                  alt="Logo FEDPAWA Corporate Solutions"
-                />
+              <div className="brand">
+                <span className="brand-mark">F</span>
                 <span className="brand-copy">
                   <strong>FEDPAWA</strong>
                   <small>Corporate Solutions</small>
                 </span>
-              </Link>
-              <p>{f.brandPitch}</p>
+              </div>
+              <p>{f.about}</p>
             </div>
-            <div className="footer-contact">
-              <h3 className="footer-col-title">{f.findUs}</h3>
-              <p>{f.findUsAddress}</p>
-              <p dangerouslySetInnerHTML={{ __html: f.openingHours }} />
-              <p>
-                <a href="mailto:contact@fedpawa.com">contact@fedpawa.com</a>
-                <br />
-                <a href="tel:+237691704802">
-                  {f.phone} : +237 691 70 48 02
-                </a>
-                <br />
-                <a
-                  href="https://wa.me/237691704802"
-                  target="_blank"
-                  rel="noopener"
-                >
-                  WhatsApp : +237 691 70 48 02
-                </a>
-              </p>
+
+            <div>
+              <h3 className="footer-col-title">{f.navTitle}</h3>
+              <div className="footer-links">
+                {navLinks.map((l) => (
+                  <Link key={l.href} href={l.href}>
+                    {l.label}
+                  </Link>
+                ))}
+              </div>
             </div>
-            <div className="footer-links">
-              <h3 className="footer-col-title">{f.navigation}</h3>
-              <Link href={routes.home}>{shared.nav.home}</Link>
-              <Link href={routes.domiciliation}>
-                {shared.nav.domiciliation}
-              </Link>
-              <Link href={routes.creationEntreprise}>
-                {shared.nav.companyFormation}
-              </Link>
-              <Link href={routes.fiscalite}>
-                {shared.nav.taxLegalAdvisory}
-              </Link>
-              <Link href={routes.oapi}>{shared.nav.oapiProtection}</Link>
-              <Link href={routes.contrats}>{shared.nav.contracts}</Link>
-              <Link href={routes.contact}>{shared.nav.contact}</Link>
+
+            <div>
+              <h3 className="footer-col-title">{f.servicesTitle}</h3>
+              <div className="footer-links">
+                {serviceLinks.map((l) => (
+                  <Link key={l.href} href={l.href}>
+                    {l.label}
+                  </Link>
+                ))}
+                <Link href={routes.cgu}>
+                  {locale === "en" ? "Terms of service" : "Conditions générales"}
+                </Link>
+                <Link href={routes.privacy}>
+                  {locale === "en" ? "Privacy policy" : "Politique de confidentialité"}
+                </Link>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="footer-col-title">{f.contactTitle}</h3>
+              <div className="footer-contact">
+                <p>
+                  <Icon name="pin" size={14} />{" "}
+                  {locale === "en"
+                    ? "Immeuble Pharmacie de Logpom, Douala — Cameroon"
+                    : "Immeuble Pharmacie de Logpom, Douala — Cameroun"}
+                </p>
+                <p>
+                  <Icon name="mail" size={14} />{" "}
+                  <a href="mailto:contact@fedpawa.com">contact@fedpawa.com</a>
+                </p>
+                <p>
+                  <Icon name="phone" size={14} />{" "}
+                  <a href="tel:+237691704802">+237 691 70 48 02</a>
+                </p>
+                <p>
+                  <Icon name="whatsapp" size={14} />{" "}
+                  <a href="https://wa.me/237691704802" target="_blank" rel="noopener">
+                    WhatsApp : +237 691 70 48 02
+                  </a>
+                </p>
+                <Link href={routes.contact}>{t.nav.contact}</Link>
+              </div>
             </div>
           </div>
         </div>
+
+        {/* Bande de badges de confiance (façon pages industrie : note, volume,
+            délai, recommandation) */}
+        <div className="footer-trust">
+          <div className="container footer-trust-inner">
+            <h3 className="footer-trust-title">{f.trustTitle}</h3>
+            <div className="footer-trust-grid">
+              {t.footerTrust.map((b, i) => (
+                <div className="footer-trust-item" key={i}>
+                  <strong>{b.value}</strong>
+                  <span>{b.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
         <div className="footer-bottom">
           <div className="container">
             <span>
-              © <CurrentYear /> FEDPAWA CORPORATE SOLUTIONS.{" "}
-              {f.allRightsReserved}
+              © <CurrentYear /> {f.rights}
             </span>
             <span>
               <Link href={routes.cgu} style={{ color: "inherit" }}>
-                {f.terms}
+                {locale === "en" ? "Terms" : "CGU"}
               </Link>{" "}
               ·{" "}
               <Link href={routes.privacy} style={{ color: "inherit" }}>
-                {f.privacy}
+                {locale === "en" ? "Privacy" : "Confidentialité"}
               </Link>
             </span>
-            <span>
-              Douala · Logpom · {f.cameroon}
-            </span>
+            <span>Douala · Logpom · {locale === "en" ? "Cameroon" : "Cameroun"}</span>
           </div>
         </div>
       </footer>
@@ -102,7 +152,7 @@ export default function Footer({ locale = "fr" }: FooterProps) {
       <a
         className="whatsapp-float"
         href="https://wa.me/237691704802"
-        aria-label={f.whatsapp}
+        aria-label={t.common.whatsapp}
         target="_blank"
         rel="noopener"
       >
