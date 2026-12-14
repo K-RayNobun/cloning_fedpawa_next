@@ -1063,8 +1063,8 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
         // Redirection vers le nouveau flux unifié (SouscriptionNouveauFlux)
         // avec token de restauration si disponible (reprise de session possible)
         const redirectUrl = restorationToken
-          ? `/souscription/signature-paiement?token=${restorationToken}&service=conseil-fiscal`
-          : '/souscription/signature-paiement?service=conseil-fiscal';
+          ? `/souscription/signature-paiement?token=${restorationToken}&service=${spec.serviceId}`
+          : `/souscription/signature-paiement?service=${spec.serviceId}`;
         console.log("[BLOCAGE 7] REDIRECTION :", {
           resOk: res.ok,
           draftIdResolved: draftId || null,
