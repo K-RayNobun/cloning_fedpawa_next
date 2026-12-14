@@ -3,7 +3,7 @@
 // 1. Suppression de /tunnel-souscription et /souscription-domiciliation
 //    (bloqués par robots.txt : contradiction sitemap vs robots)
 // 2. Canonical sans .php (aligné avec les routes Next.js réelles)
-// 3. Ajout de /qui-sommes-nous-2 et /qui-sommes-nous-3 (FR)
+// 3. (phase 5) Retrait des routes de test /qui-sommes-nous-2, -3, /nos-3, /nos-4
 // 4. Dernière modification variée par page (pas de new Date() uniforme)
 // 5. Priorités différenciées par importance business
 // 6. hreflang FR/EN conservé
@@ -22,10 +22,6 @@ const publicRoutes: Record<"fr" | "en", readonly string[]> = {
     "/contrats",
     "/publications",
     "/qui-sommes-nous",
-    "/qui-sommes-nous-2",
-    "/qui-sommes-nous-3",
-    "/nos-3",
-    "/nos-4",
     "/contact",
     "/nos-services",
     "/profils",
@@ -76,10 +72,6 @@ const LAST_MOD: Record<string, string> = {
   "/contrats": "2026-11-08T14:30:00Z",
   "/publications": "2026-11-09T08:00:00Z",
   "/qui-sommes-nous": "2026-11-05T12:00:00Z",
-  "/qui-sommes-nous-2": "2026-11-05T12:00:00Z",
-  "/qui-sommes-nous-3": "2026-11-05T12:00:00Z",
-  "/nos-3": "2026-11-09T12:00:00Z",
-  "/nos-4": "2026-11-09T12:00:00Z",
   "/contact": "2026-11-04T16:00:00Z",
   "/nos-services": "2026-12-14T10:00:00Z",
   "/profils": "2026-12-14T10:00:00Z",
@@ -128,10 +120,6 @@ const PRIORITY: Record<string, number> = {
   "/en/oapi": 0.8,
   "/qui-sommes-nous": 0.7,
   "/en/qui-sommes-nous": 0.7,
-  "/qui-sommes-nous-2": 0.6,
-  "/qui-sommes-nous-3": 0.6,
-  "/nos-3": 0.6,
-  "/nos-4": 0.6,
   "/contact": 0.6,
   "/en/contact": 0.6,
   "/cgu": 0.5,

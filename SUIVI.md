@@ -118,17 +118,24 @@ Objectif : accueil complétée EN, re-décoration des 5 pages de services, conta
 
 ---
 
-## Phase 5 — Nettoyage (à venir)
+## Phase 5 — Nettoyage (faite)
 
-Objectif : purge des routes de test (`test-loaders`, `variations`, `qui-sommes-nous-2/3`, `souscription-nouveau-flux`, `test`…), fichiers morts, `console.log` (33 recensés), doublons d'assets.
+Objectif : purge des routes de test (`test-loaders`, `variations`, `qui-sommes-nous-2/3`, `test`…), fichiers morts, `console.log` (33 recensés), doublons d'assets.
 
-**Critère de validation :** aucune route de test dans le build ; zéro `console.log`.
+**Critère de validation :** aucune route de test dans le build ; zéro `console.log`. ✅ **Validé** (0 occurrence restante ; pages publiques re-testées en HTTP 200 après purge).
 
 **Avancement :**
-- [ ]
+- [x] Routes de test supprimées : `app/(site)/test`, `app/(site)/variations`, `app/test-loaders`, `app/(site)/qui-sommes-nous-2`, `app/(site)/qui-sommes-nous-3` (doublons SEO sans lien entrant, vérifié par recherche de références)
+- [x] Sitemap nettoyé : retrait des entrées `/qui-sommes-nous-2`, `/qui-sommes-nous-3`, `/nos-3`, `/nos-4` (routes `/nos-3` et `/nos-4` n'existaient même plus — entrées mortes)
+- [x] `styles/mobile-nav-override.css` supprimé (couvert par la couche référence depuis la phase 2)
+- [x] **33 `console.log` purgés** : `GeneriqueFormulaire.tsx` (26), `Auth.tsx` (4), `SouscriptionNouveauFlux.tsx` (3) — suppression à parenthèses équilibrées (script `scripts/strip_console_logs.py`), zéro modification fonctionnelle
+- [x] **Décision tunnel** : `souscription-nouveau-flux` **conservé** — ses routes `/paiement/[token]` et `/signature/[token]` sont référencées par `lib/routes.ts` (paymentLink/signatureLink, flux actif de l'espace client) ; fusion avec `tunnel-souscription` reportée à une évolution métier dédiée
+- [x] Vérification post-purge : `/`, `/qui-sommes-nous`, `/authentification`, `/souscription-domiciliation`, `/contact`, `/espace-client` en HTTP 200
 
 **Commits :**
-- (à venir)
+- `p5.1` — purge routes de test + sitemap + mobile-nav-override.css
+- `p5.2` — purge des 33 console.log
+- `p5.3` — journal phase 5
 
 ---
 

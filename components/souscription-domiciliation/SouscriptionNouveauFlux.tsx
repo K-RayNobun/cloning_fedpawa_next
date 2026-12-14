@@ -235,12 +235,6 @@ export default function SouscriptionNouveauFlux({
   useEffect(() => {
     const stored = localStorage.getItem(REDIRECT_DRAFT_ID_KEY);
     const id = stored ? parseInt(stored, 10) : NaN;
-    console.log("[BLOCAGE 8A] LECTURE DRAFT ID :", {
-      stored,
-      id,
-      isNaN: isNaN(id),
-      draftIdAvant: draftId,
-    });
     const bloc8AMsg = "DEBUG BLOCAGE 8A — LECTURE DRAFT ID :\n" +
       "stored: " + stored + "\n" +
       "id parseInt: " + id + "\n" +
@@ -262,14 +256,6 @@ export default function SouscriptionNouveauFlux({
     (async () => {
       try {
         const d = await apiAuthGet<Draft>(`/api/v1/souscription/${draftId}`);
-        console.log("[BLOCAGE 8B] CHARGEMENT DRAFT API :", {
-          draftId,
-          url: '/api/v1/souscription/' + draftId,
-          dStatus: d?.status || 'aucun',
-          dContratDataPresent: !!d?.contrat_data,
-          dPrix: d?.prix || 'aucun',
-          dFlowToken: d?.flow_token || 'aucun',
-        });
         const bloc8BMsg = "DEBUG BLOCAGE 8B — CHARGEMENT DRAFT API :\n" +
           "draftId: " + draftId + "\n" +
           "appel: /api/v1/souscription/" + draftId + "\n" +
@@ -312,11 +298,6 @@ export default function SouscriptionNouveauFlux({
           setFlowToken(d.flow_token || null);
         }
       } catch (err: any) {
-        console.log("[BLOCAGE 8C] ERREUR API APRÈS REDIRECTION :", {
-          draftId,
-          errMessage: err?.message || 'inconnu',
-          errStatus: err?.status || 'inconnu',
-        });
         const bloc8CMsg = "DEBUG BLOCAGE 8C — ERREUR API APRÈS REDIRECTION :\n" +
           "draftId: " + draftId + "\n" +
           "erreur: " + (err?.message || 'inconnu') + "\n" +
