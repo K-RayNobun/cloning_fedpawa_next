@@ -15,6 +15,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { type Locale, getPageDictionary } from "@/lib/i18n";
 import { routesFor } from "@/lib/routes";
+import { TrustLogos } from "@/components/TrustLogos";
 
 export interface HomeProps {
   locale?: Locale;
@@ -508,6 +509,21 @@ export default function Home({ locale = "fr" }: HomeProps) {
         </section>
       )}
 
+
+      {/* ============== TRUST LOGOS (FR uniquement) ============== */}
+      {locale === "fr" && (
+        <TrustLogos
+          title="Ils nous font confiance"
+          logos={[
+            { name: "Banque", icon: "building" },
+            { name: "OHADA", icon: "shield" },
+            { name: "OAPI", icon: "file" },
+            { name: "CCI Douala", icon: "globe" },
+            { name: "Minet", icon: "chart" },
+            { name: "DGTC", icon: "building" },
+          ]}
+        />
+      )}
       {/* ============== CTA FINAL (EN uniquement — section cta-section du source EN) ============== */}
       {locale === "en" && (
         <section className="cta-section">

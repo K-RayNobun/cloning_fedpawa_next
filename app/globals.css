@@ -4716,3 +4716,20 @@ html[data-mode="dark"] .global-loader-message {
 }
 
 
+
+
+
+/* Trust logos — bandeau partenaires/clients */
+.trust-logos-section { background: var(--color-bg-main); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+.trust-logos-grid { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 40px; padding: 20px 0; }
+.trust-logo-item { display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0.5; transition: var(--transition-fast); filter: grayscale(1); }
+.trust-logo-item:hover { opacity: 1; filter: grayscale(0); transform: translateY(-2px); }
+.trust-logo-link { display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
+.trust-logo-name { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted); transition: var(--transition-fast); }
+.trust-logo-link:hover .trust-logo-name { color: var(--color-gold); }
+
+@media (max-width: 575px) {
+  .trust-logos-grid { gap: 24px; }
+  .trust-logo-item { gap: 6px; }
+  .trust-logo-name { font-size: 0.64rem; }
+}
