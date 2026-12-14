@@ -1,0 +1,91 @@
+/* VirementsList.css — utilitaires Tailwind v3 (valeurs standard), scopés sous .virements-main.
+   Le projet n'utilise pas Tailwind : ce fichier fournit uniquement les classes consommées
+   par VirementsList.tsx (portage P1). Rien d autre n est affecte. */
+.virements-main .fixed { position: fixed; }
+.virements-main .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+.virements-main .z-50 { z-index: 50; }
+.virements-main .flex { display: flex; }
+.virements-main .grid { display: grid; }
+.virements-main .block { display: block; }
+.virements-main .flex-col { flex-direction: column; }
+.virements-main .flex-1 { flex: 1 1 0%; }
+.virements-main .items-center { align-items: center; }
+.virements-main .justify-center { justify-content: center; }
+.virements-main .justify-between { justify-content: space-between; }
+.virements-main .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+@media (min-width: 768px) { .virements-main .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.virements-main .gap-3 { gap: 0.75rem; }
+.virements-main .gap-6 { gap: 1.5rem; }
+.virements-main .w-full { width: 100%; }
+.virements-main .max-w-2xl { max-width: 42rem; }
+.virements-main .max-w-xs { max-width: 20rem; }
+.virements-main .max-w-full { max-width: 100%; }
+.virements-main .max-h-\[90vh\] { max-height: 90vh; }
+.virements-main .overflow-hidden { overflow: hidden; }
+.virements-main .overflow-x-auto { overflow-x: auto; }
+.virements-main .overflow-y-auto { overflow-y: auto; }
+.virements-main .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.virements-main .p-3 { padding: 0.75rem; }
+.virements-main .p-4 { padding: 1rem; }
+.virements-main .p-6 { padding: 1.5rem; }
+.virements-main .p-8 { padding: 2rem; }
+.virements-main .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+.virements-main .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+.virements-main .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+.virements-main .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.virements-main .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.virements-main .mb-2 { margin-bottom: 0.5rem; }
+.virements-main .mb-6 { margin-bottom: 1.5rem; }
+.virements-main .mt-6 { margin-top: 1.5rem; }
+.virements-main .mt-8 { margin-top: 2rem; }
+.virements-main .border { border: 1px solid #e5e7eb; }
+.virements-main .border-b { border-bottom: 1px solid #e5e7eb; }
+.virements-main .border-t { border-top: 1px solid #e5e7eb; }
+.virements-main .border-collapse { border-collapse: collapse; }
+.virements-main .border-gray-100 { border-color: #f3f4f6; }
+.virements-main .border-gray-200 { border-color: #e5e7eb; }
+.virements-main .border-green-200 { border-color: #bbf7d0; }
+.virements-main .border-red-200 { border-color: #fecaca; }
+.virements-main .rounded { border-radius: 0.25rem; }
+.virements-main .rounded-lg { border-radius: 0.5rem; }
+.virements-main .shadow-xl { box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); }
+.virements-main .bg-white { background-color: #ffffff; }
+.virements-main .bg-gray-50 { background-color: #f9fafb; }
+.virements-main .bg-gray-100 { background-color: #f3f4f6; }
+.virements-main .bg-green-50 { background-color: #ecfdf5; }
+.virements-main .bg-green-600 { background-color: #16a34a; }
+.virements-main .bg-red-50 { background-color: #fef2f2; }
+.virements-main .bg-red-600 { background-color: #dc2626; }
+.virements-main .bg-black\/50 { background-color: rgb(0 0 0 / 0.5); }
+.virements-main .text-white { color: #ffffff; }
+.virements-main .text-gray-500 { color: #6b7280; }
+.virements-main .text-gray-600 { color: #4b5563; }
+.virements-main .text-gray-700 { color: #374151; }
+.virements-main .text-gray-900 { color: #111827; }
+.virements-main .text-blue-600 { color: #2563eb; }
+.virements-main .text-green-600 { color: #16a34a; }
+.virements-main .text-green-800 { color: #166534; }
+.virements-main .text-red-600 { color: #dc2626; }
+.virements-main .text-red-800 { color: #991b1b; }
+.virements-main .text-yellow-600 { color: #ca8a04; }
+.virements-main .text-xs { font-size: 0.75rem; line-height: 1rem; }
+.virements-main .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+.virements-main .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+.virements-main .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+.virements-main .font-medium { font-weight: 500; }
+.virements-main .font-semibold { font-weight: 600; }
+.virements-main .font-bold { font-weight: 700; }
+.virements-main .text-center { text-align: center; }
+.virements-main .text-left { text-align: left; }
+.virements-main .text-right { text-align: right; }
+.virements-main .uppercase { text-transform: uppercase; }
+.virements-main .tracking-wider { letter-spacing: 0.05em; }
+.virements-main .underline { text-decoration-line: underline; }
+.virements-main .cursor-pointer { cursor: pointer; }
+.virements-main .hover\:bg-gray-50:hover { background-color: #f9fafb; }
+.virements-main .hover\:bg-gray-100:hover { background-color: #f3f4f6; }
+.virements-main .hover\:bg-green-700:hover { background-color: #15803d; }
+.virements-main .hover\:bg-red-700:hover { background-color: #b91c1c; }
+.virements-main .hover\:text-blue-800:hover { color: #1d4ed8; }
+.virements-main .hover\:text-gray-900:hover { color: #111827; }
+.virements-main .disabled\:opacity-50:disabled { opacity: 0.5; }
