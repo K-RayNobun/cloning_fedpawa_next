@@ -2,6 +2,11 @@
    FEDPAWA — DESIGN SYSTEM & TOKENS
    (extrait de assets/css/style.css du site actuel)
    ========================================================== */
+/* F1 (audit défaillance 1) — socle legacy confiné dans @layer legacy :
+   les couches non-layered (reference-theme.css, legacy-complex.css)
+   gagnent la cascade quelle que soit l'ordre d'émission des chunks
+   par Next (ordre non contrôlable, constaté : sombre AVANT clair). */
+@layer legacy {
 :root {
   --font-serif: var(--font-playfair), Georgia, serif;
   --font-sans: var(--font-open-sans), "Helvetica Neue", Arial, sans-serif;
@@ -446,4 +451,5 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.001s !important; transition-duration: 0.001s !important; }
   .timeline-item { opacity: 1 !important; transform: none !important; }
+}
 }

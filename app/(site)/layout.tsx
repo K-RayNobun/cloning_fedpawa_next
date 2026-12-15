@@ -9,11 +9,10 @@
 
 import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Open_Sans } from "next/font/google";
-import "../globals.css";
-// P2 — couche design de la référence (copie ALT) : importée APRÈS globals.css,
-// elle surcharge les blocs legacy et apporte les styles des nouvelles pages
-// (nos-services, profils, témoignages, FAQ) et des composants transverses.
-import "../reference-theme.css";
+// F1 (audit défaillance 1) — point d'entrée CSS unique : globals.css puis
+// reference-theme.css puis legacy-complex.css, dans un ordre garanti par le
+// bundle (l'import JS séparé laissait le chunk clair gagner la cascade).
+import "../../styles/theme-order.css";
 
 
 // P2 — socle design (copie ALT) : polices de la référence via next/font
