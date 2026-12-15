@@ -1027,6 +1027,34 @@ export default function SouscriptionNouveauFlux({
     }
   }, [virementStep, fetchVirementStatut]);
 
+  // Au chargement de l'étape paiement, reprend l'état réel du virement côté
+  // serveur (rejet admin, preuve en attente de validation) : sans cela, après
+  // un rechargement de page le client retombait sur l'écran d'initialisation
+  // sans aucune trace du rejet ni de sa preuve.
+  useEffect(() => {
+    if (step === 'payment' && draftId) {
+      apiAuthGet<{
+        statut?: string;
+        preuve_path?: string | null;
+      }>(`/api/v1/souscription/${draftId}/paiement-virement/status`)
+        .then((res) => {
+          if (res.statut === 'rejete' || res.statut === 'valide') {
+            setVirementStep('confirmer');
+            if (res.statut === 'valide') {
+              // Paiement confirmé par l'admin : démarre le polling dossier qui
+              // bascule automatiquement vers la signature.
+              setPaymentInitiated(true);
+            }
+          } else if (res.statut === 'en_attente' && res.preuve_path) {
+            setVirementStep('confirmer');
+          }
+        })
+        .catch(() => {
+          // Aucun virement pour ce draft : écran d'initialisation normal.
+        });
+    }
+  }, [step, draftId]);
+
   // Demande d'OTP pour la signature
   const handleRequestOtp = async () => {
     if (!draftId) return;
