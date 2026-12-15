@@ -424,3 +424,66 @@ est vérifié (navigateur headless : computed styles / classes / rendu) avant co
   /page-inexistante et /fr/dashboard/skills), thème sombre #0A1424 partout,
   zéro erreur console, build production OK, tsc sans erreur structurelle
   (143 implicit-any restants, lot suivant documenté).
+
+---
+
+## Retours recette live du 2026-12-15 (site vu par le commanditaire)
+
+Sept constats remontés après consultation du site en ligne ; corrigés en
+7 commits thématiques sur `feat/alt-prod`.
+
+### R1 — Fond des heroes de pages internes trop clair (bloquant)
+- Cause réelle : cascade CSS incomplète — le `.page-hero` clair de
+  `globals.css` (@layer legacy) posait `background-image` (aucune règle
+  non-layered ne le contrait) et son `::before` legacy (liseré or 4px)
+  n'était pas réinitialisé par `reference-theme.css`, dont l'aurore sombre
+  était donc peinte dans une bande de 4px : le dégradé clair transparaissait.
+- Correctif (reference-theme.css) : l'image gratte-ciel `hero_page_band.jpg`
+  (celle du site whole-codebase) devient le fond de `.page-hero`, sous un
+  voile nuit 0.92 → 0.66 ; `::before`/`::after` réinitialisent
+  width/height/border/opacity. Cercle décoratif legacy neutralisé.
+- Vérifié sur /contact, /domiciliation : titre crème lisible, sous-titre or.
+
+### R2 — Footer : bloc « FEDPAWA en confiance / you can trust » trop haut
+- Remplacé par une bande d'annonce TV : pleine largeur, 54px de haut,
+  les 4 engagements défilent en boucle (26s, losanges or, pause au survol,
+  reduced-motion respecté, piste dupliquée aria-hidden).
+- EN : footerTrust aligné sur les engagements FR (compteurs sans source
+  4.9/5, 9 days, 96 % retirés — F26 appliqué à l'anglais).
+
+### R3 — Icône de marque → vrai logo
+- Header et footer : carré « F » remplacé par logo.jpg (48px, coins arrondis,
+  liseré or — même traitement que whole-codebase).
+
+### R4 — Parité FR/EN de la page d'accueil
+- Les deux locales rendent la même structure : bandeau preuves, visuel hero,
+  intro services, section différence (visuel + colonnes + signature),
+  spécialités, chiffres, témoignages, logos partenaires, CTA final.
+- Dictionnaire EN complété (traductions du FR ; servicesIntro était resté
+  en français) ; FR reçoit le CTA final traduit. Eyebrow EN aligné.
+
+### R5 — Section « La différence » : layout cassé + image trop grande
+- Cause : blocs CSS absents de l'extraction chirurgicale (.profile-section,
+  .profile-layout, .profile-columns, .drop-cap, .hero-eyebrow) — l'image
+  occupait toute la largeur du conteneur.
+- Correctif : blocs réintégrés dans legacy-complex.css + .profile-visual
+  borné à 365px (~75 % de la colonne visuelle ≈ 480px, demande commanditaire).
+
+### R6 — Pages services dédiées inaccessibles
+- Les pages existaient (/domiciliation, /creation-entreprise, /fiscalite,
+  /oapi, /contrats — mêmes composants que whole-codebase, tarifs inclus)
+  mais rien n'y pointait. Menu « Nos services », colonne services du footer
+  et fiches de /nos-services (« Voir la page dédiée → ») pointent désormais
+  vers les pages dédiées ; helpers dedicatedServiceRoute()/Routes().
+
+### R7 — Parcours de souscription
+- Les CTA EN des pages services pointaient vers /en/souscription/* qui
+  n'existe pas (404) : centralisés via souscriptionHref(locale, slug) vers
+  les pages EN réelles (/en/souscription-domiciliation, /en/conseil-juridique
+  -fiscal/souscription, /en/protection-oapi/souscription,
+  /en/redaction-contrats/souscription, /en/creation-entreprise/souscription).
+- Les hrefs FR codés en dur deviennent sensibles à la locale ; le paramètre
+  ?pack= est conservé côté FR.
+- Recette : 15 routes de souscription FR/EN en 200, formulaire générique
+  vérifié visuellement (stepper 5 étapes), build production OK (90+ pages),
+  404 conservée, JSON-LD en place.
