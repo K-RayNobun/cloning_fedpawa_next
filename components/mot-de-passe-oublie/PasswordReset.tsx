@@ -321,16 +321,15 @@ export default function Forgot({ locale = "fr" }: ForgotProps) {
 
           {/* ---------- ÉTAT 2 : OTP ---------- */}
           <div className={"reset-state" + (stage === "otp" ? " active" : "")} id="state-otp">
-            <a
-              href="#"
+            <button
+              type="button"
               className="back-link"
               onClick={(e) => {
-                e.preventDefault();
                 setStage("request");
               }}
             >
               {t.backEdit}
-            </a>
+            </button>
             <div className="form-header">
               <h2>{t.otpTitle}</h2>
               <p>{t.otpText}</p>
@@ -359,14 +358,14 @@ export default function Forgot({ locale = "fr" }: ForgotProps) {
                 <br />
                 {canResend && (
                   <ButtonLoader isLoading={loading} delayMs={150}>
-                    <a
-                      href="#"
+                    <button
+                      type="button"
                       id="resendLink"
                       style={{ color: "var(--color-primary)", fontWeight: 600 }}
                       onClick={handleResend}
                     >
                       {t.otpResend}
-                    </a>
+                    </button>
                   </ButtonLoader>
                 )}
               </p>

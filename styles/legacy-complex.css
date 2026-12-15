@@ -3583,3 +3583,13 @@ html[data-theme="navy"] .dom-step-mobile-fill { background: var(--color-gold); }
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================
+   A11y — liens d'action convertis en <button> (href="#" supprimés)
+   Apparence identique aux ancres d'origine (.form-switch a, .back-link)
+   ============================================================ */
+button.switch-link { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; font: inherit; font-weight: 700; color: var(--color-primary); border-bottom: 1px solid var(--color-primary); padding-bottom: 1px; }
+html[data-theme="navy"] button.switch-link { color: var(--color-gold); border-bottom-color: var(--color-gold); }
+button.back-link { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; font: inherit; display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600; color: var(--color-text-muted); }
+button.back-link:hover { color: var(--color-primary); }
+button#resendLink { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }

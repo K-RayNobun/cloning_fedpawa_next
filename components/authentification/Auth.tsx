@@ -378,16 +378,15 @@ export default function Auth({ locale = "fr" }: AuthProps) {
             </form>
             <p className="form-switch">
               <span>{t.noAccount}</span>{" "}
-              <a
-                href="#"
+              <button
+                type="button"
                 className="switch-link"
                 onClick={(e) => {
-                  e.preventDefault();
                   setTab("signup");
                 }}
               >
                 {t.gotoSignup}
-              </a>
+              </button>
             </p>
           </div>
 
@@ -574,16 +573,15 @@ export default function Auth({ locale = "fr" }: AuthProps) {
             </form>
             <p className="form-switch">
               <span>{t.hasAccount}</span>{" "}
-              <a
-                href="#"
+              <button
+                type="button"
                 className="switch-link"
                 onClick={(e) => {
-                  e.preventDefault();
                   setTab("login");
                 }}
               >
                 {t.gotoLogin}
-              </a>
+              </button>
             </p>
           </div>
         </div>
