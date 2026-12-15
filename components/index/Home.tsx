@@ -154,7 +154,7 @@ export default function Home({ locale = "fr" }: HomeProps) {
       <section className="hero" id="accueil">
         <div className="container hero-inner">
           <div className="hero-content">
-            <div className={locale === "en" ? "hero-badge" : "hero-eyebrow"}>
+            <div className="hero-eyebrow">
               {t.heroEyebrow}
             </div>
             <h1>
@@ -172,29 +172,24 @@ export default function Home({ locale = "fr" }: HomeProps) {
                 {t.heroCtaSecondary}
               </Link>
             </div>
-            {/* Bandeau preuves : FR uniquement — absent du source EN
-                (règle JAMAIS INVENTER : pas de traduction inventée). */}
-            {locale === "fr" && (
-              <div className="hero-proof">
-                <span>
-                  <strong>{t.heroProofOnline}</strong>
-                  {t.heroProofOnlineLabel}
-                </span>
-                <span>
-                  <strong>{t.heroProofStars}</strong>
-                  {t.heroProofStarsLabel}
-                </span>
-                <span>
-                  <strong>{t.heroProof247}</strong>
-                  {t.heroProof247Label}
-                </span>
-              </div>
-            )}
+            {/* Bandeau preuves : rendu pour les deux locales (parité FR/EN). */}
+            <div className="hero-proof">
+              <span>
+                <strong>{t.heroProofOnline}</strong>
+                {t.heroProofOnlineLabel}
+              </span>
+              <span>
+                <strong>{t.heroProofStars}</strong>
+                {t.heroProofStarsLabel}
+              </span>
+              <span>
+                <strong>{t.heroProof247}</strong>
+                {t.heroProof247Label}
+              </span>
+            </div>
           </div>
-          {/* Visuel hero + carte flottante : FR uniquement — le hero EN
-              du source n'a pas de hero-media (parité index.php EN). */}
-          {locale === "fr" && (
-            <div className="hero-media">
+          {/* Visuel hero + carte flottante : rendu pour les deux locales. */}
+          <div className="hero-media">
               <div className="hero-frame-border"></div>
               <div className="hero-image-frame">
                 <picture>
@@ -228,8 +223,7 @@ export default function Home({ locale = "fr" }: HomeProps) {
                 </div>
               </div>
             </div>
-          )}
-        </div>
+          </div>
       </section>
 
       {/* ============== SERVICES (onglets expertise — 5 panneaux SSR) ============== */}
@@ -238,7 +232,7 @@ export default function Home({ locale = "fr" }: HomeProps) {
           <div className="section-header reveal">
             <span className="section-kicker">{t.servicesKicker}</span>
             <h2>{t.servicesTitle}</h2>
-            {locale === "fr" && <p>{t.servicesIntro}</p>}
+            <p>{t.servicesIntro}</p>
           </div>
           <div className="expertise-card reveal">
             {/* Les 5 médias sont rendus côté serveur ; seul l'actif est
@@ -316,70 +310,50 @@ export default function Home({ locale = "fr" }: HomeProps) {
         </div>
       </section>
 
-      {/* ============== PROFILE / DIFFERENCE ============== */}
-      <section className={locale === "en" ? "section-padding" : "profile-section"} id="difference">
+      {/* ============== PROFILE / DIFFERENCE — même structure FR et EN ============== */}
+      <section className="profile-section" id="difference">
         <div className="container">
-          <div className={locale === "en" ? "section-header" : "profile-layout"}>
-            {locale === "fr" && (
-              <div className="profile-visual reveal">
-                <div className="profile-frame-border"></div>
-                <picture>
-                  <source
-                    type="image/webp"
-                    srcSet="/assets/images/home_team_new.webp"
-                  />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/assets/images/home_team_new.jpg"
-                    alt={t.profileImgAlt}
-                  />
-                </picture>
-                <div className="profile-visual-badge">
-                  <div className="year">{t.profileBadgeYear}</div>
-                  <div className="label">{t.profileBadgeLabel}</div>
-                </div>
+          <div className="profile-layout">
+            <div className="profile-visual reveal">
+              <div className="profile-frame-border"></div>
+              <picture>
+                <source
+                  type="image/webp"
+                  srcSet="/assets/images/home_team_new.webp"
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/assets/images/home_team_new.jpg"
+                  alt={t.profileImgAlt}
+                />
+              </picture>
+              <div className="profile-visual-badge">
+                <div className="year">{t.profileBadgeYear}</div>
+                <div className="label">{t.profileBadgeLabel}</div>
               </div>
-            )}
-            <div className={locale === "en" ? "" : "profile-content reveal"}>
+            </div>
+            <div className="profile-content reveal">
               <span className="section-kicker">{t.profileKicker}</span>
               <h2>{t.profileTitle}</h2>
-              <div className={locale === "en" ? "" : "profile-columns"}>
-                <p className={locale === "fr" ? "drop-cap" : undefined}>
-                  {t.profileText1}
-                </p>
-                {locale === "fr" && <p>{t.profileText2}</p>}
+              <div className="profile-columns">
+                <p className="drop-cap">{t.profileText1}</p>
+                <p>{t.profileText2}</p>
               </div>
-              {locale === "fr" && (
-                <div className="profile-signature">
-                  <div>
-                    <div className="signature-name">
-                      {t.profileSignatureName}
-                    </div>
-                    <div className="signature-role">
-                      {t.profileSignatureRole}
-                    </div>
-                  </div>
-                  <Link className="btn btn-outline" href={routes.contact}>
-                    {t.profileCta}
-                  </Link>
+              <div className="profile-signature">
+                <div>
+                  <div className="signature-name">{t.profileSignatureName}</div>
+                  <div className="signature-role">{t.profileSignatureRole}</div>
                 </div>
-              )}
-              {locale === "en" && (
-                <div style={{ textAlign: "center" }}>
-                  <Link
-                    className="btn btn-primary"
-                    href={routes.aboutUs}
-                  >
-                    {t.profileCta} <span aria-hidden="true">→</span>
-                  </Link>
-                </div>
-              )}
+                <Link className="btn btn-outline" href={routes.contact}>
+                  {t.profileCta}
+                </Link>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ============== SPECIALTIES (FR uniquement — absent du source EN) ============== */}
+      {/* ============== SPECIALTIES (les deux locales) ============== */}
       {hasSpecialties && (
         <section className="section-padding section-alt">
           <div className="container">
@@ -405,7 +379,7 @@ export default function Home({ locale = "fr" }: HomeProps) {
         </section>
       )}
 
-      {/* ============== STATS (FR uniquement) ============== */}
+      {/* ============== STATS (les deux locales) ============== */}
       {hasStats && (
         <section className="stats-section" id="chiffres">
           <div className="container">
@@ -470,7 +444,7 @@ export default function Home({ locale = "fr" }: HomeProps) {
         </section>
       )}
 
-      {/* ============== TESTIMONIALS (FR uniquement) ============== */}
+      {/* ============== TESTIMONIALS (les deux locales) ============== */}
       {hasTestimonials && (
         <section className="testimonials-section" id="temoignages">
           <div className="container">
@@ -509,48 +483,44 @@ export default function Home({ locale = "fr" }: HomeProps) {
         </section>
       )}
 
-      {/* ============== TRUST LOGOS (FR uniquement) ============== */}
-      {locale === "fr" && (
-        <TrustLogos
-          title="Ils nous font confiance"
-          logos={[
-            { name: "Banque", icon: "building" },
-            { name: "OHADA", icon: "shield" },
-            { name: "OAPI", icon: "file" },
-            { name: "CCI Douala", icon: "globe" },
-            { name: "Minet", icon: "chart" },
-            { name: "DGTC", icon: "building" },
-          ]}
-        />
-      )}
+      {/* ============== TRUST LOGOS (les deux locales) ============== */}
+      <TrustLogos
+        title={t.trustLogosTitle}
+        logos={[
+          { name: "Banque", icon: "building" },
+          { name: "OHADA", icon: "shield" },
+          { name: "OAPI", icon: "file" },
+          { name: "CCI Douala", icon: "globe" },
+          { name: "Minet", icon: "chart" },
+          { name: "DGTC", icon: "building" },
+        ]}
+      />
 
-      {/* ============== CTA FINAL (EN uniquement — section cta-section du source EN) ============== */}
-      {locale === "en" && (
-        <section className="cta-section">
-          <div className="container">
-            <h2>{t.ctaTitle}</h2>
-            <p>{t.ctaText}</p>
-            <div
-              style={{
-                display: "flex",
-                gap: 16,
-                justifyContent: "center",
-                flexWrap: "wrap",
-              }}
+      {/* ============== CTA FINAL (les deux locales) ============== */}
+      <section className="cta-section">
+        <div className="container">
+          <h2>{t.ctaTitle}</h2>
+          <p>{t.ctaText}</p>
+          <div
+            style={{
+              display: "flex",
+              gap: 16,
+              justifyContent: "center",
+              flexWrap: "wrap",
+            }}
+          >
+            <Link
+              className="btn btn-primary"
+              href={`${routes.tunnel}?service=domiciliation&pack=essentiel`}
             >
-              <Link
-                className="btn btn-primary"
-                href={`${routes.tunnel}?service=domiciliation&pack=essentiel`}
-              >
-                {t.ctaPrimary}
-              </Link>
-              <Link className="btn btn-outline" href={routes.contact}>
-                {t.ctaSecondary}
-              </Link>
-            </div>
+              {t.ctaPrimary}
+            </Link>
+            <Link className="btn btn-outline" href={routes.contact}>
+              {t.ctaSecondary}
+            </Link>
           </div>
-        </section>
-      )}
+        </div>
+      </section>
     </>
   );
 }

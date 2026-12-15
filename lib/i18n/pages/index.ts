@@ -138,11 +138,21 @@ export const indexFr: PageDict = {
     "Le service de création d'entreprise m'a sauvé. J'étais perdu avec le GUCE, les statuts, le capital. Ils ont tout fait pour moi. En une semaine, j'avais mon RC et mon IFU. Un vrai gain de temps et de sérénité.",
   testimonial2Name: "Un entrepreneur",
   testimonial2Role: "Création d'entreprise accompagnée",
+
+  // TRUST LOGOS (bandeau partenaires)
+  trustLogosTitle: "Ils nous font confiance",
+
+  // CTA FINAL (alignement FR/EN — texte EN traduit)
+  ctaTitle: "Prêt à bâtir votre entreprise sur des bases solides ?",
+  ctaText: "Contactez-nous dès aujourd'hui pour un accompagnement personnalisé avec nos experts.",
+  ctaPrimary: "Souscrire",
+  ctaSecondary: "Nous contacter",
 };
 
 export const indexEn: PageDict = {
   // HERO (source EN : hero-badge + subtitle différents du FR)
-  heroEyebrow: "FEDPAWA CORPORATE SOLUTIONS SARL",
+  // Parité FR/EN demandée : l'eyebrow reprend le libellé FR traduit.
+  heroEyebrow: "Douala · Logpom · Cameroon",
   heroTitleA: "Your Business",
   heroTitleB: "Infrastructure ",
   heroTitleSpan: "& Operational Hub",
@@ -152,22 +162,21 @@ export const indexEn: PageDict = {
     "Whether you are a local entrepreneur, a growing SME or a multinational opening a subsidiary in Central Africa, we provide a registered office, mail management, a telephone secretariat and high-end offices — without the costs of a traditional commercial lease.",
   heroCtaPrimary: "Discover our services",
   heroCtaSecondary: "Contact us",
-  // Bandeau preuves + carte flottante : FR uniquement (absent du source
-  // EN — jamais inventés) ; clés réservées, non rendues sur /en.
-  heroProofOnline: "",
-  heroProofOnlineLabel: "",
-  heroProofStars: "",
-  heroProofStarsLabel: "",
-  heroProof247: "",
-  heroProof247Label: "",
-  heroFloatTitle: "",
-  heroFloatText: "",
+  // Bandeau preuves + carte flottante : traduction du FR (parité FR/EN).
+  heroProofOnline: "100%",
+  heroProofOnlineLabel: "online",
+  heroProofStars: "4.9★",
+  heroProofStarsLabel: "client reviews",
+  heroProof247: "24/7",
+  heroProof247Label: "client area",
+  heroFloatTitle: "A hub designed for you",
+  heroFloatText: "Address, formalities and follow-up in one place.",
 
   // SERVICES (expertise tabs 01–05, source EN)
   servicesKicker: "Our expertise",
   servicesTitle: "Five services, a single address",
   servicesIntro:
-    "Une offre complète pour installer, protéger et développer votre entreprise depuis Logpom. Sélectionnez une expertise pour en découvrir les contours.",
+    "A complete offering to set up, protect and grow your business from Logpom. Select an expertise to explore its details.",
   service01Kicker: "Service 01",
   service01Title: "Domiciliation for Legal Entities & Companies",
   service01Text:
@@ -221,57 +230,65 @@ export const indexEn: PageDict = {
   navService03: "Tax",
   navService04: "OAPI",
   navService05: "Contracts",
-  servicesAriaLabel: "Sélection des services",
+  servicesAriaLabel: "Service selection",
 
-  // PROFILE — le site EN source remplace cette section par « Why FEDPAWA »
-  profileKicker: "Why FEDPAWA",
+  // PROFILE — parité FR/EN : traduction de la section « La différence FEDPAWA »
+  profileKicker: "The FEDPAWA difference",
   profileTitle: "The Strategic Partner for Your Business",
   profileText1:
     "FEDPAWA CORPORATE SOLUTIONS SARL provides every executive with a trusted ecosystem: an on-site team to secure your document flows, an interconnected telephone secretariat so you never miss a client, and exclusive access to high-end Executive offices.",
-  profileText2: "",
+  profileText2:
+    "We are located in the Pharmacie de Logpom building, roadside, easily accessible. Our clients entrust us with their image, we answer their calls as if they were a large company, and we give them a 100% online client area to manage their formalities at any time, wherever they are.",
   profileBadgeYear: "2024",
-  profileBadgeLabel: "Fondé à Logpom, Douala",
+  profileBadgeLabel: "Founded in Logpom, Douala",
   profileSignatureName: "FEDPAWA Corporate Solutions",
-  profileSignatureRole: "Direction · Logpom, Douala",
-  profileCta: "About Us",
+  profileSignatureRole: "Management · Logpom, Douala",
+  profileCta: "Let's discuss your project",
   profileImgAlt: "FEDPAWA team",
 
-  // SPECIALTIES (non présentes sur la page EN source — clés reservées)
-  specialtiesKicker: "Notre approche",
-  specialtiesTitle: "Cinq engagements qui font la différence",
-  specialtiesIntro: "",
-  specialtiesSignature: "",
-  specialty1: "",
-  specialty2: "",
-  specialty3: "",
-  specialty4: "",
-  specialty5: "",
-  specialty6: "",
-  specialty7: "",
-  specialty8: "",
+  // SPECIALTIES — parité FR/EN : traduction des engagements FR
+  specialtiesKicker: "Our approach",
+  specialtiesTitle: "Five commitments that make the difference",
+  specialtiesIntro:
+    "At FEDPAWA, we do not sell isolated services: we build a lasting relationship of trust. Each commitment below is applied every day, for every client, whatever the size of their company.",
+  specialtiesSignature: "— The FEDPAWA Corporate Solutions team",
+  specialty1: "Everything in one place",
+  specialty2: "Clear and transparent pricing",
+  specialty3: "Local roots in Logpom",
+  specialty4: "Personalized support",
+  specialty5: "100% online client area",
+  specialty6: "Discretion & confidentiality",
+  specialty7: "Phone availability",
+  specialty8: "Active regulatory watch",
 
-  // STATS (absents de la page EN source)
-  statYear: "",
-  statYearLabel: "",
-  statMembers: "",
-  statMembersLabel: "",
-  statStars: "",
-  statStarsLabel: "",
-  stat247: "",
-  stat247Label: "",
+  // STATS — parité FR/EN
+  statYear: "2024",
+  statYearLabel: "Founded in Logpom",
+  statMembers: "150+",
+  statMembersLabel: "Active members",
+  statStars: "4.9★",
+  statStarsLabel: "Client reviews",
+  stat247: "24/7",
+  stat247Label: "Client area access",
 
-  // TESTIMONIALS (absents de la page EN source)
-  testimonialsKicker: "",
-  testimonialsTitle: "",
-  testimonialsIntro: "",
-  testimonial1Text: "",
-  testimonial1Name: "",
-  testimonial1Role: "",
-  testimonial2Text: "",
-  testimonial2Name: "",
-  testimonial2Role: "",
+  // TESTIMONIALS — parité FR/EN : traduction des témoignages FR
+  testimonialsKicker: "They trust us",
+  testimonialsTitle: "What our clients say",
+  testimonialsIntro:
+    "Entrepreneurs supported with precision, proximity and simplicity.",
+  testimonial1Text:
+    "I tried several business centers before finding FEDPAWA. Here, it's different. They know me by name, they answer my calls as if I were a big company, and I have an office where I can come and work without booking.",
+  testimonial1Name: "A satisfied client",
+  testimonial1Role: "Company supported by FEDPAWA",
+  testimonial2Text:
+    "The company formation service saved me. I was lost with the GUCE, the articles of association, the capital. They did everything for me. Within a week, I had my RC and my IFU. A real gain of time and peace of mind.",
+  testimonial2Name: "An entrepreneur",
+  testimonial2Role: "Company formation supported",
 
-  // CTA FINAL (page EN source uniquement)
+  // TRUST LOGOS
+  trustLogosTitle: "They trust us",
+
+  // CTA FINAL
   ctaTitle: "Ready to Structure Your Company on Solid Foundations?",
   ctaText: "Contact us today for personalized guidance with our experts.",
   ctaPrimary: "Subscribe",
