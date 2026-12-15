@@ -189,3 +189,56 @@ Objectif : branchement de la modale sur `/api/v1/contact` ; harmonisation tokens
 ## Blocages
 
 - (aucun à ce jour)
+
+---
+
+# feat/alt-prod — construction par copie sélective (15 décembre 2026)
+
+Décisions du commanditaire (arbitrages des 6 conflits du plan) :
+- Conflit 1 = Option 1 (thème sombre navy/or, copie app/reference-theme.css)
+- Conflit 2 = Option A (vitrine ALT : faq, nos-services, profils, témoignages)
+- Conflit 3 = paramètre [profil] (suit la vitrine ALT)
+- Conflit 4 = Option 1 (kit UI PROD non consommé supprimé)
+- Conflit 5 = lien de paiement réutilisable
+- Conflit 6 = Option 1 (Header/NavLinks ALT) + précision : menu Profils déroulant comme Services
+
+Journal des phases :
+- P0 (eaf8b1f) : branche feat/alt-prod créée depuis feat/ui-refonte-48h (ea10a3a) ; SUIVI.md copié.
+- P1 (d84a396, 6318f61) : purge routes de test (test, variations, qui-sommes-nous-2/3, test-loaders),
+  composants de test, artefacts .bak/.tmp, CSS morts (mobile-nav-override, navigation-fixes),
+  34 console.log retirés, @anthropic-ai/claude-code retiré de package.json. (A1-A8)
+- P2 (e341880) : app/reference-theme.css copié et importé après globals.css dans les 2 layouts FR/EN ;
+  next/font (Playfair Display + Open Sans, variables --font-playfair/--font-open-sans) dans les 3
+  layouts ; balises link Google Fonts retirées. (B1-B3, conflit 1)
+- P3 (8b51563 + fix Locale) : Header, NavLinks, Footer ALT + PromoBanner, ContactModal, ContactForm,
+  BackToTop, icons.tsx copiés ; content/site.js, content/services.js, content/profiles.js copiés ;
+  lib/routes.ts PROD conservée (clés identiques, D2 sans action) + export type Locale ;
+  NOUVEAU : menu « Profils » déroulant dans NavLinks (même pattern que Services : hover, clic,
+  Escape, fermeture au changement de page, aria-haspopup/expanded, footer « Tous les profils → »). (C1-C5, D1, conflit 6)
+- P4 : vitrine ALT copiée (conflit 2 option A) — 5 vues components/pages/*, kit ui.tsx, composants
+  d'expérience (ProfileQuiz, QuoteCalculator, JourneyPlayer, ProcessStepper, BeforeAfterSlider,
+  CompareToggle, StatRings via ui.tsx, Reveal, TableOfContents, TestimonialsCarousel), explorateurs
+  ALT (FaqExplorer, ServicesExplorer, TestimonialsExplorer, Accordion), Counter ALT, contenus
+  content/{faq,testimonials,profilesExtended,profilesMedia}.js, 14 visuels public/images/profils/*,
+  routes app/(site) + app/en en [profil] ; suppression pages vitrine PROD, kit components/ui/
+  {Hero,CTA,Breadcrumb,BreadcrumbJsonLd,BreadcrumbList,index.ts}, composants vitrine PROD
+  (ComparisonTable, CtaBand, LinksRow, ObstaclePairs, ProfileSelector, ProofBand, SectionHeader),
+  components/profils/, lib/content/ ; lib/seo.ts PROD conservée (contrat identique, D5) ;
+  lib/i18n/pages/ conservée (encore importée par lib/i18n.ts) ; icons.tsx fusionné (7 icônes ALT
+  ajoutées au fichier typé PROD, info conservé) ; import TrustLogos de Home.tsx réorienté. (C2-C4)
+- P5 (b7cd8bc) : sitemap ALT copié (16 nouvelles URLs, entrées mortes retirées) ;
+  20 pages .php des canonicals/hreflang/x-default/og:url corrigées (méthode ALT 0c4d776) ;
+  JSON-LD accueil (#localbusiness.php, og-cover.jpg.php, logo.jpg.php) corrigé ;
+  components/seo/jsonld.tsx : URLs services sans .php (domiciliation, creation_entreprise →
+  creation-entreprise, fiscalite, oapi, contrats, FR+EN). (D3, D4, D6)
+- Conflit 5 (paiement réutilisable) : constaté déjà satisfait — l'API Laravel actuelle (8 déc.)
+  n'a plus d'endpoint /payment-link/consume ; PaymentLinkController::show() ne consomme pas le
+  token (« utilisable plusieurs fois, valable 3h ») ; le frontend PROD n'appelle jamais consume.
+  La page intermédiaire ALT paiement/[token] (41a1c26) appartient à un flux obsolète et n'est
+  PAS copiée (son bouton onClick + redirect serait de plus un bug en composant serveur). Aucun code.
+- P6 : build production OK (90 pages) après copie du Counter ALT (crash prerender /profils/*) ;
+  retrait de public/sitemap.xml statique qui masquait le sitemap dynamique (38 URLs servies) ;
+  recette : 38/38 URLs sitemap en 200, 404 FR/EN OK, canonicals sans .php vérifiés dans le HTML
+  rendu, JSON-LD FAQPage + BreadcrumbList présents, nav FR/EN complète (menu Profils déroulant OK),
+  thème or #D4AF37 présent dans les chunks CSS.
+- P7 : push feat/alt-prod.
