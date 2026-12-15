@@ -299,3 +299,21 @@ est vérifié (navigateur headless : computed styles / classes / rendu) avant co
   l'adresse) remplacé par un téléphone cliquable tel:+237691704802 — clé
   renommée demo → phone dans content/site.js (FR/EN) et SharedDict.
   Vérifié navigateur : +237 691 70 48 02 rendu, span demo disparu.
+
+### Commit C5 — F13 + F14 + F15 (P1/P0)
+- F13 : registres d'icônes — second `close` dupliqué supprimé de
+  components/icons.tsx (artefact de la fusion ALT+PROD, TS1117) ; clé `info`
+  ajoutée à components/site/icons.tsx dont le fallback ICONS.info était
+  pendanite ; avertissement console en dev si un nom est inconnu (SVG vide
+  sans erreur avant).
+- F14 : une seule implémentation de formulaire court — components/ContactForm.tsx
+  (PROD, POST /api/contact inexistant) supprimée ; FaqExplorer réorienté vers
+  components/site/ContactForm.tsx (ALT, i18n t.form). Le registre d'icônes
+  typé (components/icons.tsx) est conservé comme seul registre pour le chrome ;
+  site/icons.tsx reste le jeu vitrine ALT.
+- F15 (P0) : le formulaire court poste réellement vers POST /api/v1/contact
+  (même endpoint que la page /contact), payload {nom, email, telephone, sujet,
+  message, site}, états sending/error/success, mapping d'erreurs ApiError
+  (status > 0 → message serveur, sinon errorConn). Nouvelle clé form.errorConn
+  FR/EN dans content/site.js. Vérifié navigateur : soumission réelle déclenchée,
+  message de connexion affiché (API Laravel injoignable depuis la sandbox).

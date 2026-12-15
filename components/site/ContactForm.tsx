@@ -2,24 +2,50 @@
 
 import { useState } from "react";
 import { Icon } from "./icons";
+import { apiPost, ApiError } from "@/lib/api";
 
-// Formulaire court B3 (/faq) et page /contact — démo front : le POST vers
-// l'API Laravel reste à brancher (cf. exigences techniques §1.4).
+// Formulaire court (modale de contact + /faq). F15 (audit défaillance 15) :
+// le submit poste réellement vers POST /api/v1/contact (même endpoint que la
+// page /contact), avec le même mapping d'erreurs (ApiError.status > 0 →
+// message serveur, sinon message de connexion).
 // Segmentation profil : defaultProfile pré-remplit le champ « Je suis… »
 // (slug du profil de la page consultée, passé par la modale de contact).
 export default function ContactForm({ t, compact = false, defaultProfile = "" }) {
   const [values, setValues] = useState({ firstName: "", email: "", question: "", profile: defaultProfile });
-  const [state, setState] = useState("idle"); // idle | error | success
+  const [state, setState] = useState("idle"); // idle | sending | error | success
+  const [errorMsg, setErrorMsg] = useState("");
 
   const onChange = (e) => setValues({ ...values, [e.target.name]: e.target.value });
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
     if (!values.firstName.trim() || !values.email.trim() || !values.question.trim()) {
       setState("error");
+      setErrorMsg(t.form.errorRequired);
       return;
     }
-    setState("success");
+    setState("sending");
+    setErrorMsg("");
+    try {
+      // Payload identique à la page /contact (POST /api/v1/contact).
+      await apiPost("/api/v1/contact", {
+        nom: values.firstName.trim(),
+        email: values.email.trim(),
+        telephone: "",
+        sujet: values.profile ? `Question — profil ${values.profile}` : "Question depuis le site",
+        message: values.question.trim(),
+        site: "",
+      });
+      setState("success");
+    } catch (err) {
+      if (err instanceof ApiError && err.status > 0) {
+        const b = err.body || {};
+        setErrorMsg(b.message || b.error || t.form.errorRequired);
+      } else {
+        setErrorMsg(t.form.errorConn);
+      }
+      setState("error");
+    }
   };
 
   const profileOptions = t.form.profileOptions || [];
@@ -84,9 +110,11 @@ export default function ContactForm({ t, compact = false, defaultProfile = "" })
           <textarea id="cf-question" name="question" className="form-control" value={values.question} onChange={onChange} />
         </div>
       </div>
-      {state === "error" ? <p className="form-feedback error">{t.form.errorRequired}</p> : null}
+      {state === "error" ? <p className="form-feedback error">{errorMsg}</p> : null}
       <div className="contact-form-foot">
-        <button type="submit" className="btn btn-primary">{t.form.submit}</button>
+        <button type="submit" className="btn btn-primary" disabled={state === "sending"}>
+          {state === "sending" ? t.form.submitting : t.form.submit}
+        </button>
         <p className="form-promise">{t.form.promise}</p>
       </div>
     </form>

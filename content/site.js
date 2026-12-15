@@ -82,6 +82,7 @@ export const ui = {
         "Un conseiller FEDPAWA vous répond à l'adresse indiquée.",
       another: "Poser une autre question",
       errorRequired: "Merci de remplir les trois champs avant d'envoyer.",
+      errorConn: "Envoi impossible pour le moment. Réessayez ou écrivez à contact@fedpawa.com.",
     },
     promo: {
       text: "Diagnostic de 30 minutes offert — plan écrit et devis détaillé, sans engagement.",
@@ -195,6 +196,7 @@ export const ui = {
         "A FEDPAWA advisor will reply to the address you provided.",
       another: "Ask another question",
       errorRequired: "Please fill in all three fields before sending.",
+      errorConn: "Cannot send right now. Please try again or write to contact@fedpawa.com.",
     },
     promo: {
       text: "Free 30-minute diagnostic — written plan and detailed quote, with no commitment.",

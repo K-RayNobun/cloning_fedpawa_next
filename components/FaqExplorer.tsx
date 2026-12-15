@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Accordion from "./Accordion";
-import ContactForm from "./ContactForm";
+import ContactForm from "./site/ContactForm";
 import { Icon } from "./icons";
 
 // Page /faq : B1 recherche instantanée, B2 accordéons thématiques,

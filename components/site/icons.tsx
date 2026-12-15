@@ -11,6 +11,11 @@ const base = {
 
 export function Icon({ name, size = 24, className = "" }) {
   const paths = ICONS[name] || ICONS.info;
+  // F13 (audit défaillance 13) : un nom inconnu rendait un SVG vide sans
+  // aucune erreur — avertissement console en développement.
+  if (process.env.NODE_ENV !== "production" && !ICONS[name]) {
+    console.warn(`[icons] nom d'icône inconnu : "${name}" (fallback info rendu)`);
+  }
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} className={className} {...base}>
       {paths}
@@ -19,6 +24,12 @@ export function Icon({ name, size = 24, className = "" }) {
 }
 
 const ICONS = {
+  info: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 8h.01" />
+    </>
+  ),
   globe: (
     <>
       <circle cx="12" cy="12" r="9" />
