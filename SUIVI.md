@@ -405,3 +405,22 @@ est vérifié (navigateur headless : computed styles / classes / rendu) avant co
   Management Page » servie en 200 hors locale, désormais 404), hero_skyline
   .jpg/.webp (référencés nulle part) ; placeholders téléphone corrigés en
   « +237 6XX XX XX XX » (5 specs souscription + page paiement-conseil-fiscal).
+
+### Bilan de la série (C1 → C10)
+- 30 défaillances traitées en 10 commits (3 par commit, demande commanditaire).
+- Constat transversal : une partie des P0 (F4, F5, F6, F7, F8, F9) découlait
+  d'une cause unique — la cascade CSS — réglée au commit C1 par le confinement
+  de globals.css dans @layer legacy ; ces défaillances sont « réglées par
+  construction » et figées par vérification navigateur.
+- Décisions d'arbitrage notables :
+  * F2 : extraction chirurgicale de complex.css (option commanditaire), pas
+    d'import intégral — zéro conflit de cascade, 908 règles vivantes sur 1 107.
+  * F16 : retrait du bloc newsletter (endpoint inexistant) plutôt qu'un
+    branchement bidon — à réintroduire quand l'API Laravel existera.
+  * F19 : suppression du mode clair dormant (décision « assumée » du Header ALT).
+  * F26 : reformulation sans chiffre invérifiable (option remède 1) tant que
+    des données réelles ne sont pas fournies.
+- Recette finale : 11/11 URLs testées en 200 (404 attendue sur
+  /page-inexistante et /fr/dashboard/skills), thème sombre #0A1424 partout,
+  zéro erreur console, build production OK, tsc sans erreur structurelle
+  (143 implicit-any restants, lot suivant documenté).
