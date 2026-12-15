@@ -57,3 +57,22 @@
 - **Phase 1** (formulaire + fichiers KYC + checkboxes) : **validée sur les cinq services** de domiciliation.
 - **Phase 2** : parcours clic pack non connecté → redirection auth → retour souscription → aperçu contrat téléchargeable → paiement Mobile Money démo (lien dynamique 30 min) → signature OpenSign → célébration espace client ; correctifs ci-dessus validés par Playwright avant recyclage de l'environnement ; reprise des tests planifiée.
 - Tous les commits sont poussés et vérifiés sur le remote `origin/gemini_on_test`.
+
+---
+
+## 4. Session du 15/12/2026 — virement bancaire + parcours admin (testés de bout en bout)
+
+### 4.1 Virement bancaire rendu accessible au client
+- L'UI virement (coordonnées bancaires, upload de preuve, suivi) était du **code mort** (`step === "payment" && false`) : rendue comme sous-étape 2.c de l'étape paiement réelle.
+- L'init transmet désormais le **montant** (sinon `montant=NULL` côté admin).
+- Polling du statut toutes les 10 s à l'étape « confirmer » ; après l'upload de la preuve, le poller dossier (15 s) bascule **automatiquement vers la signature** dès que l'admin valide.
+- Reprise d'état au chargement de l'étape paiement : après un rechargement, le client retrouve l'écran « rejeté / en attente / approuvé » au lieu de retomber sur l'initialisation.
+
+### 4.2 Parcours admin — liste des virements
+- `VirementsList` appelait l'API **sans en-tête Authorization** → 401 garanti, liste jamais chargée : corrigé via `apiAuthGet`/`apiAuthPost` (liste, polling 15 s, valider, rejeter).
+- `setProofUrl` appelé pendant le rendu (boucle de rendu React 19) → URL de preuve calculée directement.
+
+### 4.3 Résultats de tests E2E (Playwright, client + admin en parallèle)
+- Client voit le rejet avec le motif via le polling 10 s, clique « Nouveau virement », repasse une preuve.
+- Après validation admin : bascule automatique vers la signature, OTP + canvas (« Valider la signature » puis « Valider et signer »), écran de félicitations.
+- Parcours admin testé : connexion (redirection `/admin-dashboard`), liste des virements, détail, rejet motivé, validation.
