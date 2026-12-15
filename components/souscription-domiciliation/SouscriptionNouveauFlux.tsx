@@ -944,7 +944,10 @@ export default function SouscriptionNouveauFlux({
         };
         montant: number | null;
         message: string;
-      }>(`/api/v1/souscription/${draftId}/paiement-virement/init`, {});
+      }>(`/api/v1/souscription/${draftId}/paiement-virement/init`, {
+        montant: total,
+        devise: "XAF",
+      });
       setPaiementVirementId(res.paiement_id ?? null);
       setInfosBancaires(res.infos_bancaires);
       setVirementStep('attente');
@@ -982,6 +985,10 @@ export default function SouscriptionNouveauFlux({
       }>(`/api/v1/souscription/${draftId}/paiement-virement/preuve`, formData);
 
       setVirementStep('confirmer');
+      // Démarre le polling du statut du dossier (15 s) : dès que l'admin
+      // valide la preuve (draft -> paid_awaiting_signature ou completed),
+      // le poller existant bascule automatiquement à l'étape signature.
+      setPaymentInitiated(true);
     } catch (err) {
       setVirementError(
         err instanceof ApiError
@@ -1010,6 +1017,13 @@ export default function SouscriptionNouveauFlux({
   useEffect(() => {
     if (virementStep === 'confirmer') {
       fetchVirementStatut();
+      // Rafraîchit le statut toutes les 10 s tant que la preuve attend la
+      // validation admin, pour que le client voie "Virement approuvé"/"rejeté"
+      // sans avoir à recharger la page.
+      const interval = setInterval(() => {
+        fetchVirementStatut();
+      }, 10000);
+      return () => clearInterval(interval);
     }
   }, [virementStep, fetchVirementStatut]);
 
@@ -1669,6 +1683,256 @@ export default function SouscriptionNouveauFlux({
                           )}
                           {directPaymentSuccessMsg && (
                             <div className="success-msg">{directPaymentSuccessMsg}</div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Sous-étape 2.c : Paiement par virement bancaire (hors ligne,
+                          validation de la preuve par un administrateur) */}
+                      {!paymentConfirmed && (
+                        <div
+                          style={{
+                            background: "#f8fafc",
+                            borderRadius: 8,
+                            border: "1px solid #e2e8f0",
+                            padding: 24,
+                            marginBottom: 24,
+                          }}
+                        >
+                          <h3 style={{ fontSize: "1rem", marginBottom: 6, color: "#15294D" }}>
+                            Virement bancaire
+                          </h3>
+                          <p className="section-intro">
+                            Vous préférez payer par virement bancaire ? Affichez nos coordonnées,
+                            effectuez le virement puis téléversez votre preuve : notre équipe la
+                            validera pour activer votre souscription.
+                          </p>
+
+                          {virementError && (
+                            <div className="alert alert-error" role="alert">{virementError}</div>
+                          )}
+
+                          {/* Coordonnées bancaires (connues après initialisation) */}
+                          {infosBancaires && (
+                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mt-4">
+                              <h4 style={{ fontSize: "0.95rem", color: "#15294D", marginBottom: 12 }}>
+                                Coordonnées bancaires FEDPAWA
+                              </h4>
+                              <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                  <p className="text-xs font-medium text-gray-600 uppercase">Titulaire du compte</p>
+                                  <p className="text-sm font-medium">{infosBancaires.nom_titulaire || "—"}</p>
+                                </div>
+                                <div>
+                                  <p className="text-xs font-medium text-gray-600 uppercase">Numéro de compte</p>
+                                  <p className="text-sm font-medium">{infosBancaires.numero_compte || "—"}</p>
+                                </div>
+                                <div>
+                                  <p className="text-xs font-medium text-gray-600 uppercase">IBAN</p>
+                                  <p className="text-sm font-medium">{infosBancaires.iban || "—"}</p>
+                                </div>
+                                <div>
+                                  <p className="text-xs font-medium text-gray-600 uppercase">BIC / SWIFT</p>
+                                  <p className="text-sm font-medium">{infosBancaires.bic_swift || "—"}</p>
+                                </div>
+                                <div>
+                                  <p className="text-xs font-medium text-gray-600 uppercase">Nom de la banque</p>
+                                  <p className="text-sm font-medium">{infosBancaires.nom_banque || "—"}</p>
+                                </div>
+                                <div>
+                                  <p className="text-xs font-medium text-gray-600 uppercase">Devise</p>
+                                  <p className="text-sm font-medium">{infosBancaires.devise || "XAF"}</p>
+                                </div>
+                                <div className="col-span-2">
+                                  <p className="text-xs font-medium text-gray-600 uppercase">Montant à virer</p>
+                                  <p className="text-sm font-medium font-bold">{fmtFCFA(total)} {infosBancaires.devise || "XAF"}</p>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {virementStep === 'infos' && (
+                            <div className="mt-4">
+                              <button
+                                type="button"
+                                onClick={initPaiementVirement}
+                                disabled={virementLoading}
+                                className="btn btn-primary btn-block"
+                              >
+                                {virementLoading ? "Chargement..." : "Afficher les coordonnées bancaires"}
+                              </button>
+                            </div>
+                          )}
+
+                          {virementStep === 'attente' && (
+                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mt-4">
+                              <h4 style={{ fontSize: "0.95rem", color: "#15294D", marginBottom: 12 }}>
+                                En attente de votre virement
+                              </h4>
+                              <p className="text-sm text-gray-700 mb-6">
+                                Effectuez le virement bancaire vers les coordonnées affichées ci-dessus. Une fois le virement réalisé, cliquez sur le bouton ci-dessous pour téléverser votre preuve de paiement.
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => setVirementStep('preuve')}
+                                className="btn btn-primary btn-block"
+                              >
+                                J'ai effectué le virement – téléverser ma preuve
+                              </button>
+                            </div>
+                          )}
+
+                          {virementStep === 'preuve' && (
+                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mt-4">
+                              <h4 style={{ fontSize: "0.95rem", color: "#15294D", marginBottom: 12 }}>
+                                Preuve de virement
+                              </h4>
+                              <p className="text-sm text-gray-700 mb-6">
+                                Téléversez une preuve de votre virement (capture d'écran, reçu bancaire, PDF de confirmation) et remplissez les informations ci-dessous.
+                              </p>
+                              <div className="space-y-3">
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Nom complet du titulaire (celui qui a émis le virement)
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={virementForm.titulaire_compte}
+                                    onChange={(e) => setVirementForm({ ...virementForm, titulaire_compte: e.target.value })}
+                                    placeholder="Nom complet du titulaire"
+                                    className="w-full border border-gray-300 rounded px-3 py-2"
+                                    required
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Banque d'origine
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={virementForm.banque_origine}
+                                    onChange={(e) => setVirementForm({ ...virementForm, banque_origine: e.target.value })}
+                                    placeholder="Nom de votre banque"
+                                    className="w-full border border-gray-300 rounded px-3 py-2"
+                                    required
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    4 derniers chiffres du compte émetteur (ou IBAN)
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={virementForm.derniers_chiffres_compte}
+                                    onChange={(e) => setVirementForm({ ...virementForm, derniers_chiffres_compte: e.target.value })}
+                                    placeholder="1234 ou IBAN"
+                                    className="w-full border border-gray-300 rounded px-3 py-2"
+                                    required
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Référence / Trace ID du virement
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={virementForm.reference_transaction}
+                                    onChange={(e) => setVirementForm({ ...virementForm, reference_transaction: e.target.value })}
+                                    placeholder="Référence ou trace du virement"
+                                    className="w-full border border-gray-300 rounded px-3 py-2"
+                                    required
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Pièce jointe (screenshot, reçu PDF)
+                                  </label>
+                                  <input
+                                    type="file"
+                                    accept="image/*,application/pdf"
+                                    className="w-full border border-gray-300 rounded px-3 py-2"
+                                    required
+                                    onChange={(e) => {
+                                      if (e.target.files?.[0]) {
+                                        setVirementForm((prev) => ({
+                                          ...prev,
+                                          preuve_file: e.target.files![0],
+                                        }));
+                                      }
+                                    }}
+                                  />
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={uploadPreuveVirement}
+                                  disabled={virementLoading || !virementForm.titulaire_compte || !virementForm.banque_origine || !virementForm.derniers_chiffres_compte || !virementForm.reference_transaction || !virementForm.preuve_file}
+                                  className="btn btn-primary btn-block"
+                                >
+                                  {virementLoading ? "Envoi de la preuve..." : "Envoyer la preuve de virement"}
+                                </button>
+                              </div>
+                            </div>
+                          )}
+
+                          {virementStep === 'confirmer' && (
+                            <div className="rounded-lg p-6 mt-4">
+                              {virementStatut?.statut === 'valide' ? (
+                                <div className="bg-green-50 border border-green-200 rounded-lg p-6">
+                                  <h4 style={{ fontSize: "0.95rem", color: "#15294D", marginBottom: 12 }}>
+                                    ✅ Virement approuvé
+                                  </h4>
+                                  <p className="text-sm text-gray-700 mb-6">
+                                    Votre preuve de virement a été validée par notre équipe. Votre souscription est maintenant activée.
+                                  </p>
+                                  <a
+                                    href="/espace-client?tab=contrats"
+                                    className="inline-flex items-center bg-[#15294D] text-white px-4 py-2 rounded hover:opacity-90"
+                                  >
+                                    Accéder à mon espace client
+                                  </a>
+                                </div>
+                              ) : virementStatut?.statut === 'rejete' ? (
+                                <div className="bg-red-50 border border-red-200 rounded-lg p-6">
+                                  <h4 style={{ fontSize: "0.95rem", color: "#15294D", marginBottom: 12 }}>
+                                    ❌ Virement rejeté
+                                  </h4>
+                                  <p className="text-sm text-gray-700 mb-6">
+                                    Votre preuve de virement a été rejetée.
+                                    {virementStatut?.motif_rejet ? (
+                                      <span className="font-medium text-red-700 block mt-2">
+                                        Motif : {virementStatut?.motif_rejet}
+                                      </span>
+                                    ) : null}
+                                  </p>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setVirementStep('infos');
+                                      setVirementForm({
+                                        titulaire_compte: '',
+                                        banque_origine: '',
+                                        derniers_chiffres_compte: '',
+                                        reference_transaction: '',
+                                        preuve_file: null,
+                                      });
+                                      setVirementStatut(null);
+                                    }}
+                                    className="btn btn-outline btn-block"
+                                  >
+                                    Nouveau virement
+                                  </button>
+                                </div>
+                              ) : (
+                                <div className="bg-green-50 border border-green-200 rounded-lg p-6">
+                                  <h4 style={{ fontSize: "0.95rem", color: "#15294D", marginBottom: 12 }}>
+                                    En attente de validation
+                                  </h4>
+                                  <p className="text-sm text-gray-700 mb-6">
+                                    Votre preuve de virement a été envoyée. Notre équipe va vérifier votre virement et valider votre souscription. Ce processus peut prendre quelques heures. Cette page se met à jour automatiquement toutes les 10 secondes.
+                                  </p>
+                                </div>
+                              )}
+                            </div>
                           )}
                         </div>
                       )}
