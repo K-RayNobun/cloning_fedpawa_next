@@ -4,7 +4,7 @@ import { useState } from "react";
 
 // Accordéon accessible : aria-expanded / aria-controls, un seul panneau
 // ouvert à la fois, navigation clavier native (éléments <button>).
-export default function Accordion({ items, compact = false }: { items: Array<{ q: string; a: string }>; compact?: boolean }) {
+export default function Accordion({ items, compact = false }) {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (

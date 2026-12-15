@@ -5,36 +5,9 @@ import Accordion from "./Accordion";
 import ContactForm from "./ContactForm";
 import { Icon } from "./icons";
 
-interface FaqTheme {
-  slug: string;
-  title: string;
-  items: Array<{ slug: string; q: string; a: string }>;
-}
-
-interface FaqExplorerProps {
-  themes: FaqTheme[];
-  page: {
-    searchPlaceholder: string;
-    searchLabel: string;
-    noResult: string;
-    noResultHelp: string;
-    formTitle: string;
-    formText: string;
-  };
-  ui: {
-    contact: {
-      name: string;
-      email: string;
-      message: string;
-      send: string;
-      sending: string;
-      success: string;
-      error: string;
-    };
-  };
-}
-
-export default function FaqExplorer({ themes, page, ui }: FaqExplorerProps) {
+// Page /faq : B1 recherche instantanée, B2 accordéons thématiques,
+// B3 formulaire de relance, état « aucun résultat » proposant B3.
+export default function FaqExplorer({ themes, page, ui }) {
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
@@ -86,7 +59,7 @@ export default function FaqExplorer({ themes, page, ui }: FaqExplorerProps) {
           <h3>{page.formTitle}</h3>
           <p>{page.formText}</p>
         </div>
-        <ContactForm t={ui.contact} compact />
+        <ContactForm t={ui} compact />
       </div>
     </>
   );

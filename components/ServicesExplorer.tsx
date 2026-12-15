@@ -4,36 +4,16 @@ import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "./icons";
 
-interface Service {
-  slug: string;
-  icon: string;
-  name: string;
-  card: string;
-  inclus: string[];
-  delai: string;
-  prix: string;
-  parcours: [string, string][] | null;
-}
-
-interface ServicesExplorerProps {
-  services: Service[];
-  labels: {
-    detailTitle: string;
-    tabs: { presentation: string; inclus: string; delai: string; prix: string };
-    howTitle: string;
-    howText: string;
-    howFor: string;
-    parcoursTodo: string;
-  };
-  parcoursTodo: string;
-}
-
-export default function ServicesExplorer({ services, labels, parcoursTodo }: ServicesExplorerProps) {
+// B2 + B3 + B5 de /nos-services : grille de services cliquables, onglets de la
+// carte active (transition 200 ms, sans rechargement), parcours « comment ça
+// marche » variable selon le service choisi.
+export default function ServicesExplorer({ services, labels }) {
   const [active, setActive] = useState(services[0].slug);
   const [tab, setTab] = useState("presentation");
-  const service = services.find((s) => s.slug === active) ?? services[0];
+  const service = services.find((s) => s.slug === active);
+  const t = labels.tabs;
 
-  const select = (slug: string) => {
+  const select = (slug) => {
     setActive(slug);
     setTab("presentation");
   };
@@ -80,7 +60,7 @@ export default function ServicesExplorer({ services, labels, parcoursTodo }: Ser
                   className={`tab-btn ${tab === key ? "active" : ""}`}
                   onClick={() => setTab(key)}
                 >
-                  {labels.tabs[key as keyof typeof labels.tabs]}
+                  {t[key]}
                 </button>
               </li>
             ))}
@@ -104,7 +84,7 @@ export default function ServicesExplorer({ services, labels, parcoursTodo }: Ser
       </div>
 
       {/* B5 — parcours « comment ça marche » */}
-      <div className="parcours-section">
+      <div className="parcours-section" id="parcours">
         <div className="section-header">
           <span className="section-kicker">B5</span>
           <h2>{labels.howTitle}</h2>
@@ -116,19 +96,17 @@ export default function ServicesExplorer({ services, labels, parcoursTodo }: Ser
           </h4>
           {service.parcours ? (
             <ol className="stepper">
-              {service.parcours.map((step: [string, string], i: number) => (
+              {service.parcours.map(([stepTitle, stepText], i) => (
                 <li key={i}>
                   <span className="stepper-dot" aria-hidden="true">{i + 1}</span>
                   <div>
-                    <strong>{step[0]}</strong>
-                    <p>{step[1]}</p>
+                    <strong>{stepTitle}</strong>
+                    <p>{stepText}</p>
                   </div>
                 </li>
               ))}
             </ol>
-          ) : (
-            <p className="todo-note">{parcoursTodo}</p>
-          )}
+          ) : null}
         </div>
       </div>
     </>

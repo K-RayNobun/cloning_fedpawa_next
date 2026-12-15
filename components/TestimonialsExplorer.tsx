@@ -4,24 +4,11 @@ import { useState } from "react";
 import Counter from "./Counter";
 import { Icon } from "./icons";
 
-interface Testimonial {
-  badge: "diaspora" | "local" | "investisseur" | "pme";
-  citation: string;
-  author: string;
-  detail: string;
-}
+// Blocs B1 (compteurs) et B2 (grille filtrable) de /temoignages.
+export default function TestimonialsExplorer({ stats, skeletons, labels, badges }) {
+  const [filter, setFilter] = useState("all");
 
-interface TestimonialsExplorerProps {
-  stats: Array<{ label: string; value: string | null; note: string }>;
-  skeletons: Array<{ badge: "diaspora" | "local" | "investisseur" | "pme"; citation: string; author: string; detail: string }>;
-  labels: { filterAll: string; filterLabel: string };
-  badges: { diaspora: string; local: string; investisseur: string; pme: string };
-}
-
-export default function TestimonialsExplorer({ stats, skeletons, labels, badges }: TestimonialsExplorerProps) {
-  const [filter, setFilter] = useState<"all" | "diaspora" | "local" | "investisseur" | "pme">("all");
-
-  const filters = ["all", "diaspora", "local", "investisseur", "pme"] as const;
+  const filters = ["all", "diaspora", "local", "investisseur", "pme"];
   const shown = filter === "all" ? skeletons : skeletons.filter((s) => s.badge === filter);
 
   return (
@@ -29,7 +16,11 @@ export default function TestimonialsExplorer({ stats, skeletons, labels, badges 
       <div className="stats-band">
         <div className="stats-wrap">
           {stats.map((s, i) => (
-            <Counter key={i} value={s.value} label={s.label} note={s.note} />
+            <div className="stat-item" key={i}>
+              <Counter value={s.value} />
+              <span>{s.label}</span>
+              {s.value === null ? <small className="stat-note">{s.note}</small> : null}
+            </div>
           ))}
         </div>
       </div>

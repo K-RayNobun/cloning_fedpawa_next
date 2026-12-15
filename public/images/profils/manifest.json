@@ -1,0 +1,93 @@
+{
+ "interlude-diaspora.jpg": {
+  "px": [
+   1920,
+   700
+  ],
+  "kb": 100
+ },
+ "interlude-local.jpg": {
+  "px": [
+   1500,
+   979
+  ],
+  "kb": 159
+ },
+ "interlude-investisseur.jpg": {
+  "px": [
+   1920,
+   1277
+  ],
+  "kb": 255
+ },
+ "interlude-pme.jpg": {
+  "px": [
+   1920,
+   1246
+  ],
+  "kb": 226
+ },
+ "accueil-logpom.jpg": {
+  "px": [
+   1200,
+   1200
+  ],
+  "kb": 174
+ },
+ "signature-electronique.jpg": {
+  "px": [
+   1200,
+   800
+  ],
+  "kb": 59
+ },
+ "salle-reunion.jpg": {
+  "px": [
+   1200,
+   800
+  ],
+  "kb": 138
+ },
+ "commerce-formalise.jpg": {
+  "px": [
+   1200,
+   800
+  ],
+  "kb": 198
+ },
+ "dossier-greffe.jpg": {
+  "px": [
+   1200,
+   801
+  ],
+  "kb": 64
+ },
+ "accueil-clients.jpg": {
+  "px": [
+   1200,
+   1200
+  ],
+  "kb": 160
+ },
+ "actes-signes.jpg": {
+  "px": [
+   1200,
+   800
+  ],
+  "kb": 58
+ },
+ "formation-equipe.jpg": {
+  "px": [
+   1200,
+   604
+  ],
+  "kb": 125
+ },
+ "poste-travail.jpg": {
+  "px": [
+   1200,
+   1200
+  ],
+  "kb": 203
+ }
+}
