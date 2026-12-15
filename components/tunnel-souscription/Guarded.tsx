@@ -11,12 +11,30 @@
 import { Suspense } from "react";
 import Abonnement from "./Abonnement";
 import VerificationGateModal from "@/components/verification/VerificationGateModal";
+import PageLoader from "@/components/ui/PageLoader";
 import { useUserPageGuard } from "@/components/dashboard/useUserPageGuard";
 import type { Locale } from "@/lib/i18n";
 
 export default function TunnelGuarded({ locale, service, pack }: { locale: Locale; service?: string; pack?: string }) {
   const status = useUserPageGuard(locale);
 
+  // F21 (audit défaillance 21) : état d'attente pendant la vérification
+  // (plus de bloc « Accès requis » flashé avant la réponse réseau) et
+  // message dédié si l'API est injoignable.
+  if (status === "checking") return <PageLoader />;
+  if (status === "error") {
+    return (
+      <div className="container px-4 py-20 text-center">
+        <div className="alert alert-warning" role="alert">
+          <h3>Service momentanément indisponible</h3>
+          <p>Nous ne pouvons pas vérifier votre session pour le moment. Réessayez dans un instant.</p>
+          <p>
+            <a href="/">Retour à l'accueil</a> ou <a href="/contact">contactez-nous</a>.
+          </p>
+        </div>
+      </div>
+    );
+  }
   if (status !== "allowed") {
     return (
       <div className="container px-4 py-20 text-center">

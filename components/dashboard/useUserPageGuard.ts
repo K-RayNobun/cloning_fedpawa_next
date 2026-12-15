@@ -17,7 +17,7 @@ import { fetchMe } from "@/lib/auth";
 import { routesFor } from "@/lib/routes";
 import type { Locale } from "@/lib/i18n";
 
-export type UserGuardStatus = "checking" | "denied" | "allowed";
+export type UserGuardStatus = "checking" | "denied" | "allowed" | "error";
 
 /**
  * Garde data-auth="user" : tout utilisateur connecté passe
@@ -51,11 +51,10 @@ export function useUserPageGuard(locale: Locale = "fr"): UserGuardStatus {
         window.location.replace(`${routes.auth}?next=${next}`);
       })
       .catch(() => {
-          // API injoignable : refuser l'accès côté client (mauvaise état auth)
-          // plutôt que de laisser passer les anons par défaut. Le composant
-          // parental peut afficher un message d'erreur ou laisser la page
-          // telle quelle si le projet le veut, mais par défaut on refuse.
-          if (!cancelled) setStatus("denied");
+          // F21 (audit défaillance 21) : API injoignable — status "error"
+          // (aucune redirection ne peut décider), le consommateur affiche
+          // « service momentanément indisponible » au lieu d'un écran blanc.
+          if (!cancelled) setStatus("error");
         });
 
     return () => {

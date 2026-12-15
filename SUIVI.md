@@ -332,3 +332,20 @@ est vérifié (navigateur headless : computed styles / classes / rendu) avant co
   (id={s.slug} sur les cartes du ServicesExplorer, présent depuis P3/P4).
   Vérifié navigateur : les 5 ancres → top=0, plus d'atterrissage en haut de
   page sans déplacement.
+
+### Commit C7 — F19 + F20 + F21 (P2/P0)
+- F19 : décision assumée = suppression du code dormant — section complète
+  html[data-mode="light"] (~70 lignes + règles .mode-toggle soleil/lune +
+  sélecteur responsive) retirée de reference-theme.css : le Header ALT
+  n'a plus de bascule et le site est sombre par défaut.
+- F20 : chrome initial réduit — top-bar masquée sous 992px ; header
+  non-scrolled 22px → 14px (10px sous 575px) ; bandeau promo sur UNE
+  ligne tronquée sur mobile (au lieu d'une colonne à 106px). Vérifié
+  navigateur (viewport 390px) : contenu utile à 115px (promo 46 + header
+  69), contre ~175px+ avant — objectif < 120px atteint.
+- F21 : pages gardées sans écran blanc — useUserPageGuard gagne le statut
+  "error" (API injoignable) distinct de "denied" (redirection en cours) ;
+  SouscriptionGuarded : PageLoader pendant checking + message « Service
+  momentanément indisponible » avec liens accueil/contact sur error ;
+  TunnelGuarded : idem (et plus de bloc « Accès requis » flashé pendant
+  la vérification).
