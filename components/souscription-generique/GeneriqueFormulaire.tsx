@@ -468,23 +468,19 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
   // ---------- Chargement brouillon ----------
 
   useEffect(() => {
-    console.log("[DRAFT] useEffect chargement : DRAFT_KEY =", DRAFT_KEY);
     try {
       const raw = localStorage.getItem(DRAFT_KEY);
-      console.log("[DRAFT] raw depuis localStorage :", raw ? raw.substring(0, 200) + "..." : "null");
       if (!raw) return;
       let d: any;
       try {
         d = JSON.parse(raw);
       } catch {
         // JSON invalide : supprimer la clé et ne pas afficher la modale
-        console.log("[DRAFT] JSON invalide, suppression de la clé");
         try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignoré */ }
         return;
       }
       if (!isDraftMeaningful(d, spec)) {
         // Brouillon vide ou sans données utilisateur : nettoyer localStorage
-        console.log("[DRAFT] Brouillon vide, suppression de la clé");
         try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignoré */ }
         return;
       }
@@ -500,32 +496,27 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
       setSavedDraft(null);
       setDraftResolved(true);
       hasPendingDraft.current = false;
-      console.log("[DRAFT] Brouillon restaure immediatement : form + step =", nextStep, ", modal ferme, draftResolved = true");
     } catch {
       /* ignoré */
     }
   }, [DRAFT_KEY]);
 
   useEffect(() => {
-    console.log("[DRAFT] useEffect sauvegarde : form =", form, "step =", step);
     // Ne pas écraser un brouillon en attente de reprise (utilisateur n'a pas encore tranché)
     if (hasPendingDraft.current) return;
     // Sauter la sauvegarde immédiate après Reprendre/Recommencer : le brouillon
     // vient d'être consommé/purgé, setForm/setStep ne doivent pas le re-sauvegarder.
     if (skipNextSave.current) {
       skipNextSave.current = false;
-      console.log("[DRAFT] Sauvegarde sautée : reprise/recommencement vient de résoudre le brouillon");
       return;
     }
     // Ne sauvegarder que si l'utilisateur a réellement édité un champ.
     // Évite les brouillons fantômes créés par l'auto-remplissage /me seul.
     if (!hasUserEdited.current) {
-      console.log("[DRAFT] Sauvegarde ignorée : aucune édition utilisateur (hasUserEdited = false)");
       return;
     }
     // Ne pas sauvegarder si le formulaire ne contient pas de saisies utilisateur réelles
     if (!isDraftMeaningful(form, spec)) {
-      console.log("[DRAFT] Sauvegarde ignorée : formulaire vide, localStorage non modifié");
       return;
     }
     try {
@@ -533,7 +524,6 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
       delete draft.files;
       delete draft.options;
       localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-      console.log("[DRAFT] sauvegardé dans localStorage :", draft);
     } catch {
       /* quota / navigation privée */
     }
@@ -557,7 +547,6 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
   // ---------- Verrou du scroll pendant modale de reprise ----------
 
   useEffect(() => {
-    console.log("[DRAFT] useEffect scroll lock : savedDraft =", !!savedDraft, "draftResolved =", draftResolved);
     if (!spec.lockScroll) return;
     const shouldLock = !!savedDraft && !draftResolved;
     // Ne toucher à overflow que quand on verrouille ; ne jamais écrire "" à la place
@@ -575,12 +564,10 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
   useEffect(() => {
     if (debugDialog.length > 0) {
       const last = debugDialog[debugDialog.length - 1];
-      console.log("[DEBUG-DIALOG] " + last.title + "\n" + last.message);
     }
   }, [debugDialog]);
 
   const resumeDraft = () => {
-    console.log("[DRAFT] resumeDraft appelé : savedDraft =", savedDraft);
     // Sauter la prochaine sauvegarde : setForm/setStep ci-dessous ne doivent pas
     // réécrire le brouillon (déjà conservé) juste après la reprise.
     skipNextSave.current = true;
@@ -599,11 +586,9 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
     // CONSERVER le brouillon coûte que coûte : on ne supprime PAS DRAFT_KEY ici.
     // Il n'est purgé que sur soumission réussie (res.ok) ou via "Recommencer".
     // Ainsi, si l'utilisateur recharge sans avoir modifié, le brouillon est toujours là.
-    console.log("[DRAFT] resumeDraft terminé : savedDraft mis à null, draftResolved = true, brouillon CONSERVÉ dans localStorage");
   };
 
   const restartDraft = () => {
-    console.log("[DRAFT] restartDraft appelé");
     // Sauter la prochaine sauvegarde : setForm/setStep ci-dessous ne doivent pas
     // re-sauvegarder un état juste après la purge de localStorage.
     skipNextSave.current = true;
@@ -625,7 +610,6 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
     setForm(fresh);
     setStep(1);
     hasUserEdited.current = false;
-    console.log("[DRAFT] restartDraft terminé");
   };
 
   useEffect(() => {
@@ -868,19 +852,6 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
     e.preventDefault();
     const errs = validateFinal();
     if (errs.length) {
-      console.log("[BLOCAGE 1] VALIDATION :", {
-        errsLength: errs.length,
-        errs: errs,
-        totalSteps: TOTAL_STEPS,
-        steps: spec.steps.map((s) => ({
-          id: s.id,
-          fields: s.fields?.map((f) => f.name),
-          files: s.files?.map((f) => f.id),
-          checkboxes: s.checkboxes?.map((c) => c.name),
-        })),
-        formFiles: form.files,
-        formCheckboxes: { chkCgv: form.chkCgv, chkCadre: form.chkCadre, chkExactitude: form.chkExactitude },
-      });
       const bloc1Msg = "DEBUG BLOCAGE 1 — VALIDATION :\n" +
         "errs.length: " + errs.length + "\n" +
         "errs: " + errs.join(", ") + "\n" +
@@ -902,11 +873,6 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
     setApiError(null);
 
     if (form.noImmat) {
-      console.log("[BLOCAGE 2] NO IMMAT :", {
-        formNoImmat: form.noImmat,
-        specNoImmat: spec.noImmat,
-        formStatutStructure: form.statutStructure,
-      });
       const bloc2Msg = "DEBUG BLOCAGE 2 — NO IMMAT :\n" +
         "form.noImmat: " + form.noImmat + "\n" +
         "spec.noImmat: " + spec.noImmat + "\n" +
@@ -918,17 +884,12 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
     }
 
     try {
-      console.log("[BLOCAGE 4] UPLOAD FICHIERS :", {
-        formFiles: form.files,
-        specFilesRequis: spec.steps.flatMap((s) => s.files?.map((f) => ({ id: f.id, required: f.required }))),
-      });
       const uploadMsg = "DEBUG BLOCAGE 4 — UPLOAD FICHIERS :\n" +
         "form.files: " + JSON.stringify(form.files) + "\n" +
         "spec files requis: " + JSON.stringify(spec.steps.flatMap((s) => s.files?.map((f) => ({ id: f.id, required: f.required })))) + "\n" +
         "upload en cours...";
       // PAS de dialog ici : la requête /upload est en pending. On loggue seulement
       // dans la console ; le dialog s'ouvrira quand la réponse sera revenue.
-      console.log(uploadMsg);
       // Filtrer les entrées invalides : ne garder que les File ou les strings non-vides
       const validFiles: Record<string, File | string> = {};
       for (const [fieldId, file] of Object.entries(form.files || {})) {
@@ -975,17 +936,11 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
         "payload complet: " + JSON.stringify(debugPayload);
       // PAS de dialog ici : la requête /souscription est en pending. Le payload part
       // en console ; le dialog s'ouvrira sur la réponse reçue (BLOCAGE 5/7).
-      console.log(envoiMsg);
       // Ne rien effacer : garder tout l'historique des blocages (1, 2, 3, etc.)
       // pour qu'ils s'affichent en cumul avec le blocage final (5 ou 6).
       // L'entrée UPLOAD est remplacée naturellement si elle existe déjà.
 
       if (verif.unverified) {
-        console.log("[BLOCAGE 3] EMAIL NON VERIFIE :", {
-          verifUnverified: verif.unverified,
-          verifStatus: verif.status,
-          verifGateOpen: verif.gateOpen,
-        });
         const bloc3Msg = "DEBUG BLOCAGE 3 — EMAIL NON VERIFIE :\n" +
           "verif.unverified: " + verif.unverified + "\n" +
           "verif.status: " + verif.status + "\n" +
@@ -1004,7 +959,6 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
       } catch (err: any) {
         // Bug-007 corrigé : plus de mock succès faux positif.
         // On laisse l'erreur remonter vers l'utilisateur au lieu de simuler un succès.
-        console.log("[BUG-007] API origine indisponible — erreur réelle remontée à l'utilisateur.", err);
         throw err;
       }
       if (res.ok || res.status === 'payment_pending' || res.status === 'mocked') {
@@ -1065,13 +1019,6 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
         const redirectUrl = restorationToken
           ? `/souscription/signature-paiement?token=${restorationToken}&service=conseil-fiscal`
           : '/souscription/signature-paiement?service=conseil-fiscal';
-        console.log("[BLOCAGE 7] REDIRECTION :", {
-          resOk: res.ok,
-          draftIdResolved: draftId || null,
-          redirectUrl,
-          localStorageDraftId: localStorage.getItem('fedpawa_redirect_draft_id') || null,
-          restorationToken: restorationToken || null,
-        });
         const bloc7Msg = "DEBUG BLOCAGE 7 — REDIRECTION :\n" +
           "res.ok: " + res.ok + "\n" +
           "draftId: " + (draftId || 'AUCUN') + "\n" +
@@ -1083,19 +1030,6 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
         setDebugDialog(prev => [...(prev || []), { title: "BLOCAGE 7 — REDIRECTION", message: bloc7Msg }]);
         window.location.href = redirectUrl;
       } else {
-        console.log("[BLOCAGE 5] REPONSE API ERREUR :", {
-          specEndpoint: spec.endpoint,
-          resOk: res.ok,
-          resStatus: res.status,
-          resMessage: res.message,
-          resError: res.error,
-          payloadPrix: payload.prix,
-          payloadPack: payload.pack,
-          payloadPeriodicite: payload.periodicite,
-          payloadEmail: payload.email,
-          draftIdResolved: (res.draft_id ?? res.id ?? res.draftId) || null,
-          resRaw: res,
-        });
         // ALERTE DEBUG : réponse d'erreur de l'API
         const bloc5Msg = "DEBUG BLOCAGE 5 — REPONSE API ERREUR :\n" +
           "spec.endpoint: " + spec.endpoint + "\n" +
@@ -1115,12 +1049,6 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
         setApiError(res.message || "Erreur lors de la soumission");
       }
     } catch (err: any) {
-      console.log("[BLOCAGE 6] EXCEPTION :", {
-        errMessage: err?.message || 'aucun',
-        errStatus: err?.status || 'aucun',
-        isEmailNonVerifieError: isEmailNonVerifieError(err),
-        errDetail: JSON.stringify(err),
-      });
       // ALERTE DEBUG : exception réseau/API
       const bloc6Msg = "DEBUG BLOCAGE 6 — EXCEPTION :\n" +
         "err.message: " + (err?.message || 'aucun') + "\n" +
@@ -1142,14 +1070,6 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
     verif.status === "unverified" ||
     (verif.gateOpen && verif.status !== "anonymous" && verif.status !== "verified");
   const resumePending = !!savedDraft && !draftResolved;
-  console.log("[RENDER] showResumeModal calculé :", {
-    savedDraft: !!savedDraft,
-    draftResolved,
-    gateModalOpen,
-    smartModal,
-    resumePending: !!savedDraft && !draftResolved,
-    showResumeModal: (!!savedDraft && !draftResolved && smartModal === "closed"),
-  });
   const showResumeModal =
     resumePending && smartModal === "closed";
 
