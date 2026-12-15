@@ -317,3 +317,18 @@ est vérifié (navigateur headless : computed styles / classes / rendu) avant co
   (status > 0 → message serveur, sinon errorConn). Nouvelle clé form.errorConn
   FR/EN dans content/site.js. Vérifié navigateur : soumission réelle déclenchée,
   message de connexion affiché (API Laravel injoignable depuis la sandbox).
+
+### Commit C6 — F16 + F17 + F18 (P0/P1)
+- F16 (P0) : bloc newsletter retiré des pages témoignages FR/EN et composant
+  Newsletter supprimé — POST /api/newsletter inexistant côté Next ET côté
+  Laravel (option « honnête » du remède : pas de promesse d'inscription qui
+  échoue systématiquement). À réintroduire quand l'endpoint Laravel existera.
+- F17 (P1) : polyfill is-active corrompu et mort (« .main-nav aref] »,
+  ciblage .nav-dropdown vs markup .nav-drop, try/catch silencieux) supprimé
+  des deux layouts FR/EN — le state isActive de NavLinks.tsx gère déjà
+  l'état actif côté client. Vérifié : script absent du HTML servi.
+- F18 (P1) : les cinq ancres du dropdown Services (/nos-services#domiciliation,
+  #creation, #fiscalite, #oapi, #contrats) atterrissent toutes correctement
+  (id={s.slug} sur les cartes du ServicesExplorer, présent depuis P3/P4).
+  Vérifié navigateur : les 5 ancres → top=0, plus d'atterrissage en haut de
+  page sans déplacement.
