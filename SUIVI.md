@@ -242,3 +242,33 @@ Journal des phases :
   rendu, JSON-LD FAQPage + BreadcrumbList présents, nav FR/EN complète (menu Profils déroulant OK),
   thème or #D4AF37 présent dans les chunks CSS.
 - P7 : push feat/alt-prod.
+
+## Correctif des 30 défaillances de l'audit (série de 10 commits)
+
+Convention : 1 commit = 3 défaillances (demande commanditaire). Chaque correctif
+est vérifié (navigateur headless : computed styles / classes / rendu) avant commit.
+
+### Commit C1 — F1 + F2 + F3 (P0)
+- F1 : globals.css confiné dans @layer legacy ; les couches non-layered
+  (reference-theme.css, legacy-complex.css) gagnent la cascade quelle que soit
+  l'ordre d'émission des chunks Next (constaté : sombre AVANT clair malgré
+  l'ordre des imports — l'approche « import en dernier » du remède initial
+  était insuffisante). Point d'entrée unique styles/theme-order.css (@imports
+  ordonnés) consommé par les layouts FR/EN. Vérifié : body = rgb(10,20,36)
+  = #0A1424, --color-text-main = #C3CEE0.
+- F2 (option commanditaire : extraction chirurgicale, pas d'import intégral) :
+  scripts/extract_complex.py génère styles/legacy-complex.css (908 règles ;
+  critères : toutes les classes du sélecteur utilisées dans le JSX routé ET
+  au moins une classe absente de globals/reference-theme → zéro conflit de
+  cascade, vérifié programmatique). complex.css déplacé en styles/complex.css
+  (archive, jamais importée). stats-wrap etc. déjà couverts par reference-theme
+  → correctement exclus par le filtre.
+- F3 : /authentification restylée par l'extraction (.auth-wrapper, .auth-tabs,
+  .form-container, .auth-feature svg 20px). Vérifié navigateur.
+
+### Commit C2 — F4 + F5 + F6 (P0) — réglés par l'extraction C1, figés par vérification
+- F4 : /contact — .info-icon/.qa-icon 50px, svg interne 24px (plus de 1152×1152).
+- F5 : .reveal.visible { opacity:1 } présent en legacy-complex.css ligne 332 →
+  RevealOnScroll (PROD, .visible) et markup ALT (.reveal) compatibles ; vérifié :
+  opacity 1 après scroll, plus de sections invisibles.
+- F6 : .hero-proof flex/gap 36px/border-top, 3 blocs — plus de paragraphe collé.
