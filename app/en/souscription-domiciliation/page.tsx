@@ -9,9 +9,9 @@ import { SITE_URL } from "@/lib/routes";
 
 const { meta } = getDictionary("en").shared;
 
-const title = "Souscription Domiciliation | FEDPAWA CORPORATE SOLUTIONS";
+const title = "Domiciliation Subscription | FEDPAWA CORPORATE SOLUTIONS";
 const description =
-  "Souscrivez à la domiciliation d'entreprise FEDPAWA : 6 étapes (entreprise, représentant, contact, formule, documents KYC, facturation), packs nationaux et internationaux, paiement Mobile Money.";
+  "Subscribe to FEDPAWA company domiciliation: 6 steps (company, representative, contact, plan, KYC documents, billing), national and international packs, Mobile Money payment.";
 
 export const metadata: Metadata = {
   // Title déjà complet (suffixe marque inclus) — absolute évite la
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   description,
   robots: { index: false, follow: true },
   alternates: {
-    canonical: "/en/souscription-domiciliation",
+    canonical: SITE_URL + "/en/souscription-domiciliation",
     languages: {
       fr: SITE_URL + "/souscription-domiciliation",
       en: SITE_URL + "/en/souscription-domiciliation",

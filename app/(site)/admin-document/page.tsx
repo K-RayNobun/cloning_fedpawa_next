@@ -6,6 +6,7 @@
 
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/seo";
 import AdminDocumentReader from "@/components/admin-document/Reader";
 
 const title = "Document Admin | FEDPAWA CORPORATE SOLUTIONS";
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
   description,
   robots: { index: false, follow: false },
   alternates: {
-    canonical: "/admin-document",
+    canonical: SITE_URL + "/admin-document",
     languages: {
       fr: "/admin-document",
       en: "/en/admin-document",

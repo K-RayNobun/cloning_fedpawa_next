@@ -55,7 +55,7 @@ export const metadata: Metadata = {
   },
   description: meta.defaultDescription,
   alternates: {
-    canonical: "/en",
+    canonical: SITE_URL + "/en",
     languages: {
       fr: SITE_URL + "/",
       en: SITE_URL + "/en",

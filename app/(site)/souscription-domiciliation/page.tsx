@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   description,
   robots: { index: false, follow: true },
   alternates: {
-    canonical: "/souscription-domiciliation",
+    canonical: SITE_URL + "/souscription-domiciliation",
     languages: {
       fr: SITE_URL + "/souscription-domiciliation",
       en: SITE_URL + "/en/souscription-domiciliation",

@@ -9,9 +9,9 @@ import { SITE_URL } from "@/lib/routes";
 
 const { meta } = getDictionary("en").shared;
 
-const title = "Mot de passe oublié | FEDPAWA CORPORATE SOLUTIONS";
+const title = "Password Reset | FEDPAWA CORPORATE SOLUTIONS";
 const description =
-  "Réinitialisez votre mot de passe Espace Client FEDPAWA : code de vérification par e-mail, nouveau mot de passe sécurisé.";
+  "Reset your FEDPAWA Client Area password: e-mail verification code, new secure password.";
 
 export const metadata: Metadata = {
   // Title déjà complet (suffixe marque inclus) — absolute évite la
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   description,
   robots: { index: false, follow: true },
   alternates: {
-    canonical: "/en/mot-de-passe-oublie",
+    canonical: SITE_URL + "/en/mot-de-passe-oublie",
     languages: {
       fr: SITE_URL + "/mot-de-passe-oublie",
       en: SITE_URL + "/en/mot-de-passe-oublie",

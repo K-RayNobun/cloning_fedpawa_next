@@ -173,8 +173,8 @@ export function mirrorHref(pathname: string, locale: "fr" | "en"): string {
   return locale === "en" ? "/en" : "/";
 }
 
-/** URL absolue de production (canonical/hreflang). */
-export const SITE_URL = "https://www.fedpawa.com";
+/** URL absolue de production (canonical/hreflang) — source unique : lib/seo.ts. */
+export { SITE_URL } from "./seo";
 
 /**
  * Route de la page dédiée à un service (présentation complète + tarifs,

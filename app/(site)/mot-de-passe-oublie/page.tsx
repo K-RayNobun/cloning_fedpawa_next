@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   description,
   robots: { index: false, follow: true },
   alternates: {
-    canonical: "/mot-de-passe-oublie",
+    canonical: SITE_URL + "/mot-de-passe-oublie",
     languages: {
       fr: SITE_URL + "/mot-de-passe-oublie",
       en: SITE_URL + "/en/mot-de-passe-oublie",

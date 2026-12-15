@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     apple: "/assets/images/apple-touch-icon.png",
   },
   alternates: {
-    canonical: "/",
+    canonical: SITE_URL + "/",
     languages: {
       fr: SITE_URL + "/",
       en: SITE_URL + "/en",

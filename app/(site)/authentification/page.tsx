@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   description,
   robots: { index: false, follow: true },
   alternates: {
-    canonical: "/authentification",
+    canonical: SITE_URL + "/authentification",
     languages: {
       fr: SITE_URL + "/authentification",
       en: SITE_URL + "/en/authentification",

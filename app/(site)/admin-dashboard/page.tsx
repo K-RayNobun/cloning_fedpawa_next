@@ -4,6 +4,7 @@
 // garde admin côté composant (Guarded.tsx).
 
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/seo";
 import AdminDashboardGuarded from "@/components/admin-dashboard/Guarded";
 
 const title = "Dashboard Admin | FEDPAWA CORPORATE SOLUTIONS";
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
   description,
   robots: { index: false, follow: false },
   alternates: {
-    canonical: "/admin-dashboard",
+    canonical: SITE_URL + "/admin-dashboard",
     languages: {
       fr: "/admin-dashboard",
       en: "/en/admin-dashboard",

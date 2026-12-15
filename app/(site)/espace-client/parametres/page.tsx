@@ -2,6 +2,7 @@
 // Garde client côté composant (ParametresClient → useAuthGuard).
 
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/seo";
 import ParametresClient from "@/components/espace-client/parametres/ParametresClient";
 
 const title = "Paramètres | FEDPAWA CORPORATE SOLUTIONS";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   description,
   robots: { index: false, follow: false },
   alternates: {
-    canonical: "/espace-client/parametres",
+    canonical: SITE_URL + "/espace-client/parametres",
   },
 };
 

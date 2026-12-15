@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: t.metaDescription,
   robots: { index: false, follow: false },
   alternates: {
-    canonical: "/en/verification-email",
+    canonical: SITE_URL + "/en/verification-email",
     languages: {
       fr: SITE_URL + "/verification-email",
       en: SITE_URL + "/en/verification-email",

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   description,
   robots: { index: false, follow: false },
   alternates: {
-    canonical: "/en/espace-client",
+    canonical: SITE_URL + "/en/espace-client",
     languages: {
       fr: SITE_URL + "/espace-client",
       en: SITE_URL + "/en/espace-client",

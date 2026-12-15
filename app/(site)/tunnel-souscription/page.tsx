@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   description,
   robots: { index: false, follow: true },
   alternates: {
-    canonical: "/tunnel-souscription",
+    canonical: SITE_URL + "/tunnel-souscription",
     languages: {
       fr: SITE_URL + "/tunnel-souscription",
       en: SITE_URL + "/en/tunnel-souscription",

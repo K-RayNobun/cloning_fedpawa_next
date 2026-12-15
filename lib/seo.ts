@@ -17,11 +17,11 @@ export function buildMetadata(path: string, locale: "fr" | "en", seo: { title: s
     title: seo.title,
     description: seo.description,
     alternates: {
-      canonical,
+      canonical: `${SITE_URL}${canonical}`,
       languages: {
-        fr: frPath,
-        en: enPath,
-        "x-default": frPath,
+        fr: `${SITE_URL}${frPath}`,
+        en: `${SITE_URL}${enPath}`,
+        "x-default": `${SITE_URL}${frPath}`,
       },
     },
     openGraph: {

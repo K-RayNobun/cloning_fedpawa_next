@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   description,
   robots: { index: false, follow: false },
   alternates: {
-    canonical: "/en/admin-dashboard",
+    canonical: SITE_URL + "/en/admin-dashboard",
     languages: {
       fr: SITE_URL + "/admin-dashboard",
       en: SITE_URL + "/en/admin-dashboard",

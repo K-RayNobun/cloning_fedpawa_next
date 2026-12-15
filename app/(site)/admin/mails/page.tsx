@@ -4,6 +4,7 @@
 // comme lu. Protégé par le même garde admin que /admin/publications.
 
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/seo";
 import AdminMails from "@/components/admin-mails/Component";
 
 const title = "Boîte de réception Admin | FEDPAWA CORPORATE SOLUTIONS";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   description,
   robots: { index: false, follow: false },
   alternates: {
-    canonical: "/admin/mails",
+    canonical: SITE_URL + "/admin/mails",
     languages: {
       fr: "/admin/mails",
       en: "/en/admin/mails",

@@ -3,6 +3,7 @@
 // KYC, support, messagerie) — garde client côté composant (Guarded.tsx).
 
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/seo";
 import EspaceClientGuarded from "@/components/espace-client/Guarded";
 
 const title = "Espace Client | FEDPAWA CORPORATE SOLUTIONS";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   description,
   robots: { index: false, follow: false },
   alternates: {
-    canonical: "/espace-client",
+    canonical: SITE_URL + "/espace-client",
     languages: {
       fr: "/espace-client",
       en: "/en/espace-client",

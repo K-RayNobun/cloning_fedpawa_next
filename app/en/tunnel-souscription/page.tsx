@@ -11,9 +11,9 @@ import { SITE_URL } from "@/lib/routes";
 
 const { meta } = getDictionary("en").shared;
 
-const title = "Tunnel de Souscription | FEDPAWA CORPORATE SOLUTIONS";
+const title = "Subscription Tunnel | FEDPAWA CORPORATE SOLUTIONS";
 const description =
-  "Souscrivez à vos services FEDPAWA : création d'entreprise, fiscalité, OAPI, contrats, recouvrement. 4 étapes : projet, options, pièces KYC, paiement Mobile Money.";
+  "Subscribe to FEDPAWA services: company formation, taxation, OAPI, contracts, debt collection. 4 steps: project, options, KYC documents, Mobile Money payment.";
 
 export const metadata: Metadata = {
   // Title déjà complet (suffixe marque inclus) — absolute évite la
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   description,
   robots: { index: false, follow: true },
   alternates: {
-    canonical: "/en/tunnel-souscription",
+    canonical: SITE_URL + "/en/tunnel-souscription",
     languages: {
       fr: SITE_URL + "/tunnel-souscription",
       en: SITE_URL + "/en/tunnel-souscription",

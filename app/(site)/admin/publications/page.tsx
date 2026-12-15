@@ -3,6 +3,7 @@
 // programmer + suppression. Protégé par le rôle admin (Guarded).
 
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/seo";
 import AdminPublicationsGuarded from "@/components/admin-publications/Guarded";
 
 const title = "Publications Admin | FEDPAWA CORPORATE SOLUTIONS";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   description,
   robots: { index: false, follow: false },
   alternates: {
-    canonical: "/admin/publications",
+    canonical: SITE_URL + "/admin/publications",
     languages: {
       fr: "/admin/publications",
       en: "/en/admin/publications",
