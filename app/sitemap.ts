@@ -62,15 +62,37 @@ function enPath(fr: string): string {
   return fr === "/" ? "/en" : "/en" + fr;
 }
 
+/** Fréquence de réanalyse par page (home/services = weekly, pages légales = yearly). */
+const CHANGE_FREQ: Record<string, "daily" | "weekly" | "monthly" | "yearly"> = {
+  "/": "weekly",
+  "/en": "weekly",
+  "/domiciliation": "weekly",
+  "/en/domiciliation": "weekly",
+  "/creation-entreprise": "weekly",
+  "/en/creation-entreprise": "weekly",
+  "/fiscalite": "weekly",
+  "/en/fiscalite": "weekly",
+  "/oapi": "weekly",
+  "/en/oapi": "weekly",
+  "/contrats": "weekly",
+  "/en/contrats": "weekly",
+  "/publications": "weekly",
+  "/en/publications": "weekly",
+  "/cgu": "yearly",
+  "/en/cgu": "yearly",
+  "/politique-confidentialite": "yearly",
+  "/en/politique-confidentialite": "yearly",
+};
+
 /** Date de modification réaliste par page (format ISO). */
 const LAST_MOD: Record<string, string> = {
-  "/": "2026-11-09T10:00:00Z",
+  "/": "2026-12-15T10:00:00Z",
   "/domiciliation": "2026-11-08T14:30:00Z",
   "/creation-entreprise": "2026-11-08T14:30:00Z",
   "/fiscalite": "2026-11-07T09:00:00Z",
   "/oapi": "2026-11-07T09:00:00Z",
   "/contrats": "2026-11-08T14:30:00Z",
-  "/publications": "2026-11-09T08:00:00Z",
+  "/publications": "2026-12-14T08:00:00Z",
   "/qui-sommes-nous": "2026-11-05T12:00:00Z",
   "/contact": "2026-11-04T16:00:00Z",
   "/nos-services": "2026-12-14T10:00:00Z",
@@ -83,13 +105,13 @@ const LAST_MOD: Record<string, string> = {
   "/faq": "2026-12-14T10:00:00Z",
   "/cgu": "2026-11-01T00:00:00Z",
   "/politique-confidentialite": "2026-11-01T00:00:00Z",
-  "/en": "2026-11-09T10:00:00Z",
+  "/en": "2026-12-15T10:00:00Z",
   "/en/domiciliation": "2026-11-08T14:30:00Z",
   "/en/creation-entreprise": "2026-11-08T14:30:00Z",
   "/en/fiscalite": "2026-11-07T09:00:00Z",
   "/en/oapi": "2026-11-07T09:00:00Z",
   "/en/contrats": "2026-11-08T14:30:00Z",
-  "/en/publications": "2026-11-09T08:00:00Z",
+  "/en/publications": "2026-12-14T08:00:00Z",
   "/en/qui-sommes-nous": "2026-11-05T12:00:00Z",
   "/en/contact": "2026-11-04T16:00:00Z",
   "/en/nos-services": "2026-12-14T10:00:00Z",
@@ -128,6 +150,22 @@ const PRIORITY: Record<string, number> = {
   "/en/politique-confidentialite": 0.5,
   "/publications": 0.7,
   "/en/publications": 0.7,
+  "/nos-services": 0.85,
+  "/en/nos-services": 0.85,
+  "/profils": 0.75,
+  "/en/profils": 0.75,
+  "/profils/diaspora": 0.7,
+  "/en/profils/diaspora": 0.7,
+  "/profils/entrepreneur-local": 0.7,
+  "/en/profils/entrepreneur-local": 0.7,
+  "/profils/investisseur-etranger": 0.7,
+  "/en/profils/investisseur-etranger": 0.7,
+  "/profils/pme-existante": 0.7,
+  "/en/profils/pme-existante": 0.7,
+  "/temoignages": 0.6,
+  "/en/temoignages": 0.6,
+  "/faq": 0.6,
+  "/en/faq": 0.6,
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -141,7 +179,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       return {
         url,
         lastModified: new Date(LAST_MOD[path] ?? new Date().toISOString()),
-        changeFrequency: "monthly" as const,
+        changeFrequency: (CHANGE_FREQ[path] ?? "monthly") as MetadataRoute.Sitemap[number]["changeFrequency"],
         priority: PRIORITY[path] ?? 0.7,
         alternates: {
           languages: {

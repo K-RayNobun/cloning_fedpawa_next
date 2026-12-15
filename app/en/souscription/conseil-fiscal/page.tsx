@@ -1,0 +1,29 @@
+// ============================================================
+// FEDPAWA — Page souscription conseil-fiscal (miroir EN)
+// Route : /en/souscription/conseil-fiscal
+// Miroir EN — source sans traduction EN (règle : JAMAIS INVENTER) →
+// contenu FR conservé ; metadata EN, noindex (parcours utilisateur, pas SEO).
+// Corrige les hreflang FR qui pointaient vers un 404.
+// ============================================================
+import type { Metadata } from "next";
+import GeneriqueFormulaire from "@/components/souscription-generique/GeneriqueFormulaire";
+import spec from "@/components/souscription-generique/specs/conseil-fiscal.json";
+import { SITE_URL } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  title: { absolute: `Legal & Tax Advisory — Online Subscription | FEDPAWA CORPORATE SOLUTIONS` },
+  description: "Subscribe to FEDPAWA legal and tax advisory and monitoring services. (Form served in French pending translation.)",
+  robots: { index: false, follow: true },
+  alternates: {
+    canonical: SITE_URL + "/en/souscription/conseil-fiscal",
+    languages: {
+      fr: SITE_URL + "/souscription/conseil-fiscal",
+      en: SITE_URL + "/en/souscription/conseil-fiscal",
+      "x-default": SITE_URL + "/souscription/conseil-fiscal",
+    },
+  },
+};
+
+export default function EnSouscriptionPage() {
+  return <GeneriqueFormulaire locale="fr" spec={spec as any} />;
+}
