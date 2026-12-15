@@ -16,11 +16,11 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: {
-    canonical: "https://www.fedpawa.com/en/politique-confidentialite.php",
+    canonical: "https://www.fedpawa.com/en/politique-confidentialite",
     languages: {
-      fr: "https://www.fedpawa.com/politique-confidentialite.php",
-      en: "https://www.fedpawa.com/en/politique-confidentialite.php",
-      "x-default": "https://www.fedpawa.com/politique-confidentialite.php",
+      fr: "https://www.fedpawa.com/politique-confidentialite",
+      en: "https://www.fedpawa.com/en/politique-confidentialite",
+      "x-default": "https://www.fedpawa.com/politique-confidentialite",
     },
   },
   openGraph: {
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     siteName: meta.siteName,
     title,
     description,
-    url: "https://www.fedpawa.com/en/politique-confidentialite.php",
+    url: "https://www.fedpawa.com/en/politique-confidentialite",
     locale: "en_US",
     alternateLocale: "fr_FR",
     images: [

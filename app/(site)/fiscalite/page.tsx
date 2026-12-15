@@ -16,11 +16,11 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: {
-    canonical: "https://www.fedpawa.com/fiscalite.php",
+    canonical: "https://www.fedpawa.com/fiscalite",
     languages: {
-      fr: "https://www.fedpawa.com/fiscalite.php",
-      en: "https://www.fedpawa.com/en/fiscalite.php",
-      "x-default": "https://www.fedpawa.com/fiscalite.php",
+      fr: "https://www.fedpawa.com/fiscalite",
+      en: "https://www.fedpawa.com/en/fiscalite",
+      "x-default": "https://www.fedpawa.com/fiscalite",
     },
   },
   openGraph: {
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     siteName: meta.siteName,
     title,
     description,
-    url: "https://www.fedpawa.com/fiscalite.php",
+    url: "https://www.fedpawa.com/fiscalite",
     locale: "fr_FR",
     alternateLocale: "en_US",
     images: [

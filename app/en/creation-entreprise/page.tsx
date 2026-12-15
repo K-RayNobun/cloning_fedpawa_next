@@ -17,11 +17,11 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: {
-    canonical: "https://www.fedpawa.com/en/creation-entreprise.php",
+    canonical: "https://www.fedpawa.com/en/creation-entreprise",
     languages: {
-      fr: "https://www.fedpawa.com/creation_entreprise.php",
-      en: "https://www.fedpawa.com/en/creation-entreprise.php",
-      "x-default": "https://www.fedpawa.com/creation_entreprise.php",
+      fr: "https://www.fedpawa.com/creation_entreprise",
+      en: "https://www.fedpawa.com/en/creation-entreprise",
+      "x-default": "https://www.fedpawa.com/creation_entreprise",
     },
   },
   openGraph: {
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     siteName: meta.siteName,
     title,
     description,
-    url: "https://www.fedpawa.com/en/creation-entreprise.php",
+    url: "https://www.fedpawa.com/en/creation-entreprise",
     locale: "en_US",
     alternateLocale: "fr_FR",
     images: [

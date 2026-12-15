@@ -15,7 +15,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { type Locale, getPageDictionary } from "@/lib/i18n";
 import { routesFor } from "@/lib/routes";
-import { TrustLogos } from "@/components/ui";
+import TrustLogos from "@/components/TrustLogos";
 
 export interface HomeProps {
   locale?: Locale;

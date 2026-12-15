@@ -16,10 +16,10 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: {
-    canonical: "https://www.fedpawa.com/en/index.php",
+    canonical: "https://www.fedpawa.com/en",
     languages: {
       fr: "https://www.fedpawa.com/",
-      en: "https://www.fedpawa.com/en/index.php",
+      en: "https://www.fedpawa.com/en",
       "x-default": "https://www.fedpawa.com/",
     },
   },
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     siteName: meta.siteName,
     title,
     description,
-    url: "https://www.fedpawa.com/en/index.php",
+    url: "https://www.fedpawa.com/en",
     locale: "en_US",
     alternateLocale: "fr_FR",
     images: [
