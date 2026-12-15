@@ -96,6 +96,8 @@ export const enRoutes: RouteMap = {
 };
 
 /** Routes pour une locale. */
+export type Locale = "fr" | "en";
+
 export function routesFor(locale: "fr" | "en"): RouteMap {
   return locale === "en" ? enRoutes : frRoutes;
 }
