@@ -18,10 +18,10 @@ interface ServiceDef {
   name: string;
   description: string;
   serviceType: string;
-  url: string; // URL canonique (www, .php — URLs réellement servies aujourd'hui)
+  url: string; // URL canonique (www, sans .php — routes Next réelles, P5)
 }
 
-const WWW = "https://www.fedpawa.com";
+const WWW = "";
 
 const SERVICES: Record<ServiceKey, Record<Locale, ServiceDef>> = {
   domiciliation: {
@@ -30,14 +30,14 @@ const SERVICES: Record<ServiceKey, Record<Locale, ServiceDef>> = {
       description:
         "Domiciliation d'entreprises à Douala Logpom : adresse commerciale prestigieuse, gestion du courrier, salles de réunion. Dès 35 000 FCFA/mois HT.",
       serviceType: "Domiciliation d'entreprises",
-      url: `${WWW}/domiciliation.php`,
+      url: `${WWW}/domiciliation`,
     },
     en: {
       name: "Business domiciliation in Douala (Logpom)",
       description:
         "Business domiciliation in Douala Logpom: prestigious business address, mail handling, meeting rooms. From 35,000 FCFA/month.",
       serviceType: "Business domiciliation",
-      url: `${WWW}/en/domiciliation.php`,
+      url: `${WWW}/en/domiciliation`,
     },
   },
   "creation-entreprise": {
@@ -46,14 +46,14 @@ const SERVICES: Record<ServiceKey, Record<Locale, ServiceDef>> = {
       description:
         "Création, transformation, restructuration et légalisation d'entreprises au Cameroun. Conformité OHADA par des juristes expérimentés.",
       serviceType: "Création d'entreprise",
-      url: `${WWW}/creation_entreprise.php`,
+      url: `${WWW}/creation-entreprise`,
     },
     en: {
       name: "Company formation, transformation, restructuring and legalization in Cameroon",
       description:
         "Company formation, transformation, restructuring and legalization in Cameroon with OHADA compliance by experienced legal experts.",
       serviceType: "Company formation",
-      url: `${WWW}/en/creation_entreprise.php`,
+      url: `${WWW}/en/creation-entreprise`,
     },
   },
   fiscalite: {
@@ -62,14 +62,14 @@ const SERVICES: Record<ServiceKey, Record<Locale, ServiceDef>> = {
       description:
         "Conseil et suivi juridique et fiscal des entreprises au Cameroun : télé-déclarations DGI, liasse fiscale, optimisation et représentation.",
       serviceType: "Conseil fiscal",
-      url: `${WWW}/fiscalite.php`,
+      url: `${WWW}/fiscalite`,
     },
     en: {
       name: "Legal and tax advisory for companies in Cameroon",
       description:
         "Legal and tax advisory and monitoring for companies in Cameroon. DGI e-filings, annual tax return (DSF), Tax Compliance Certificate (ACF) and administrative representation before the DGI.",
       serviceType: "Tax advisory",
-      url: `${WWW}/en/fiscalite.php`,
+      url: `${WWW}/en/fiscalite`,
     },
   },
   oapi: {
@@ -78,14 +78,14 @@ const SERVICES: Record<ServiceKey, Record<Locale, ServiceDef>> = {
       description:
         "Enregistrement de vos marques, logos, applications et logiciels auprès de l'OAPI. Protection de votre propriété intellectuelle en zone francophone.",
       serviceType: "Protection de la propriété intellectuelle (OAPI)",
-      url: `${WWW}/oapi.php`,
+      url: `${WWW}/oapi`,
     },
     en: {
       name: "Trademark, logo, application and software registration with OAPI",
       description:
         "Trademark, logo, application and software registration with OAPI. Protect your intellectual property across francophone Africa.",
       serviceType: "Intellectual property protection (OAPI)",
-      url: `${WWW}/en/oapi.php`,
+      url: `${WWW}/en/oapi`,
     },
   },
   contrats: {
@@ -94,14 +94,14 @@ const SERVICES: Record<ServiceKey, Record<Locale, ServiceDef>> = {
       description:
         "Rédaction de contrats sociaux, commerciaux, de travail, NDAs et conventionnels par des juristes FEDPAWA. Souscription en ligne dès 100 000 FCFA HT.",
       serviceType: "Rédaction de contrats",
-      url: `${WWW}/contrats.php`,
+      url: `${WWW}/contrats`,
     },
     en: {
       name: "Contract drafting (corporate, commercial, employment, NDA)",
       description:
         "Corporate, commercial, employment, service and confidentiality (NDA) contract drafting by FEDPAWA legal experts. From 100,000 FCFA.",
       serviceType: "Contract drafting",
-      url: `${WWW}/en/contrats.php`,
+      url: `${WWW}/en/contrats`,
     },
   },
 };
