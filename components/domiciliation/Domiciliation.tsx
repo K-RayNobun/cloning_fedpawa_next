@@ -11,7 +11,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { type Locale, getPageDictionary } from "@/lib/i18n";
-import { routesFor } from "@/lib/routes";
+import { routesFor, souscriptionHref } from "@/lib/routes";
 
 export interface DomiciliationProps {
   locale?: Locale;
@@ -206,7 +206,7 @@ export default function Domiciliation({ locale = "fr" }: DomiciliationProps) {
                 </ul>
                 <Link
                   className={`btn ${p.popular ? "btn-primary" : "btn-outline"} btn-block`}
-                  href={`/souscription/domiciliation?pack=${p.id}`}
+                  href={locale === "fr" ? `/souscription/domiciliation?pack=${p.id}` : souscriptionHref("en", "domiciliation")}
                 >
                   {t.packCta}
                 </Link>
@@ -247,7 +247,7 @@ export default function Domiciliation({ locale = "fr" }: DomiciliationProps) {
                 </ul>
                 <Link
                   className={`btn ${p.popular ? "btn-primary" : "btn-outline"} btn-block`}
-                  href={`/souscription/domiciliation?pack=${p.id}`}
+                  href={locale === "fr" ? `/souscription/domiciliation?pack=${p.id}` : souscriptionHref("en", "domiciliation")}
                 >
                   {t.packCta}
                 </Link>

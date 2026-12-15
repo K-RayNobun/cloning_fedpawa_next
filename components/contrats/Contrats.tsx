@@ -7,7 +7,7 @@
 
 import Link from "next/link";
 import { type Locale, getPageDictionary } from "@/lib/i18n";
-import { routesFor } from "@/lib/routes";
+import { routesFor, souscriptionHref } from "@/lib/routes";
 
 export interface ContratsProps {
   locale?: Locale;
@@ -212,7 +212,7 @@ export default function Contrats({ locale = "fr" }: ContratsProps) {
               </ul>
               <Link
                 className="btn btn-outline btn-block"
-                href={locale === "en" ? "/en/souscription/contrats" : "/souscription/contrats"}
+                href={souscriptionHref(locale, "contrats")}
               >
                 {t.plan1Cta}
               </Link>
@@ -234,7 +234,7 @@ export default function Contrats({ locale = "fr" }: ContratsProps) {
               </ul>
               <Link
                 className="btn btn-primary btn-block"
-                href={locale === "en" ? "/en/souscription/contrats" : "/souscription/contrats"}
+                href={souscriptionHref(locale, "contrats")}
               >
                 {t.plan2Cta}
               </Link>
@@ -252,7 +252,7 @@ export default function Contrats({ locale = "fr" }: ContratsProps) {
               </ul>
               <Link
                 className="btn btn-outline btn-block"
-                href="/souscription/contrats"
+                href={souscriptionHref(locale, "contrats")}
               >
                 {t.plan3Cta}
               </Link>

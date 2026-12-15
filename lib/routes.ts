@@ -207,3 +207,41 @@ export function dedicatedServiceRoutes(routes: RouteMap): string[] {
     contrats: routes.contrats,
   });
 }
+
+/**
+ * Parcours de souscription par service et par locale.
+ * FR → formulaires génériques /souscription/<service> (specs JSON) ;
+ * EN → pages de souscription dédiées existantes sous /en/… (les miroirs
+ * /en/souscription/* n'existent pas : les anciens hrefs EN donnaient des 404).
+ */
+export function souscriptionHref(
+  locale: "fr" | "en",
+  slug: "domiciliation" | "creation" | "fiscalite" | "oapi" | "contrats",
+): string {
+  if (locale === "en") {
+    switch (slug) {
+      case "domiciliation":
+        return "/en/souscription-domiciliation";
+      case "creation":
+        return "/en/creation-entreprise/souscription";
+      case "fiscalite":
+        return "/en/conseil-juridique-fiscal/souscription";
+      case "oapi":
+        return "/en/protection-oapi/souscription";
+      case "contrats":
+        return "/en/redaction-contrats/souscription";
+    }
+  }
+  switch (slug) {
+    case "domiciliation":
+      return "/souscription/domiciliation";
+    case "creation":
+      return "/souscription/creation-entreprise";
+    case "fiscalite":
+      return "/souscription/conseil-fiscal";
+    case "oapi":
+      return "/souscription/oapi";
+    case "contrats":
+      return "/souscription/contrats";
+  }
+}

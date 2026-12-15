@@ -7,7 +7,7 @@
 
 import Link from "next/link";
 import { type Locale, getPageDictionary } from "@/lib/i18n";
-import { routesFor } from "@/lib/routes";
+import { routesFor, souscriptionHref } from "@/lib/routes";
 
 export interface OapiProps {
   locale?: Locale;
@@ -63,7 +63,7 @@ export default function Oapi({ locale = "fr" }: OapiProps) {
             <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
               <Link
                 className="btn btn-gold"
-                href={locale === "en" ? "/en/souscription/oapi" : "/souscription/oapi"}
+                href={souscriptionHref(locale, "oapi")}
               >
                 {t.heroCtaPrimary}
               </Link>
@@ -195,7 +195,7 @@ export default function Oapi({ locale = "fr" }: OapiProps) {
               </ul>
               <Link
                 className="btn btn-outline btn-block"
-                href="/souscription/oapi"
+                href={souscriptionHref(locale, "oapi")}
               >
                 {t.plan1Cta}
               </Link>
@@ -217,7 +217,7 @@ export default function Oapi({ locale = "fr" }: OapiProps) {
               </ul>
               <Link
                 className="btn btn-primary btn-block"
-                href={locale === "en" ? "/en/souscription/oapi" : "/souscription/oapi"}
+                href={souscriptionHref(locale, "oapi")}
               >
                 {t.plan2Cta}
               </Link>
@@ -234,7 +234,7 @@ export default function Oapi({ locale = "fr" }: OapiProps) {
               </ul>
               <Link
                 className="btn btn-outline btn-block"
-                href="/souscription/oapi"
+                href={souscriptionHref(locale, "oapi")}
               >
                 {t.plan3Cta}
               </Link>

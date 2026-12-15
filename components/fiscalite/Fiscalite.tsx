@@ -6,7 +6,7 @@
 
 import Link from "next/link";
 import { type Locale, getPageDictionary } from "@/lib/i18n";
-import { routesFor } from "@/lib/routes";
+import { routesFor, souscriptionHref } from "@/lib/routes";
 
 export interface FiscaliteProps {
   locale?: Locale;
@@ -30,7 +30,7 @@ export default function Fiscalite({ locale = "fr" }: FiscaliteProps) {
             <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
               <Link
                 className="btn btn-gold"
-                href={locale === "en" ? "/en/souscription/conseil-fiscal" : "/souscription/conseil-fiscal"}
+                href={souscriptionHref(locale, "fiscalite")}
               >
                 {t.heroCtaPrimary}
               </Link>
@@ -212,7 +212,7 @@ export default function Fiscalite({ locale = "fr" }: FiscaliteProps) {
               </p>
               <Link
                 className="btn btn-primary btn-block"
-                href={locale === "en" ? "/en/souscription/conseil-fiscal" : "/souscription/conseil-fiscal"}
+                href={souscriptionHref(locale, "fiscalite")}
               >
                 {t.plan1Cta}
               </Link>
@@ -232,7 +232,7 @@ export default function Fiscalite({ locale = "fr" }: FiscaliteProps) {
               </p>
               <Link
                 className="btn btn-outline btn-block"
-                href="/souscription/conseil-fiscal"
+                href={souscriptionHref(locale, "fiscalite")}
               >
                 {t.plan2Cta}
               </Link>

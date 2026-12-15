@@ -7,7 +7,7 @@
 
 import Link from "next/link";
 import { type Locale, getPageDictionary } from "@/lib/i18n";
-import { routesFor } from "@/lib/routes";
+import { routesFor, souscriptionHref } from "@/lib/routes";
 
 export interface CreationProps {
   locale?: Locale;
@@ -88,7 +88,7 @@ export default function Creation({ locale = "fr" }: CreationProps) {
             <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
               <Link
                 className="btn btn-gold"
-                href={locale === "en" ? "/en/souscription/creation-entreprise" : "/souscription/creation-entreprise"}
+                href={souscriptionHref(locale, "creation")}
               >
                 {t.heroCtaPrimary}
               </Link>
@@ -254,7 +254,7 @@ export default function Creation({ locale = "fr" }: CreationProps) {
               </ul>
               <Link
                 className="btn btn-primary btn-block"
-                href={locale === "en" ? "/en/souscription/creation-entreprise" : "/souscription/creation-entreprise"}
+                href={souscriptionHref(locale, "creation")}
               >
                 {t.pricingCta}
               </Link>
