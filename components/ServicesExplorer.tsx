@@ -86,7 +86,7 @@ export default function ServicesExplorer({ services, labels }) {
       {/* B5 — parcours « comment ça marche » */}
       <div className="parcours-section" id="parcours">
         <div className="section-header">
-          <span className="section-kicker">B5</span>
+          <span className="section-kicker">Comment ça marche</span>
           <h2>{labels.howTitle}</h2>
           <p>{labels.howText}</p>
         </div>

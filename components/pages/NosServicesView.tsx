@@ -61,7 +61,7 @@ export default function NosServicesView({ locale }) {
             {/* B4 — tableau comparatif */}
             <Reveal as="section" className="section-padding" id="comparer" variant="up">
               <div className="container">
-                <SectionHeader kicker="B4" title={t.compareTitle} text={t.compareText} />
+                <SectionHeader kicker="Comparer les formules" title={t.compareTitle} text={t.compareText} />
                 <ComparisonTable headers={t.compareHeaders} rows={rows} />
               </div>
             </Reveal>

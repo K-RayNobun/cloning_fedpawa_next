@@ -198,7 +198,7 @@ export default function ProfilView({ slug, locale }) {
             {/* B3 — Votre situation */}
             <Reveal as="section" className="section-padding" id="situation" variant="up">
               <div className="container">
-                <SectionHeader kicker="B3" title={labels.situation} />
+                <SectionHeader kicker="Votre situation" title={labels.situation} />
                 <div className="situation-layout">
                   <p className="situation-text">{c.situation.text}</p>
                   <ul className="check-list situation-bullets">
@@ -213,7 +213,7 @@ export default function ProfilView({ slug, locale }) {
             {/* B4 — Obstacles et réponses */}
             <Reveal as="section" className="section-padding section-alt" id="obstacles" variant="up">
               <div className="container">
-                <SectionHeader kicker="B4" title={labels.obstacles} />
+                <SectionHeader kicker="Obstacles et réponses" title={labels.obstacles} />
                 <ObstaclePairs pairs={c.obstacles} labels={{ obstacle: labels.obstacle, reponse: labels.reponse }} />
               </div>
             </Reveal>
@@ -221,7 +221,7 @@ export default function ProfilView({ slug, locale }) {
             {/* B5 — Parcours en quatre étapes (stepper scroll-driven) */}
             <Reveal as="section" className="section-padding" id="parcours" variant="up">
               <div className="container">
-                <SectionHeader kicker="B5" title={labels.parcours} />
+                <SectionHeader kicker="Le parcours" title={labels.parcours} />
                 <ProcessStepper steps={c.steps} />
               </div>
             </Reveal>
@@ -288,7 +288,7 @@ export default function ProfilView({ slug, locale }) {
             {/* B6 — Preuve sociale + carrousel de témoignages datés */}
             <Reveal as="section" className="section-padding" id="preuve" variant="up">
               <div className="container">
-                <SectionHeader kicker="B6" title={labels.proof} />
+                <SectionHeader kicker="Preuves et résultats" title={labels.proof} />
                 <ProofBand
                   statLabel={c.proof.statLabel}
                   statValue={c.proof.statValue}
@@ -317,7 +317,7 @@ export default function ProfilView({ slug, locale }) {
             {/* B7 — Questions fréquentes (FAQ globale + questions longue-traîne du profil) */}
             <Reveal as="section" className="section-padding" id="faq-express" variant="up">
               <div className="container">
-                <SectionHeader kicker="B7" title={labels.faqTitle} />
+                <SectionHeader kicker="Questions fréquentes" title={labels.faqTitle} />
                 <Accordion items={expressAll} compact />
                 <p className="faq-more-link">
                   <a href={`${p}/faq`} className="text-link">{labels.faqMore}</a>

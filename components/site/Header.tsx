@@ -170,7 +170,9 @@ export default function Header({ locale: localeProp }: HeaderProps) {
             </a>
           </div>
           <div className="top-bar-actions">
-            <span className="top-bar-demo">{t.topBar.demo}</span>
+            <a href="tel:+237691704802" className="top-bar-phone">
+              <Icon name="phone" size={14} /> {t.topBar.phone}
+            </a>
           </div>
         </div>
       </div>

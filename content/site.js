@@ -15,7 +15,7 @@ export const ui = {
     },
     topBar: {
       location: "Douala, Logpom — Cameroun",
-      demo: "Douala, Cameroun",
+      phone: "+237 691 70 48 02",
       address: "Douala, Logpom — Cameroun",
       hours: "Lun – Ven : 8 h – 18 h",
       email: "contact@fedpawa.com",
@@ -128,7 +128,7 @@ export const ui = {
     },
     topBar: {
       location: "Douala, Logpom — Cameroon",
-      demo: "Douala, Cameroon",
+      phone: "+237 691 70 48 02",
       address: "Douala, Logpom — Cameroon",
       hours: "Mon – Fri: 8 am – 6 pm",
       email: "contact@fedpawa.com",

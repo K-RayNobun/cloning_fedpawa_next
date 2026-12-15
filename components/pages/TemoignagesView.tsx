@@ -89,7 +89,7 @@ export default function TemoignagesView({ locale }) {
       {/* B1 — chiffres clés + B2 — grille filtrable */}
       <Reveal as="section" className="section-padding section-alt" variant="up">
         <div className="container">
-          <SectionHeader kicker="B1 + B2" title={t.statsTitle} />
+          <SectionHeader kicker="Chiffres et avis" title={t.statsTitle} />
           <TestimonialsExplorer stats={t.stats} skeletons={testimonialSkeletons} labels={{ filterAll: t.filterAll, filterLabel: t.testimonialsTitle }} badges={badges} />
         </div>
       </Reveal>
@@ -105,7 +105,7 @@ export default function TemoignagesView({ locale }) {
       {/* B3 — études de cas */}
       <Reveal as="section" className="section-padding section-alt" id="etudes-de-cas" variant="up">
         <div className="container">
-          <SectionHeader kicker="B3" title={t.casesTitle} text={t.casesText} />
+          <SectionHeader kicker="Études de cas" title={t.casesTitle} text={t.casesText} />
           <div className="case-list">
             {cases.map((c) => (
               <article className="case-card" id={c.anchor} key={c.anchor}>

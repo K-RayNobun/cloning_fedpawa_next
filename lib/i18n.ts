@@ -18,7 +18,7 @@ export function localePrefix(locale: Locale): string {
 // ---------- Shared (header / footer / commun) ----------
 
 export interface SharedDict {
-  topBar: { address: string; hours: string };
+  topBar: { address: string; hours: string; phone: string };
   nav: {
     home: string;
     services: string;

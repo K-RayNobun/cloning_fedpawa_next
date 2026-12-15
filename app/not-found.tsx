@@ -11,7 +11,10 @@ import { Playfair_Display, Open_Sans } from "next/font/google";
 import Link from "next/link";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
-import "./globals.css";
+// F10 (audit défaillance 10) — même point d'entrée CSS que les layouts :
+// globals.css seul laissait la 404 en tokens clairs avec un header/footer
+// de la référence (mélange clair/sombre plus tranché que le reste du site).
+import "../styles/theme-order.css";
 
 // P2 — socle design (copie ALT) : polices de la référence via next/font
 // (variables CSS consommées par les tokens --font-serif / --font-sans),

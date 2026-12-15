@@ -38,7 +38,7 @@ export default function FaqView({ locale }) {
 
       <section className="section-padding">
         <div className="container">
-          <SectionHeader kicker="B1 + B2" title={t.themesTitle} />
+          <SectionHeader kicker="Trouvez votre réponse" title={t.themesTitle} />
           <FaqExplorer themes={themes} page={t} ui={ui} />
         </div>
       </section>

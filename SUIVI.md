@@ -284,3 +284,18 @@ est vérifié (navigateur headless : computed styles / classes / rendu) avant co
   lien actif or #D4AF37 (plus de navy sur navy).
 - F9 : sommaire latéral — items #8FA0BC sur boîte sombre translucide,
   item actif or ; couple fond/couleur lisible (plus de #1E293B sur sombre).
+
+### Commit C4 — F10 + F11 + F12 (P1)
+- F10 : app/not-found.tsx passe au point d'entrée unique styles/theme-order.css
+  (comme les layouts). Vérifié navigateur : /page-inexistante rend body
+  rgb(10,20,36) + Header/Footer de la référence (plus de page claire branchée
+  sur un chrome sombre).
+- F11 : kickers internes B1-B7 remplacés par des sur-titres éditoriaux
+  (Chiffres et avis, Études de cas, Comparer les formules, Trouvez votre
+  réponse, Votre situation, Obstacles et réponses, Le parcours, Preuves et
+  résultats, Questions fréquentes, Comment ça marche). Vérifié sur
+  /faq, /temoignages, /nos-services, /profils/diaspora.
+- F12 : slot « demo » de la top-bar (« Douala, Cameroun », doublon de
+  l'adresse) remplacé par un téléphone cliquable tel:+237691704802 — clé
+  renommée demo → phone dans content/site.js (FR/EN) et SharedDict.
+  Vérifié navigateur : +237 691 70 48 02 rendu, span demo disparu.
