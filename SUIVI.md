@@ -349,3 +349,18 @@ est vérifié (navigateur headless : computed styles / classes / rendu) avant co
   momentanément indisponible » avec liens accueil/contact sur error ;
   TunnelGuarded : idem (et plus de bloc « Accès requis » flashé pendant
   la vérification).
+
+### Commit C8 — F22 + F23 + F24 (P1/P2)
+- F22 : débordement du header à 1024px corrigé — media query 993-1200px :
+  nav gap 28→12px, letter-spacing 0.10→0.05em, header gap 30→14px,
+  nav-actions gap 18→12px + padding de sécurité. Vérifié navigateur :
+  bord droit de .nav-actions = 1012px ≤ 1024px (plus de débordement).
+- F23 : apparitions moins punitives — Reveal : seuil 0.12 → 0.05,
+  rootMargin -40px, éléments déjà dans le viewport au montage révélés
+  immédiatement (plus d'espaces vides sur scroll rapide / ancre / clavier),
+  transition 0.7s → 0.45s. Vérifié : sections révélées dès le scroll.
+- F24 : tiroir mobile — .nav-backdrop (rgba noir 0.55, z-index 105) rendu
+  avec le tiroir, clic pour fermer ; remplace le voile non cliquable
+  body.nav-open::after (z-index 94) ; WhatsApp/retour-haut (z-index 80)
+  restent sous le rideau, tiroir au-dessus (110). Vérifié : ouverture →
+  rideau opacity 1, clic → fermeture du tiroir.

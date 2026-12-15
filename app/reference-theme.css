@@ -51,6 +51,16 @@ h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 700; color: var(--
 .site-header { background: rgba(7, 14, 29, 0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding: 14px 0; border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 90; transition: padding 0.3s ease, box-shadow 0.3s ease, background 0.3s ease; }
 .site-header.scrolled { box-shadow: 0 10px 34px rgba(2, 6, 16, 0.65); padding: 14px 0; background: rgba(7, 14, 29, 0.94); }
 .header-inner { display: flex; justify-content: space-between; align-items: center; gap: 30px; }
+
+/* F22 (audit défaillance 22) : à 1024px la pastille FR/EN débordait du
+   viewport (bord droit mesuré 1066px) — nav compactée et marge de
+   sécurité sur .nav-actions entre 993px et 1200px. */
+@media (max-width: 1200px) {
+  .main-nav { gap: 12px; }
+  .nav-link { letter-spacing: 0.05em; font-size: 0.78rem; }
+  .header-inner { gap: 14px; }
+  .nav-actions { padding-right: 8px; gap: 12px; }
+}
 .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
 .brand-mark { width: 48px; height: 48px; display: grid; place-items: center; background: linear-gradient(135deg, #D4AF37, #B8952B); color: var(--color-on-primary); font-family: var(--font-serif); font-weight: 800; font-size: 1.6rem; position: relative; box-shadow: var(--shadow-btn); }
 .brand-mark::after { content: ""; position: absolute; inset: 4px; border: 1px solid rgba(10, 20, 36, 0.35); pointer-events: none; }
@@ -90,7 +100,8 @@ h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 700; color: var(--
 .mobile-close-btn { width: 36px; height: 36px; display: grid; place-items: center; background: transparent; border: 1px solid var(--color-border-strong); border-radius: 50%; color: #C3CEE0; font-size: 1.2rem; line-height: 1; cursor: pointer; transition: all 0.2s ease; font-family: inherit; }
 .mobile-close-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
 body.nav-open { overflow: hidden; }
-body.nav-open::after { content: ""; position: fixed; inset: 0; background: rgba(2, 6, 16, 0.65); z-index: 94; }
+/* F24 : l'ancien voile body.nav-open::after (z-index 94, non cliquable) est
+   remplacé par .nav-backdrop (cliquable, rendu avec le tiroir). */
 
 /* ---------- HEADER ENRICHI (port de Header.tsx — design de ce site) ---------- */
 /* Lien e-mail cliquable de la top-bar */
@@ -130,6 +141,12 @@ body.nav-open::after { content: ""; position: fixed; inset: 0; background: rgba(
 /* Bouton « Se Connecter » (reprend le rôle du CTA doré) */
 .nav-login { background: linear-gradient(135deg, #E3BE4C, #C29E2E); color: var(--color-on-primary) !important; padding: 12px 22px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; box-shadow: var(--shadow-btn); transition: var(--transition-normal); white-space: nowrap; }
 .nav-login:hover { transform: translateY(-2px); box-shadow: var(--shadow-btn-hover); color: var(--color-on-primary) !important; }
+
+/* F24 (audit défaillance 24) : rideau du tiroir mobile — assombrit la
+   page hors tiroir, marque visuellement la limite, ferme au clic ;
+   WhatsApp/retour-haut (z-index 80) restent sous le rideau (105 < 110). */
+.nav-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 16, 0.55); z-index: 105; opacity: 0; visibility: hidden; transition: opacity 0.35s ease, visibility 0.35s; }
+.nav-backdrop.show { opacity: 1; visibility: visible; }
 
 /* Accordéons du menu mobile (Services / Mon compte) */
 .mobile-accordion { border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
@@ -525,7 +542,7 @@ textarea.form-control { min-height: 120px; resize: vertical; }
 .reveal.reveal-left { transform: translateX(-30px); }
 .reveal.reveal-right { transform: translateX(30px); }
 .reveal.reveal-zoom { transform: scale(0.94); }
-.reveal.in { opacity: 1; transform: none; transition: opacity 0.7s cubic-bezier(0.231, 0.553, 0.353, 1), transform 0.7s cubic-bezier(0.231, 0.553, 0.353, 1); }
+.reveal.in { opacity: 1; transform: none; transition: opacity 0.45s cubic-bezier(0.231, 0.553, 0.353, 1), transform 0.45s cubic-bezier(0.231, 0.553, 0.353, 1); }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1 !important; transform: none !important; } }
 
 /* (6) Barre de progression de lecture */

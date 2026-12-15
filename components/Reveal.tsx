@@ -22,6 +22,14 @@ export default function Reveal({
     }
     const el = ref.current;
     if (!el) return;
+    // F23 (audit défaillance 23) : seuil abaissé à 0.05 et rootMargin -40px —
+    // les éléments déjà dans le viewport au montage sont révélés immédiatement
+    // (plus de grandes zones vides sur scroll rapide / lien d'ancre / clavier).
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight - 40) {
+      setInView(true);
+      return;
+    }
     const io = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
@@ -29,7 +37,7 @@ export default function Reveal({
           io.disconnect();
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.05, rootMargin: "0px 0px -40px 0px" }
     );
     io.observe(el);
     return () => io.disconnect();

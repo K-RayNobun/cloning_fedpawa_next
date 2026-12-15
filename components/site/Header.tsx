@@ -270,6 +270,12 @@ export default function Header({ locale: localeProp }: HeaderProps) {
       </header>
 
       {/* ============== MOBILE NAVIGATION ============== */}
+      {/* F24 : rideau cliquable derrière le tiroir (fermeture + assombrissement). */}
+      <div
+        className={`nav-backdrop${mobileOpen ? " show" : ""}`}
+        onClick={() => setMobileOpen(false)}
+        aria-hidden="true"
+      />
       <div className={`mobile-nav${mobileOpen ? " open" : ""}`} id="mobileNav">
         <nav>
           <Link href={routes.home} onClick={() => setMobileOpen(false)}>
