@@ -272,3 +272,15 @@ est vérifié (navigateur headless : computed styles / classes / rendu) avant co
   RevealOnScroll (PROD, .visible) et markup ALT (.reveal) compatibles ; vérifié :
   opacity 1 après scroll, plus de sections invisibles.
 - F6 : .hero-proof flex/gap 36px/border-top, 3 blocs — plus de paragraphe collé.
+
+### Commit C3 — F7 + F8 + F9 (P1) — corollaires directs de la correction de cascade C1
+- F7 : mosaïque de design systems réglée — la teinte crème des héros ALT et les
+  écrans bruts des pages métier venaient des tokens clairs de globals.css qui
+  gagnaient la cascade. Vérifié navigateur : /nos-services (.page-hero navy
+  rgb(10,20,36), texte #C3CEE0), /domiciliation (body + .section-alt navy),
+  /cgu (.legal-section padding 60px, texte clair). Un seul habillage sombre
+  sur tout le parcours accueil → services → métier.
+- F8 : header .scrolled — liens rgb(195,206,224) (#C3CEE0) sur fond bleu nuit,
+  lien actif or #D4AF37 (plus de navy sur navy).
+- F9 : sommaire latéral — items #8FA0BC sur boîte sombre translucide,
+  item actif or ; couple fond/couleur lisible (plus de #1E293B sur sombre).
