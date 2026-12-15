@@ -64,6 +64,8 @@ h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 700; color: var(--
 .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
 .brand-mark { width: 48px; height: 48px; display: grid; place-items: center; background: linear-gradient(135deg, #D4AF37, #B8952B); color: var(--color-on-primary); font-family: var(--font-serif); font-weight: 800; font-size: 1.6rem; position: relative; box-shadow: var(--shadow-btn); }
 .brand-mark::after { content: ""; position: absolute; inset: 4px; border: 1px solid rgba(10, 20, 36, 0.35); pointer-events: none; }
+/* Logo réel du site (logo.jpg, ex. whole-codebase) à la place du carré « F » */
+.brand-logo { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid var(--color-gold); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); flex-shrink: 0; }
 .brand-copy { display: flex; flex-direction: column; line-height: 1.1; }
 .brand-copy strong { font-family: var(--font-serif); font-size: 1.35rem; font-weight: 800; color: var(--color-heading); letter-spacing: 0.04em; }
 .brand-copy small { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.32em; color: var(--color-gold); text-transform: uppercase; margin-top: 4px; }

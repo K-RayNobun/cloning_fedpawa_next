@@ -185,7 +185,12 @@ export default function Header({ locale: localeProp }: HeaderProps) {
             href={routes.home}
             aria-label="FEDPAWA CORPORATE SOLUTIONS"
           >
-            <span className="brand-mark">F</span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- <Image> interdit: dimensions source inconnues */}
+            <img
+              className="brand-logo"
+              src="/assets/images/logo.jpg"
+              alt="Logo FEDPAWA Corporate Solutions"
+            />
             <span className="brand-copy">
               <strong>FEDPAWA</strong>
               <small>Corporate Solutions</small>

@@ -47,7 +47,11 @@ export default function Footer({ locale = "fr" }: FooterProps) {
           <div className="footer-grid">
             <div className="footer-brand">
               <div className="brand">
-                <span className="brand-mark">F</span>
+                <img
+                  className="brand-logo"
+                  src="/assets/images/logo.jpg"
+                  alt="Logo FEDPAWA Corporate Solutions"
+                />
                 <span className="brand-copy">
                   <strong>FEDPAWA</strong>
                   <small>Corporate Solutions</small>
