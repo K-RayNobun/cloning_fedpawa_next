@@ -21,7 +21,7 @@ const faqThemes = [
     slug: "creation",
     fr: { title: "Création d'entreprise", items: [
       { slug: "q5", q: "Quelle forme juridique choisir : SARL, SA ou autre ?", a: "Le choix dépend du nombre d'associés, du capital, de la fiscalité visée et du niveau de responsabilité souhaité. Lors du diagnostic, nous recommandons une forme argumentée par écrit, en tenant compte de l'acte uniforme OHADA relatif au droit des sociétés commerciales." },
-      { slug: "q6", q: "Combien de temps faut-il pour créer mon entreprise ?", a: "En moyenne 7 à 15 jours ouvrés après réception de votre dossier complet (9 jours en moyenne constatée en 2024). Le délai dépend du greffe et de la complétude de vos pièces ; l'espace client affiche l'avancement en temps réel." },
+      { slug: "q6", q: "Combien de temps faut-il pour créer mon entreprise ?", a: "Le délai cible est de 7 à 15 jours ouvrés selon le service, après réception de votre dossier complet. Le délai dépend du greffe et de la complétude de vos pièces ; l'espace client affiche l'avancement en temps réel." },
       { slug: "q7", q: "Peut-on créer son entreprise sans venir au Cameroun ?", a: "Oui : signature électronique des mandats et des statuts, dossier instruit à distance, suivi dans l'espace client. La plupart de nos clients de la diaspora n'ont pas voyagé pendant la procédure." },
       { slug: "q8", q: "Quels documents dois-je fournir ?", a: "Une pièce d'identité en cours de validité, un justificatif adapté à votre situation, et les informations sur l'activité et les associés. La liste type exacte (8 pièces pour une SARL) vous est remise après le diagnostic et suit chaque étape dans votre espace client." },
     ]},

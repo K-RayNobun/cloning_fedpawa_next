@@ -7,7 +7,7 @@
 export const extendedProfiles = {
   diaspora: {
     fr: {
-      heroKicker: "84 entreprises déjà créées pour des clients de la diaspora",
+      heroKicker: "Création d'entreprise à distance, pensée pour la diaspora",
       heroBullets: [
         "Signature électronique des mandats et des statuts, sans déplacement",
         "Dossier instruit au Cameroun par des spécialistes du droit OHADA",
@@ -75,7 +75,7 @@ export const extendedProfiles = {
       faqSlugs: ["q7", "q15", "q16", "q6", "q8", "q17"],
     },
     en: {
-      heroKicker: "84 companies already created for diaspora clients",
+      heroKicker: "Remote company formation, designed for the diaspora",
       heroBullets: [
         "Electronic signature of mandates and articles, no travel required",
         "File handled in Cameroon by OHADA company-law specialists",
@@ -146,7 +146,7 @@ export const extendedProfiles = {
 
   "entrepreneur-local": {
     fr: {
-      heroKicker: "126 entrepreneurs déjà accompagnés vers l'immatriculation",
+      heroKicker: "De la première demande à l'immatriculation, accompagné pas à pas",
       heroBullets: [
         "Recommandation écrite de la forme juridique adaptée",
         "Dossier unique préparé, déposé et suivi par FEDPAWA",
@@ -214,7 +214,7 @@ export const extendedProfiles = {
       faqSlugs: ["q5", "q6", "q8", "q2", "q3", "q17"],
     },
     en: {
-      heroKicker: "126 entrepreneurs already supported to incorporation",
+      heroKicker: "From first request to incorporation, guided step by step",
       heroBullets: [
         "Written recommendation of the right legal form",
         "A single file prepared, filed and followed up by FEDPAWA",
@@ -285,7 +285,7 @@ export const extendedProfiles = {
 
   "investisseur-etranger": {
     fr: {
-      heroKicker: "18 implantations structurées à Douala, du dépôt OAPI au siège social",
+      heroKicker: "Implantation structurée à Douala, du dépôt OAPI au siège social",
       heroBullets: [
         "Filiale, bureau de représentation ou partenariat : structure recommandée par écrit",
         "Dépôts OAPI couvrant 17 États membres en une seule démarche",
@@ -353,7 +353,7 @@ export const extendedProfiles = {
       faqSlugs: ["q14", "q12", "q13", "q1", "q4", "q18"],
     },
     en: {
-      heroKicker: "18 market entries structured in Douala, from OAPI filing to registered office",
+      heroKicker: "Structured market entry in Douala, from OAPI filing to registered office",
       heroBullets: [
         "Subsidiary, representative office or partnership: structure recommended in writing",
         "OAPI filings covering 17 member states in a single step",
@@ -424,7 +424,7 @@ export const extendedProfiles = {
 
   "pme-existante": {
     fr: {
-      heroKicker: "34 PME pilotent leur socle administratif avec FEDPAWA",
+      heroKicker: "Votre socle administratif piloté au quotidien par FEDPAWA",
       heroBullets: [
         "Déclarations mensuelles et annuelles prises en charge",
         "Contrats commerciaux et de travail rédigés ou relus",

@@ -13,13 +13,42 @@ export default function PromoBanner() {
   const t = getUi(locale);
 
   useEffect(() => {
-    setVisible(window.localStorage.getItem("fedpawa-promo-closed") !== "1");
+    // F25 (audit défaillance 25) : le bandeau n'apparaît plus sur les routes
+    // gardées et d'authentification (tunnels de souscription, espace client,
+    // connexion) où il concurrence l'action principale ; la fermeture
+    // n'est plus un veto définitif — réapparition après 7 jours.
+    const EXCLUDED = [
+      /^\/authentification/,
+      /^\/(fr\/)?authentification/,
+      /^\/souscription/,
+      /^\/tunnel-souscription/,
+      /^\/espace-client/,
+      /^\/dashboard/,
+      /^\/admin/,
+      /^\/mot-de-passe-oublie/,
+      /^\/verification-email/,
+    ];
+    if (EXCLUDED.some((re) => re.test(window.location.pathname))) {
+      setVisible(false);
+      return;
+    }
+    const raw = window.localStorage.getItem("fedpawa-promo-closed");
+    if (raw !== "1") {
+      setVisible(true);
+      return;
+    }
+    // fermeture mémorisée avec date — réapparition après 7 jours
+    const closedAt = Number(window.localStorage.getItem("fedpawa-promo-closed-at") || 0);
+    if (Date.now() - closedAt > 7 * 24 * 3600 * 1000) {
+      setVisible(true);
+    }
   }, []);
 
   if (!visible) return null;
 
   const dismiss = () => {
     window.localStorage.setItem("fedpawa-promo-closed", "1");
+    window.localStorage.setItem("fedpawa-promo-closed-at", String(Date.now()));
     setVisible(false);
   };
 

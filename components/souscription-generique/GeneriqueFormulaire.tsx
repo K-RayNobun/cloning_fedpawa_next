@@ -282,10 +282,42 @@ interface DropzoneGenProps {
   onDrop: (files: FileList) => void;
 }
 
+// F27 (audit défaillance 27) : validateFile et MAX_FILE_SIZE au niveau module —
+// définis dans le composant parent, ils étaient hors de portée de DropzoneGen
+// (ReferenceError au dépôt d'un fichier trop lourd / de mauvais type).
+const MAX_FILE_SIZE = 8 * 1024 * 1024; // 8 Mo (marge sous la limite 10 Mo backend/nginx)
+
+function validateFile(file: File, accept: string): string | null {
+  if (file.size > MAX_FILE_SIZE) {
+    return `Le fichier "${file.name}" est trop lourd (max 8 Mo).`;
+  }
+  const acceptTypes = accept
+    .split(",")
+    .map((t) => t.trim().toLowerCase())
+    .filter(Boolean);
+  if (acceptTypes.length === 0) return null;
+  const mime = file.type.toLowerCase();
+  const nameLower = file.name.toLowerCase();
+  const matches = acceptTypes.some((t) => {
+    if (t.startsWith(".")) {
+      return nameLower.endsWith(t);
+    }
+    if (t.endsWith("/*")) {
+      return mime.startsWith(t.slice(0, -1));
+    }
+    return mime === t;
+  });
+  if (!matches) {
+    return `Le fichier "${file.name}" n'a pas un type accepté (${accept}).`;
+  }
+  return null;
+}
+
 function DropzoneGen({
   field,
   file,
   onFileChange,
+  onReject,
   dragOver,
   onDragOver,
   onDragLeave,

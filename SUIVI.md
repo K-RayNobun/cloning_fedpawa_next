@@ -364,3 +364,25 @@ est vérifié (navigateur headless : computed styles / classes / rendu) avant co
   body.nav-open::after (z-index 94) ; WhatsApp/retour-haut (z-index 80)
   restent sous le rideau, tiroir au-dessus (110). Vérifié : ouverture →
   rideau opacity 1, clic → fermeture du tiroir.
+
+### Commit C9 — F25 + F26 + F27 (P2/P0)
+- F25 : bandeau promo contextuel — exclu des routes gardées/authentification
+  (authentification, souscription*, tunnel-souscription, espace-client,
+  dashboard, admin, mot-de-passe-oublie, verification-email) ; la fermeture
+  n'est plus un veto définitif (fedpawa-promo-closed-at, réapparition après
+  7 jours). Vérifié navigateur : présent sur /, absent de
+  /souscription-domiciliation.
+- F26 : métriques invérifiables/contradictoires reformulées sans chiffre non
+  sourcé — bande confiance du footer (« 250+ entreprises », « 4,9/5 », « 9
+  jours (2024) », « 96 % ») remplacée par des engagements vérifiables alignés
+  sur le tableau des services (100 % en ligne, réponse 24 h, délai cible
+  7 à 15 jours ouvrés, diagnostic 30 min offert) ; kickers profils (« 84
+  entreprises », « 126 entrepreneurs », « 18 implantations », « 34 PME ») et
+  FAQ (« 9 jours en moyenne constatée en 2024 ») reformulés sans revendication
+  invérifiable.
+- F27 : crash du tunnel corrigé — validateFile et MAX_FILE_SIZE déplacés au
+  niveau module dans GeneriqueFormulaire.tsx (étaient dans le composant
+  parent, hors de portée de DropzoneGen : ReferenceError au dépôt d'un
+  document trop lourd/de mauvais type) ; destructuration onReject complétée
+  dans DropzoneGen (erreur TS structurelle pré-existante). Syntaxe vérifiée
+  tsc.

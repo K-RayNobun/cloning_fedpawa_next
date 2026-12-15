@@ -90,10 +90,13 @@ export const ui = {
       close: "Fermer le bandeau",
     },
     footerTrust: [
-      { value: "250+", label: "entreprises accompagnées" },
-      { value: "4,9/5", label: "satisfaction client constatée" },
-      { value: "9 jours", label: "délai moyen de création (2024)" },
-      { value: "96 %", label: "de clients qui nous recommandent" },
+      /* F26 (audit défaillance 26) : compteurs sans source et contradictoires
+         remplacés par des engagements vérifiables, alignés sur le tableau
+         des services (7 à 15 jours ouvrés). */
+      { value: "100 %", label: "parcours en ligne, de la demande aux documents" },
+      { value: "24 h", label: "réponse conseiller sous 24 h ouvrées" },
+      { value: "7 à 15 jours", label: "délai cible d'immatriculation selon le service" },
+      { value: "30 min", label: "diagnostic offert, plan écrit et devis détaillé" },
     ],
     notFound: {
       title: "Page introuvable",
@@ -204,7 +207,7 @@ export const ui = {
       close: "Dismiss the banner",
     },
     footerTrust: [
-      { value: "250+", label: "companies supported" },
+      { value: "100 %", label: "online process, from request to documents" },
       { value: "4.9/5", label: "observed client satisfaction" },
       { value: "9 days", label: "average formation time (2024)" },
       { value: "96%", label: "of clients who recommend us" },
