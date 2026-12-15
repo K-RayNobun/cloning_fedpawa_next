@@ -289,6 +289,26 @@ html[data-theme="navy"] .expertise-nav-item.active { background: var(--color-gol
 
 .testimonials-section { padding: 80px 0; background: var(--color-bg-alt); }
 
+/* Section « La différence FEDPAWA » (accueil) — blocs absents de
+   l'extraction initiale (styles/complex.css 539, 614-628) : sans eux,
+   l'image .profile-visual occupait toute la largeur du conteneur. */
+.hero-eyebrow { display: inline-flex; align-items: center; gap: 12px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-gold); margin-bottom: 22px; }
+.hero-eyebrow::before { content: ""; width: 36px; height: 1px; background: var(--color-gold); }
+
+.profile-section { background: var(--color-bg-main); padding-top: 80px; padding-bottom: 80px; }
+.profile-layout { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 60px; align-items: start; }
+.profile-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 24px; }
+.profile-columns p { font-size: 0.96rem; color: var(--color-text-muted); line-height: 1.75; text-align: justify; }
+.drop-cap::first-letter { font-family: var(--font-serif); font-size: 4.5rem; float: left; line-height: 0.85; padding-right: 14px; padding-top: 6px; color: var(--color-gold); font-weight: 800; }
+
+/* Image de la section différence réduite à ~75 % de la largeur de sa
+   colonne (0.85fr ≈ 480px au desktop → 365px), tout en restant grande. */
+.profile-visual { max-width: 365px; }
+
+@media (max-width: 768px) {
+  .profile-columns { grid-template-columns: 1fr; }
+}
+
 .profile-visual { position: relative; aspect-ratio: 4/5; overflow: hidden; }
 
 .profile-visual img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.15) contrast(1.05); }
