@@ -12,7 +12,7 @@ export default function JourneyPlayer({ beats, chips, labels, folderLabel }) {
   const count = beats.length;
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const timer = useRef(null);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const go = useCallback((i) => setIndex(((i % count) + count) % count), [count]);
 
@@ -29,7 +29,9 @@ export default function JourneyPlayer({ beats, chips, labels, folderLabel }) {
       setIndex((i) => (i + 1) % count);
     };
     timer.current = setInterval(tick, 4000);
-    return () => clearInterval(timer.current);
+    return () => {
+      if (timer.current) clearInterval(timer.current);
+    };
   }, [playing, count]);
 
   const stepLabel = labels.step.replace("{n}", index + 1).replace("{total}", count);

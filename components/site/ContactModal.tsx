@@ -15,8 +15,8 @@ export default function ContactModal() {
   const [open, setOpen] = useState(false);
   const [channel, setChannel] = useState("form");
   const [profile, setProfile] = useState("");
-  const panelRef = useRef(null);
-  const closeRef = useRef(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const closeRef = useRef<HTMLButtonElement | null>(null);
   const locale = typeof window !== "undefined" && window.location.pathname.startsWith("/en") ? "en" : "fr";
   const ui = getUi(locale);
   const t = ui.modal;

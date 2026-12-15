@@ -15,7 +15,7 @@ export default function Timeline({ steps, title, text }: { steps: [string, strin
           let changed = false;
           const next = new Set(prev);
           entries.forEach((e) => {
-            const idx = Number(e.target.dataset.index);
+            const idx = Number((e.target as HTMLElement).dataset?.index);
             if (e.isIntersecting && !next.has(idx)) {
               next.add(idx);
               changed = true;
@@ -38,7 +38,9 @@ export default function Timeline({ steps, title, text }: { steps: [string, strin
         {steps.map(([stepTitle, stepText], i) => (
           <li
             key={i}
-            ref={(el) => (refs.current[i] = el)}
+            ref={(el) => {
+              refs.current[i] = el;
+            }}
             data-index={i}
             className={`timeline-item ${visible.has(i) ? "in-view" : ""}`}
           >

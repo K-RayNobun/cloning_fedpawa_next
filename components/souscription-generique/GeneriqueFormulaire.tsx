@@ -568,8 +568,8 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
   useEffect(() => {
     const stepDef = spec.steps.find((s) => s.id === step);
     const hasGammePack = stepDef?.fields?.some((f) => f.name === "gamme" || f.name === "pack");
-    if (hasGammePack && spec.gammes?.length > 0 && !form.gamme) {
-      const gamme = spec.gammes[0];
+    if (hasGammePack && (spec.gammes?.length ?? 0) > 0 && !form.gamme) {
+      const gamme = (spec.gammes ?? [])[0];
       const packId = gamme.packs?.[0]?.id ?? "";
       setForm((prev) => ({ ...prev, gamme: gamme.id, pack: packId }));
       hasUserEdited.current = true;

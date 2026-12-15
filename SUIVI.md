@@ -386,3 +386,22 @@ est vérifié (navigateur headless : computed styles / classes / rendu) avant co
   document trop lourd/de mauvais type) ; destructuration onReject complétée
   dans DropzoneGen (erreur TS structurelle pré-existante). Syntaxe vérifiée
   tsc.
+
+### Commit C10 — F28 + F29 + F30 (P0/P2)
+- F28 : les erreurs TypeScript structurelles sont corrigées (60 diagnostics
+  non-« implicit any » → 0) : refs non typées (BeforeAfterSlider,
+  ProcessStepper, Reveal, JourneyPlayer, TestimonialsCarousel, ContactModal),
+  clearInterval avec null, dataset casté (Timeline), ref callback void
+  (Timeline), base SVGProps (icons.tsx ×2), profil fallback non-null
+  (ProfilView), garde spec.gammes (GeneriqueFormulaire), cast err.body
+  (ContactForm), scores typés (ProfileQuiz). Scripts npm ajouté :
+  `npm run typecheck` (tsc --noEmit) — check séparé, build non bloqué.
+  Restent ~143 implicit-any des composants vitrine ALT (à typer par vagues,
+  ui.tsx d'abord — cf. remède initial, lot suivant).
+- F29 : contrats de props du kit ui.tsx explicités (KitProps, tout
+  optionnel) et sémantique badge/kicker documentée avec fallback
+  kicker=badge (les contenus passés ne sont plus perdus silencieusement).
+- F30 : résidus supprimés — app/fr/dashboard/skills (page « Skills
+  Management Page » servie en 200 hors locale, désormais 404), hero_skyline
+  .jpg/.webp (référencés nulle part) ; placeholders téléphone corrigés en
+  « +237 6XX XX XX XX » (5 specs souscription + page paiement-conseil-fiscal).

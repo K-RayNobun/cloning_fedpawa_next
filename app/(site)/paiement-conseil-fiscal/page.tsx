@@ -375,7 +375,7 @@ export default function PaiementConseilFiscalPage() {
     e.preventDefault();
     const normalized = phone.replace(/\s/g, "");
     if (!/^\+237[0-9]{9}$/.test(normalized)) {
-      setPaymentError("Veuillez entrer un numéro camerounais valide (ex: +237 6XX XXX XXX).");
+      setPaymentError("Veuillez entrer un numéro camerounais valide (ex: +237 6XX XX XX XX).");
       return;
     }
     if (!draftId) {
@@ -526,7 +526,7 @@ export default function PaiementConseilFiscalPage() {
                         type="tel"
                         className="paiement-form-control"
                         id="telephone"
-                        placeholder="+237 6XX XXX XXX"
+                        placeholder="+237 6XX XX XX XX"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                       />

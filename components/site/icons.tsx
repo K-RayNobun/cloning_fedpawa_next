@@ -1,6 +1,6 @@
 // Jeu d'icônes SVG inline — monochromes, héritent de currentColor.
 
-const base = {
+const base: React.SVGProps<SVGSVGElement> = {
   fill: "none",
   stroke: "currentColor",
   strokeWidth: 1.8,

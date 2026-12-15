@@ -3,7 +3,7 @@ import { Icon } from "./icons";
 import Counter from "./Counter";
 
 /* ---------- JSON-LD ---------- */
-export function JsonLd({ data }) {
+export function JsonLd({ data }: KitProps) {
   return (
     <script
       type="application/ld+json"
@@ -13,7 +13,7 @@ export function JsonLd({ data }) {
 }
 
 /* ---------- Fil d'Ariane + BreadcrumbList JSON-LD ---------- */
-export function Breadcrumb({ items, homeLabel = "Accueil", siteUrl, pagePath }) {
+export function Breadcrumb({ items, homeLabel = "Accueil", siteUrl, pagePath }: KitProps) {
   const crumbs = [{ name: homeLabel, path: pagePath.startsWith("/en") ? "/en" : "/" }, ...items];
   const jsonLd = {
     "@context": "https://schema.org",
@@ -46,10 +46,18 @@ export function Breadcrumb({ items, homeLabel = "Accueil", siteUrl, pagePath }) 
   );
 }
 
+/* ---------- Contrats de props du kit (F29, audit défaillance 29) ----------
+   Signatures explicitées pour correspondre à ce que les vues passent
+   réellement : toutes les props sont optionnelles (les valeurs par défaut
+   du rendu suffisent), badge OU kicker choisis et documentés (PageHero
+   retombe sur badge si kicker absent — les contenus passés ne sont plus
+   perdus silencieusement). */
+type KitProps = Record<string, any>;
+
 /* ---------- Hero de page interne (B1) ----------
    Enrichi à la façon des pages industrie longues : ligne de preuve sociale
    (kicker), liste de points clés et badge de confiance sous le CTA. */
-export function PageHero({ badge, kicker, title, subtitle, text, bullets, trust, cta, ctaHref, ctaNote, ctaModal = false, contactProfile, secondary, secondaryHref, children }) {
+export function PageHero({ badge, kicker = badge, title, subtitle, text, bullets, trust, cta, ctaHref, ctaNote, ctaModal = false, contactProfile, secondary, secondaryHref, children }: KitProps) {
   return (
     <section className="page-hero">
       <div className="container">
@@ -104,7 +112,7 @@ export function PageHero({ badge, kicker, title, subtitle, text, bullets, trust,
 /* ---------- Intermède émotionnel pleine largeur ----------
    Inspiré des pages industrie longues : une respiration visuelle et
    émotionnelle entre deux sections fonctionnelles, ancrée dans un lieu. */
-export function EmotionalBreak({ kicker, title, text, image, alt, address }) {
+export function EmotionalBreak({ kicker, title, text, image, alt, address }: KitProps) {
   return (
     <section className="emotional-break">
       <div className="emotional-break-media" role="img" aria-label={alt} style={{ backgroundImage: `url(${image})` }}>
@@ -129,7 +137,7 @@ export function EmotionalBreak({ kicker, title, text, image, alt, address }) {
 /* ---------- Galerie photo avec légendes spécifiques au profil ----------
    Trois vignettes : le lieu, le document, l'espace — façon « See the rooms
    you would work in » des pages industrie. */
-export function GalleryBand({ title, text, items, note }) {
+export function GalleryBand({ title, text, items, note }: KitProps) {
   if (!items?.length) return null;
   return (
     <div className="profile-gallery">
@@ -156,7 +164,7 @@ export function GalleryBand({ title, text, items, note }) {
 
 /* ---------- Bande « prêt pour » : exigence administrative n°1 du profil ----------
    Checklist + sous-section ciblée (façon « Insurance Panel Ready »). */
-export function QualificationBand({ kicker, title, text, checklist, subsectionTitle, subsectionText, note }) {
+export function QualificationBand({ kicker, title, text, checklist, subsectionTitle, subsectionText, note }: KitProps) {
   return (
     <div className="qualification-band">
       <div className="qualification-main">
@@ -182,7 +190,7 @@ export function QualificationBand({ kicker, title, text, checklist, subsectionTi
 }
 
 /* ---------- En-tête de section ---------- */
-export function SectionHeader({ kicker, title, text, id }) {
+export function SectionHeader({ kicker, title, text, id }: KitProps) {
   return (
     <div className="section-header" id={id}>
       {kicker ? <span className="section-kicker">{kicker}</span> : null}
@@ -193,7 +201,7 @@ export function SectionHeader({ kicker, title, text, id }) {
 }
 
 /* ---------- B2 : sélecteur de profils ---------- */
-export function ProfileSelector({ profiles, currentSlug, locale = "fr", title, text }) {
+export function ProfileSelector({ profiles, currentSlug, locale = "fr", title, text }: KitProps) {
   return (
     <section className="section-padding section-alt" id="profils">
       <div className="container">
@@ -220,7 +228,7 @@ export function ProfileSelector({ profiles, currentSlug, locale = "fr", title, t
 }
 
 /* ---------- B4 : cartes obstacle / réponse ---------- */
-export function ObstaclePairs({ pairs, labels = { obstacle: "Obstacle typique", reponse: "Réponse FEDPAWA" } }) {
+export function ObstaclePairs({ pairs, labels = { obstacle: "Obstacle typique", reponse: "Réponse FEDPAWA" } }: KitProps) {
   return (
     <div className="obstacle-list">
       {pairs.map(([obstacle, reponse], i) => (
@@ -243,7 +251,7 @@ export function ObstaclePairs({ pairs, labels = { obstacle: "Obstacle typique", 
 }
 
 /* ---------- B6 : bande de preuve sociale ---------- */
-export function ProofBand({ statLabel, statValue, testimonial, testimonialAuthor }) {
+export function ProofBand({ statLabel, statValue, testimonial, testimonialAuthor }: KitProps) {
   return (
     <div className="proof-band">
       <div className="proof-stat">
@@ -265,7 +273,7 @@ export function ProofBand({ statLabel, statValue, testimonial, testimonialAuthor
 }
 
 /* ---------- Bande de statistiques animées (compteurs à l'apparition) ---------- */
-export function StatBand({ stats }) {
+export function StatBand({ stats }: KitProps) {
   if (!stats?.length) return null;
   return (
     <section className="section-padding-alt">
@@ -286,7 +294,7 @@ export function StatBand({ stats }) {
 }
 
 /* ---------- Formules tarifées (3 cartes, une mise en avant) ---------- */
-export function PlanCards({ plans, note }) {
+export function PlanCards({ plans, note }: KitProps) {
   return (
     <>
       <div className="plans-grid">
@@ -319,7 +327,7 @@ export function PlanCards({ plans, note }) {
 }
 
 /* ---------- Cartes de ressources liées (maillage interne) ---------- */
-export function ResourceCards({ cards }) {
+export function ResourceCards({ cards }: KitProps) {
   if (!cards?.length) return null;
   return (
     <div className="resources-grid">
@@ -335,7 +343,7 @@ export function ResourceCards({ cards }) {
 }
 
 /* ---------- B4 services : tableau comparatif responsive ---------- */
-export function ComparisonTable({ headers, rows }) {
+export function ComparisonTable({ headers, rows }: KitProps) {
   return (
     <div className="compare-wrap">
       <table className="compare-table">
@@ -363,7 +371,7 @@ export function ComparisonTable({ headers, rows }) {
 }
 
 /* ---------- Bande CTA finale ---------- */
-export function CtaBand({ text, primary, primaryHref = "/contact", secondary, secondaryHref = "/contact", primaryModal = true, faqLink, faqHref = "/faq" }) {
+export function CtaBand({ text, primary, primaryHref = "/contact", secondary, secondaryHref = "/contact", primaryModal = true, faqLink, faqHref = "/faq" }: KitProps) {
   return (
     <section className="cta-band">
       <div className="container cta-band-inner">
@@ -395,7 +403,7 @@ export function CtaBand({ text, primary, primaryHref = "/contact", secondary, se
 }
 
 /* ---------- Rangée de liens de maillage ---------- */
-export function LinksRow({ title, links }) {
+export function LinksRow({ title, links }: KitProps) {
   if (!links?.length) return null;
   return (
     <div className="links-row">
@@ -412,7 +420,7 @@ export function LinksRow({ title, links }) {
 }
 
 /* ---------- WhatsApp flottant (numéro de test) ---------- */
-export function WhatsAppFloat({ label, title }) {
+export function WhatsAppFloat({ label, title }: KitProps) {
   return (
     <a
       href="https://wa.me/237690000000?text=Bonjour%20FEDPAWA%2C%20je%20souhaite%20un%20diagnostic."

@@ -60,6 +60,7 @@ const sharedFr: SharedDict = {
   topBar: {
     address: "Immeuble Pharmacie de Logpom, Douala",
     hours: "Lun–Ven 8h00–18h00 · Sam 9h00–14h00",
+    phone: "+237 691 70 48 02",
   },
   nav: {
     home: "Accueil",
@@ -105,6 +106,7 @@ const sharedEn: SharedDict = {
   topBar: {
     address: "Logpom Pharmacy Building, Douala",
     hours: "Mon–Fri 8:00–18:00 · Sat 9:00–14:00",
+    phone: "+237 691 70 48 02",
   },
   nav: {
     home: "Home",

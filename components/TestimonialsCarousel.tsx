@@ -9,7 +9,7 @@ export default function TestimonialsCarousel({ items, badges, interval = 6000 })
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = items.length;
-  const timer = useRef(null);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const go = useCallback((i) => setIndex(((i % count) + count) % count), [count]);
 
@@ -17,7 +17,9 @@ export default function TestimonialsCarousel({ items, badges, interval = 6000 })
     if (paused || count < 2) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     timer.current = setInterval(() => setIndex((i) => (i + 1) % count), interval);
-    return () => clearInterval(timer.current);
+    return () => {
+      if (timer.current) clearInterval(timer.current);
+    };
   }, [paused, count, interval]);
 
   return (

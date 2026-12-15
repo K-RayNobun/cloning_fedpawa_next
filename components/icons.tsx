@@ -1,13 +1,12 @@
 // Jeu d'icônes SVG inline — monochromes, héritent de currentColor.
 
-const base = {
+const base: React.SVGProps<SVGSVGElement> = {
   fill: "none",
   stroke: "currentColor",
   strokeWidth: 1.8,
   strokeLinecap: "round",
   strokeLinejoin: "round",
-  "aria-hidden": true,
-};
+  };
 
 export function Icon({ name, size = 24, className = "" }: { name: string; size?: number; className?: string }) {
   const paths = ICONS[name as keyof typeof ICONS] || ICONS.info;

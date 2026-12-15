@@ -39,7 +39,7 @@ export default function ContactForm({ t, compact = false, defaultProfile = "" })
       setState("success");
     } catch (err) {
       if (err instanceof ApiError && err.status > 0) {
-        const b = err.body || {};
+        const b = (err.body || {}) as { message?: string; error?: string };
         setErrorMsg(b.message || b.error || t.form.errorRequired);
       } else {
         setErrorMsg(t.form.errorConn);

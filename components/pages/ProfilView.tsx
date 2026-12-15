@@ -24,7 +24,7 @@ import { SITE_URL } from "../../lib/seo";
 // intermédiaire, FAQ élargie avec questions longue-traîne locales,
 // ressources éditoriales, CTA final.
 export default function ProfilView({ slug, locale }) {
-  const profile = getProfile(slug, locale);
+  const profile = getProfile(slug, locale) ?? getProfile("diaspora", locale)!;
   const x = getExtended(slug, locale);
   const m = getProfileMedia(slug, locale);
   const c = profile.content;

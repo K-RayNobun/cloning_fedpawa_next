@@ -94,7 +94,7 @@ export default function ProfileQuiz({ profiles, locale = "fr" }) {
 
   const result = useMemo(() => {
     if (!done) return null;
-    const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+    const sorted = (Object.entries(scores) as [string, number][]).sort((a, b) => b[1] - a[1]);
     return profiles.find((p) => p.slug === sorted[0]?.[0]) || profiles[0];
   }, [done, scores, profiles]);
 

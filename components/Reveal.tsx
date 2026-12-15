@@ -5,14 +5,14 @@ import { useEffect, useRef, useState } from "react";
 // Composant 9 — Reveal au scroll : apparition décalée via IntersectionObserver,
 // direction au choix, jamais rejouée, désactivée si prefers-reduced-motion.
 export default function Reveal({
-  as: Tag = "div",
+  as: Tag_ = "div",
   className = "",
   variant = "up", // up | left | right | zoom
   delay = 0,
   children,
   ...rest
 }) {
-  const ref = useRef(null);
+  const ref = useRef<HTMLElement | null>(null);
   const [inView, setInView] = useState(false);
 
   useEffect(() => {
@@ -44,6 +44,7 @@ export default function Reveal({
   }, []);
 
   const variantClass = variant !== "up" ? `reveal-${variant}` : "";
+  const Tag: any = Tag_;
   return (
     <Tag
       ref={ref}

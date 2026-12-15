@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 // Composant 5 — Stepper de processus scroll-driven : la ligne de progression
 // se remplit au défilement, chaque étape passée s'allume en or, étapes cliquables.
 export default function ProcessStepper({ steps }) {
-  const wrapRef = useRef(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
   const [progress, setProgress] = useState(0); // 0 → 1
   const [reached, setReached] = useState(1); // nombre d'étapes franchies
 

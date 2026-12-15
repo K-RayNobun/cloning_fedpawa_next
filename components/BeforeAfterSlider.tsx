@@ -7,7 +7,7 @@ import { Icon } from "./icons";
 // clip-path animé, labels « Avant » / « Après ». Accessible au clavier.
 export default function BeforeAfterSlider({ before, after, locale = "fr" }) {
   const [pos, setPos] = useState(50);
-  const ref = useRef(null);
+  const ref = useRef<HTMLDivElement | null>(null);
   const dragging = useRef(false);
 
   const setFromClientX = useCallback((clientX) => {
