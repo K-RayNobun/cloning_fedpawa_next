@@ -54,7 +54,7 @@ export default function NosServicesView({ locale }) {
             <Reveal as="section" className="section-padding" id="grille" variant="up">
               <div className="container">
                 <SectionHeader kicker={t.hero.badge} title={t.gridTitle} text={t.gridText} />
-                <ServicesExplorer services={services} labels={t} />
+                <ServicesExplorer services={services} labels={t} locale={locale} />
               </div>
             </Reveal>
 

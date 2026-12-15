@@ -3,11 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "./icons";
+import { routesFor, dedicatedServiceRoute } from "../lib/routes";
 
 // B2 + B3 + B5 de /nos-services : grille de services cliquables, onglets de la
 // carte active (transition 200 ms, sans rechargement), parcours « comment ça
-// marche » variable selon le service choisi.
-export default function ServicesExplorer({ services, labels }) {
+// marche » variable selon le service choisi. Chaque fiche offre un appel à
+// l'action vers la page dédiée du service (présentation complète + tarifs).
+export default function ServicesExplorer({ services, labels, locale = "fr" }) {
+  const routes = routesFor(locale);
   const [active, setActive] = useState(services[0].slug);
   const [tab, setTab] = useState("presentation");
   const service = services.find((s) => s.slug === active);
@@ -80,6 +83,16 @@ export default function ServicesExplorer({ services, labels }) {
           )}
           {tab === "delai" && <p className="service-tab-value">{service.delai}</p>}
           {tab === "prix" && <p className="service-tab-value">{service.prix}</p>}
+          {dedicatedServiceRoute(routes, service.slug) && (
+            <div className="service-detail-cta">
+              <Link
+                className="btn btn-outline"
+                href={dedicatedServiceRoute(routes, service.slug)}
+              >
+                {locale === "en" ? "Open the dedicated page" : "Voir la page dédiée"} <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          )}
         </div>
       </div>
 

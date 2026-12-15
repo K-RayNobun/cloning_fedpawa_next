@@ -175,3 +175,35 @@ export function mirrorHref(pathname: string, locale: "fr" | "en"): string {
 
 /** URL absolue de production (canonical/hreflang). */
 export const SITE_URL = "https://www.fedpawa.com";
+
+/**
+ * Route de la page dédiée à un service (présentation complète + tarifs,
+ * issues de la vague B : /domiciliation, /creation-entreprise, /fiscalite,
+ * /oapi, /contrats). Les pages d'agrégation (/nos-services) et le menu
+ * pointent vers ces pages pour rendre chaque offre accessible directement.
+ * Retourne null si le slug ne correspond pas à une page dédiée.
+ */
+export function dedicatedServiceRoute(
+  routes: RouteMap,
+  slug: string,
+): string | null {
+  const map: Record<string, string> = {
+    domiciliation: routes.domiciliation,
+    creation: routes.creationEntreprise,
+    fiscalite: routes.fiscalite,
+    oapi: routes.oapi,
+    contrats: routes.contrats,
+  };
+  return map[slug] ?? null;
+}
+
+/** Toutes les routes services dédiées (FR ou EN selon la locale). */
+export function dedicatedServiceRoutes(routes: RouteMap): string[] {
+  return Object.values({
+    domiciliation: routes.domiciliation,
+    creation: routes.creationEntreprise,
+    fiscalite: routes.fiscalite,
+    oapi: routes.oapi,
+    contrats: routes.contrats,
+  });
+}

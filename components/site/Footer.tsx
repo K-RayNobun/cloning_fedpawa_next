@@ -10,7 +10,7 @@
 import Link from "next/link";
 import { getUi } from "@/content/site";
 import { getServices } from "@/content/services";
-import { routesFor, type Locale } from "@/lib/routes";
+import { routesFor, dedicatedServiceRoute, type Locale } from "@/lib/routes";
 import { Icon } from "./icons";
 import CurrentYear from "./CurrentYear";
 
@@ -34,8 +34,10 @@ export default function Footer({ locale = "fr" }: FooterProps) {
     { href: routes.publications, label: locale === "en" ? "Publications" : "Publications" },
   ];
 
+  // Chaque service pointe vers sa page dédiée (présentation + tarifs) —
+  // l'agrégat /nos-services reste accessible via la colonne Navigation.
   const serviceLinks = services.map((s) => ({
-    href: `${routes.nosServices}#${s.slug}`,
+    href: dedicatedServiceRoute(routes, s.slug) ?? `${routes.nosServices}#${s.slug}`,
     label: s.name,
   }));
 

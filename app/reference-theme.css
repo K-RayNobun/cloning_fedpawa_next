@@ -436,6 +436,9 @@ textarea.form-control { min-height: 120px; resize: vertical; }
 .tab-btn:hover { color: var(--color-heading); }
 .tab-btn.active { color: var(--color-gold); border-bottom-color: var(--color-gold); }
 .service-tab-panel { animation: tabIn 0.25s ease; }
+/* CTA vers la page dédiée du service (fiche /nos-services) */
+.service-detail-cta { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--color-border); display: flex; }
+.service-detail-cta .btn { display: inline-flex; align-items: center; gap: 8px; }
 @keyframes tabIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .service-tab-text { color: var(--color-text-main); font-size: 1rem; line-height: 1.8; }
 .service-tab-value { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; color: var(--color-gold); }

@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
 import { getUi } from "@/content/site";
 import { getServices } from "@/content/services";
 import { profiles } from "@/content/profiles";
-import { routesFor, type RouteMap } from "@/lib/routes";
+import { routesFor, dedicatedServiceRoute, dedicatedServiceRoutes, type RouteMap } from "@/lib/routes";
 import { Icon } from "./icons";
 
 export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
@@ -57,7 +57,9 @@ export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
     return current === clean || (clean !== "/" && current.startsWith(clean));
   };
 
-  const servicesActive = isActive(routes.nosServices);
+  const servicesActive =
+    isActive(routes.nosServices) ||
+    dedicatedServiceRoutes(routes).some((r) => isActive(r));
 
   return (
     <nav className="main-nav" aria-label={locale === "en" ? "Main navigation" : "Navigation principale"}>
@@ -89,7 +91,7 @@ export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
             {services.map((s) => (
               <Link
                 key={s.slug}
-                href={`${routes.nosServices}#${s.slug}`}
+                href={dedicatedServiceRoute(routes, s.slug) ?? `${routes.nosServices}#${s.slug}`}
                 className="nav-drop-item"
               >
                 <Icon name={s.icon} size={18} />
