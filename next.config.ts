@@ -40,7 +40,7 @@ const csp = [
   "img-src 'self' data: blob:",
   // Prod : API same-origin derrière le reverse proxy.
   // Si NEXT_PUBLIC_API_URL est vide ou local, on n'ajoute rien au connect-src (same-origin suffit).
-  `connect-src 'self'${apiOrigin.includes("localhost") || !apiOrigin ? "" : ` ${apiOrigin}`}`,
+  `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ""}`,
   // Aperçu PDF du contrat à signer : iframe sur blob: (fetch authentifié Bearer).
   "frame-src 'self' blob:",
   "object-src 'none'",
