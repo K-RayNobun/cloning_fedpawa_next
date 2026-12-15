@@ -264,13 +264,17 @@ body > main .section-alt, .section-alt.glass { background-image: radial-gradient
 .form-control:focus { border-color: var(--color-gold); box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15); }
 textarea.form-control { min-height: 120px; resize: vertical; }
 
-/* Page hero (pages internes) — bleu nuit + aurore or */
-.page-hero { position: relative; padding: 110px 0; background-color: var(--color-bg-alt); overflow: hidden; }
-.page-hero::before { content: ""; position: absolute; inset: 0; background:
-  radial-gradient(600px 420px at 82% 12%, rgba(212, 175, 55, 0.16), transparent 65%),
-  radial-gradient(700px 520px at 8% 88%, rgba(27, 58, 107, 0.5), transparent 70%),
-  linear-gradient(180deg, #0A1424 0%, #0C1830 100%); }
-.page-hero::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(212,175,55,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(212,175,55,0.05) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(700px 460px at 70% 30%, #000 30%, transparent 75%); -webkit-mask-image: radial-gradient(700px 460px at 70% 30%, #000 30%, transparent 75%); pointer-events: none; }
+/* Page hero (pages internes) — image gratte-ciel (hero_page_band, issue du
+   site whole-codebase) sous un voile bleu nuit, + aurores or/bleu. Correctif
+   cascade : le CSS legacy (globals.css, @layer legacy) pose width/height/
+   border/opacity sur ::before/::after ; la couche non-layered doit les
+   réinitialiser explicitement (sinon ::before reste un liseré de 4px et le
+   dégradé clair legacy transparaît). */
+.page-hero { position: relative; padding: 110px 0; background-color: var(--color-bg-alt); background-image: linear-gradient(120deg, rgba(7, 14, 29, 0.92) 0%, rgba(10, 20, 36, 0.84) 55%, rgba(16, 30, 56, 0.66) 100%), url("/assets/images/hero_page_band.jpg"); background-size: cover; background-position: center; overflow: hidden; }
+.page-hero::before { content: ""; position: absolute; inset: 0; width: auto; height: auto; opacity: 1; background:
+  radial-gradient(600px 420px at 82% 12%, rgba(212, 175, 55, 0.14), transparent 65%),
+  radial-gradient(700px 520px at 8% 88%, rgba(27, 58, 107, 0.4), transparent 70%); }
+.page-hero::after { content: ""; position: absolute; inset: 0; width: auto; height: auto; border: none; border-radius: 0; opacity: 1; background-image: linear-gradient(rgba(212,175,55,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(212,175,55,0.05) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(700px 460px at 70% 30%, #000 30%, transparent 75%); -webkit-mask-image: radial-gradient(700px 460px at 70% 30%, #000 30%, transparent 75%); pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   .page-hero::before { animation: heroShift 12s ease-in-out infinite alternate; }
   @keyframes heroShift { 0% { filter: hue-rotate(0deg) saturate(1); } 100% { filter: hue-rotate(-8deg) saturate(1.15); } }
