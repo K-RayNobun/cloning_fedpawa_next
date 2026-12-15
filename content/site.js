@@ -207,10 +207,12 @@ export const ui = {
       close: "Dismiss the banner",
     },
     footerTrust: [
+      /* F26 : mêmes engagements que la version FR (compteurs sans source
+         retirés) — les deux langues défilent les mêmes 4 promesses. */
       { value: "100 %", label: "online process, from request to documents" },
-      { value: "4.9/5", label: "observed client satisfaction" },
-      { value: "9 days", label: "average formation time (2024)" },
-      { value: "96%", label: "of clients who recommend us" },
+      { value: "24 h", label: "advisor response within 24 business hours" },
+      { value: "7 to 15 days", label: "target registration time depending on the service" },
+      { value: "30 min", label: "free diagnostic, written plan and detailed quote" },
     ],
     notFound: {
       title: "Page not found",

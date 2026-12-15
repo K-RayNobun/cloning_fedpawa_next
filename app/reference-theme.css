@@ -940,14 +940,23 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .qualification-sub p { color: var(--color-text-muted); font-size: 0.95rem; line-height: 1.65; margin-bottom: 12px; }
 .qualification-note { font-size: 0.82rem !important; color: var(--color-text-light) !important; border-top: 1px solid var(--glass-border); padding-top: 12px; margin-bottom: 0 !important; }
 
-/* ---------- Badges de confiance du footer ---------- */
-.footer-trust { background: var(--color-surface-dark); border-top: 1px solid var(--glass-border); padding: 44px 0; }
-.footer-trust-inner { display: flex; flex-direction: column; gap: 22px; }
-.footer-trust-title { font-family: var(--font-serif); color: #F2EFE6; font-size: 1.2rem; margin: 0; text-align: center; }
-.footer-trust-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-.footer-trust-item { text-align: center; padding: 14px 10px; border: 1px solid var(--glass-border); border-radius: 10px; background: rgba(16, 30, 56, 0.5); }
-.footer-trust-item strong { display: block; font-family: var(--font-serif); font-size: 1.5rem; color: var(--color-gold); margin-bottom: 4px; }
-.footer-trust-item span { color: var(--color-text-muted); font-size: 0.82rem; line-height: 1.4; }
+/* ---------- Bandeau défilant de confiance du footer (façon bande d'annonce
+   TV : pleine largeur, une seule ligne, défilement continu, hauteur réduite) ---------- */
+.footer-trust { background: var(--color-surface-dark); border-top: 1px solid var(--glass-border); padding: 12px 0; overflow: hidden; }
+.footer-ticker { overflow: hidden; white-space: nowrap; }
+.footer-ticker-track { display: flex; width: max-content; animation: footerTicker 26s linear infinite; }
+.footer-ticker-group { display: flex; align-items: center; }
+.footer-ticker-item { display: inline-flex; align-items: baseline; gap: 10px; padding: 0 18px; }
+.footer-ticker-item strong { font-family: var(--font-serif); font-size: 1.05rem; font-weight: 700; color: var(--color-gold); }
+.footer-ticker-item > span:not(.footer-ticker-sep) { color: var(--color-text-muted); font-size: 0.85rem; }
+.footer-ticker-sep { color: rgba(212, 175, 55, 0.55); font-size: 0.7rem; padding-left: 36px; }
+@keyframes footerTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.footer-ticker:hover .footer-ticker-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .footer-ticker-track { animation: none; flex-wrap: wrap; white-space: normal; }
+  .footer-ticker-group { flex-wrap: wrap; justify-content: center; }
+  .footer-ticker-group[aria-hidden="true"] { display: none; }
+}
 
 /* ---------- Champ « Je suis… » du formulaire de contact ---------- */
 .form-group select.form-control { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--color-gold) 50%), linear-gradient(135deg, var(--color-gold) 50%, transparent 50%); background-position: calc(100% - 20px) 55%, calc(100% - 14px) 55%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 40px; cursor: pointer; }
@@ -958,7 +967,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media (max-width: 992px) {
   .qualification-band { grid-template-columns: 1fr; }
   .qualification-sub { position: static; }
-  .footer-trust-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 768px) {
   .emotional-break { padding: 88px 0; }

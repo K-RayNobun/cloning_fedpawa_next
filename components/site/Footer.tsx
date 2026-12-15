@@ -113,16 +113,27 @@ export default function Footer({ locale = "fr" }: FooterProps) {
           </div>
         </div>
 
-        {/* Bande de badges de confiance (façon pages industrie : note, volume,
-            délai, recommandation) */}
-        <div className="footer-trust">
-          <div className="container footer-trust-inner">
-            <h3 className="footer-trust-title">{f.trustTitle}</h3>
-            <div className="footer-trust-grid">
-              {t.footerTrust.map((b, i) => (
-                <div className="footer-trust-item" key={i}>
-                  <strong>{b.value}</strong>
-                  <span>{b.label}</span>
+        {/* Bandeau défilant de confiance — pleine largeur, faible hauteur,
+            façon bande d'annonce TV : les 4 engagements défilent en boucle.
+            Piste dupliquée (aria-hidden) pour une boucle sans saut visuel. */}
+        <div className="footer-trust" role="presentation">
+          <div className="footer-ticker" aria-label={f.trustTitle}>
+            <div className="footer-ticker-track">
+              {[0, 1].map((copy) => (
+                <div
+                  className="footer-ticker-group"
+                  key={copy}
+                  aria-hidden={copy === 1 || undefined}
+                >
+                  {t.footerTrust.map((b, i) => (
+                    <span className="footer-ticker-item" key={i}>
+                      <strong>{b.value}</strong>
+                      <span>{b.label}</span>
+                      <span className="footer-ticker-sep" aria-hidden="true">
+                        ◆
+                      </span>
+                    </span>
+                  ))}
                 </div>
               ))}
             </div>
