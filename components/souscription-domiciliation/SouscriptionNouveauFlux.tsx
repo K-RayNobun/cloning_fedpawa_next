@@ -20,7 +20,7 @@ import "./SouscriptionNouveauFlux.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { apiAuthGet, apiAuthPost, apiAuthPostForm, authHeaders, fetchMe } from "@/lib/auth";
-import { ApiError, apiPost } from "@/lib/api";
+import { API_BASE_URL, ApiError, apiPost } from "@/lib/api";
 import { resolveFormError, ErrorContext } from "@/lib/form-errors";
 import { emailNonVerifieMessage, isEmailNonVerifieError } from "@/lib/verification";
 import { useEmailVerification } from "@/components/verification/EmailVerificationProvider";
@@ -177,6 +177,7 @@ export default function SouscriptionNouveauFlux({
   const [draftId, setDraftId] = useState<number | null>(null);
   const [flowToken, setFlowToken] = useState<string | null>(null);
   const [hashSha256, setHashSha256] = useState<string | null>(null);
+  const [signedCompleted, setSignedCompleted] = useState(false);
   const [prix, setPrix] = useState<number>(0);
   const [otpSent, setOtpSent] = useState(false);
   const [invoice, setInvoice] = useState<{ dateStr: string; num: string } | null>(null);
@@ -458,7 +459,7 @@ export default function SouscriptionNouveauFlux({
     if (!draftId || previewUrl) return;
     (async () => {
       try {
-        const res = await fetch(`/api/v1/souscription/${draftId}/preview`, {
+        const res = await fetch(`${API_BASE_URL}/api/v1/souscription/${draftId}/preview`, {
           headers: { ...authHeaders() },
           credentials: "include",
         });
@@ -631,7 +632,7 @@ export default function SouscriptionNouveauFlux({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/v1/souscription/${draftId}/preview`, {
+      const res = await fetch(`${API_BASE_URL}/api/v1/souscription/${draftId}/preview`, {
         headers: { ...authHeaders() },
         credentials: "include",
       });
@@ -735,8 +736,10 @@ export default function SouscriptionNouveauFlux({
       setEmailPaymentErrorMsg(msg);
       setEmailPaymentState("error");
     } finally {
+      // FIX : ne PAS remettre "idle" ici — le try pose "sent" (écran de
+      // confirmation) et le catch pose "error" ; le reset systématique
+      // écrasait l'état de succès et réaffichait le formulaire d'e-mail.
       setPaymentLoading(false);
-      setEmailPaymentState("idle");
     }
   };
 
@@ -761,8 +764,16 @@ export default function SouscriptionNouveauFlux({
       setPaymentTransactionId(res.transaction_id ?? null);
       setPaymentLoading(false);
       setDirectPaymentState("sent");
-      setDirectPaymentSuccessMsg("Paiement confirmé");
-      setPaymentConfirmed(true);
+      // Paiement confirmé de façon synchrone (numéro de test / mode démo)
+      // ou initié de façon asynchrone (vraie collecte Campay, le webhook
+      // fera la confirmation — le polling passe ensuite à la signature).
+      if (res.status === "payment_completed" || res.statut === "paid_awaiting_signature" || res.statut === "completed") {
+        setDirectPaymentSuccessMsg("Paiement confirmé. Merci ! Dernière étape : la signature de votre contrat.");
+        setPaymentConfirmed(true);
+      } else {
+        setDirectPaymentSuccessMsg("Demande de retrait envoyée. Validez la demande sur votre téléphone — la confirmation est en cours (merci de patienter, cette page se met à jour automatiquement).");
+        setPaymentInitiated(true);
+      }
       saveStep("payment");
     } catch (err: any) {
       setPaymentLoading(false);
@@ -914,7 +925,10 @@ export default function SouscriptionNouveauFlux({
         };
         montant: number | null;
         message: string;
-      }>(`/api/v1/souscription/${draftId}/paiement-virement/init`, {});
+      }>(`/api/v1/souscription/${draftId}/paiement-virement/init`, {
+        montant: total,
+        devise: "XAF",
+      });
       setPaiementVirementId(res.paiement_id ?? null);
       setInfosBancaires(res.infos_bancaires);
       setVirementStep('attente');
@@ -952,6 +966,10 @@ export default function SouscriptionNouveauFlux({
       }>(`/api/v1/souscription/${draftId}/paiement-virement/preuve`, formData);
 
       setVirementStep('confirmer');
+      // Démarre le polling du statut du dossier (15 s) : dès que l'admin
+      // valide la preuve (draft -> paid_awaiting_signature ou completed),
+      // le poller existant bascule automatiquement à l'étape signature.
+      setPaymentInitiated(true);
     } catch (err) {
       setVirementError(
         err instanceof ApiError
@@ -980,8 +998,43 @@ export default function SouscriptionNouveauFlux({
   useEffect(() => {
     if (virementStep === 'confirmer') {
       fetchVirementStatut();
+      // Rafraîchit le statut toutes les 10 s tant que la preuve attend la
+      // validation admin, pour que le client voie "Virement approuvé"/"rejeté"
+      // sans avoir à recharger la page.
+      const interval = setInterval(() => {
+        fetchVirementStatut();
+      }, 10000);
+      return () => clearInterval(interval);
     }
   }, [virementStep, fetchVirementStatut]);
+
+  // Au chargement de l'étape paiement, reprend l'état réel du virement côté
+  // serveur (rejet admin, preuve en attente de validation) : sans cela, après
+  // un rechargement de page le client retombait sur l'écran d'initialisation
+  // sans aucune trace du rejet ni de sa preuve.
+  useEffect(() => {
+    if (step === 'payment' && draftId) {
+      apiAuthGet<{
+        statut?: string;
+        preuve_path?: string | null;
+      }>(`/api/v1/souscription/${draftId}/paiement-virement/status`)
+        .then((res) => {
+          if (res.statut === 'rejete' || res.statut === 'valide') {
+            setVirementStep('confirmer');
+            if (res.statut === 'valide') {
+              // Paiement confirmé par l'admin : démarre le polling dossier qui
+              // bascule automatiquement vers la signature.
+              setPaymentInitiated(true);
+            }
+          } else if (res.statut === 'en_attente' && res.preuve_path) {
+            setVirementStep('confirmer');
+          }
+        })
+        .catch(() => {
+          // Aucun virement pour ce draft : écran d'initialisation normal.
+        });
+    }
+  }, [step, draftId]);
 
   // Demande d'OTP pour la signature
   const handleRequestOtp = async () => {
@@ -1039,6 +1092,10 @@ export default function SouscriptionNouveauFlux({
         signature_metadata: signatureMetadata,
       });
       setHashSha256(res.hash_sha256);
+      // Flux nominal terminé (paiement déjà confirmé) : écran de félicitations.
+      if (res.statut === "completed" || res.status === "signed_completed") {
+        setSignedCompleted(true);
+      }
       // Journal d'audit append-only après signature
       const entry = {
         timestamp: new Date().toISOString(),
@@ -1155,19 +1212,18 @@ export default function SouscriptionNouveauFlux({
         interval = setInterval(async () => {
           attempts++;
           try {
-            const res = await fetch(
-              `${process.env.NEXT_PUBLIC_API_URL || 'https://www.fedpawa.com'}/api/v1/souscription/${draftId}`,
-              {
-                headers: {
-                  Accept: 'application/json',
-                },
-              }
-            );
-            if (!res.ok) return;
-            const data = await res.json();
+            // GET authentifié : l'endpoint /souscription/{id} est protégé
+            // (Bearer), un fetch nu renvoie 401 et le polling ne verrait
+            // jamais la confirmation.
+            const data = await apiAuthGet<{
+              status: string;
+              statut: string;
+            }>(`/api/v1/souscription/${draftId}`);
 
-            // Si paiement confirmé, passer à l'étape signature
-            if (data.statut === 'completed' || data.status === 'completed') {
+            // Paiement confirmé : flux nominal (paid_awaiting_signature)
+            // ou flux alternatif (completed). Dans les deux cas on passe
+            // à l'étape signature.
+            if (data.statut === 'paid_awaiting_signature' || data.statut === 'completed' || data.status === 'completed') {
               clearInterval(interval!);
               setPaymentConfirmed(true);
               setStep('sign');
@@ -1401,7 +1457,7 @@ export default function SouscriptionNouveauFlux({
                             marginBottom: 6,
                           }}
                         >
-                          <strong>Montant :</strong> {fmtFCFA(total)} FCFA
+                          <strong>Montant :</strong> {fmtFCFA(total)}
                         </p>
                         <p
                           style={{
@@ -1440,7 +1496,7 @@ export default function SouscriptionNouveauFlux({
                             marginBottom: 0,
                           }}
                         >
-                          <strong>Adresse :</strong>{form.adresse}, {form.ville},{" "}
+                          <strong>Adresse :</strong>{' '}{[form.adresse, form.ville].filter(Boolean).join(', ')},{" "}
                           {form.pays}
                         </p>
                       </div>
@@ -1616,7 +1672,7 @@ export default function SouscriptionNouveauFlux({
                             </div>
                             <div className="amount-row">
                               <span className="amount-row-label">Montant</span>
-                              <span className="amount-row-value">{fmtFCFA(total)} FCFA</span>
+                              <span className="amount-row-value">{fmtFCFA(total)}</span>
                             </div>
                             <div className="bg-amber-50 border border-amber-200 rounded p-3 mb-4">
                               <p className="text-sm text-amber-800">
@@ -1628,7 +1684,7 @@ export default function SouscriptionNouveauFlux({
                               disabled={true}
                               className="btn-pay opacity-50 cursor-not-allowed"
                             >
-                              {`Payer ${fmtFCFA(total)} FCFA (via lien dédié)`}
+                              {`Payer ${fmtFCFA(total)} (via lien dédié)`}
                             </button>
                           </form>
                           {directPaymentErrorMsg && (
@@ -1639,11 +1695,304 @@ export default function SouscriptionNouveauFlux({
                           )}
                         </div>
                       )}
+
+                      {/* Sous-étape 2.c : Paiement par virement bancaire (hors ligne,
+                          validation de la preuve par un administrateur) */}
+                      {!paymentConfirmed && (
+                        <div
+                          style={{
+                            background: "#f8fafc",
+                            borderRadius: 8,
+                            border: "1px solid #e2e8f0",
+                            padding: 24,
+                            marginBottom: 24,
+                          }}
+                        >
+                          <h3 style={{ fontSize: "1rem", marginBottom: 6, color: "#15294D" }}>
+                            Virement bancaire
+                          </h3>
+                          <p className="section-intro">
+                            Vous préférez payer par virement bancaire ? Affichez nos coordonnées,
+                            effectuez le virement puis téléversez votre preuve : notre équipe la
+                            validera pour activer votre souscription.
+                          </p>
+
+                          {virementError && (
+                            <div className="alert alert-error" role="alert">{virementError}</div>
+                          )}
+
+                          {/* Coordonnées bancaires (connues après initialisation) */}
+                          {infosBancaires && (
+                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mt-4">
+                              <h4 style={{ fontSize: "0.95rem", color: "#15294D", marginBottom: 12 }}>
+                                Coordonnées bancaires FEDPAWA
+                              </h4>
+                              <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                  <p className="text-xs font-medium text-gray-600 uppercase">Titulaire du compte</p>
+                                  <p className="text-sm font-medium">{infosBancaires.nom_titulaire || "—"}</p>
+                                </div>
+                                <div>
+                                  <p className="text-xs font-medium text-gray-600 uppercase">Numéro de compte</p>
+                                  <p className="text-sm font-medium">{infosBancaires.numero_compte || "—"}</p>
+                                </div>
+                                <div>
+                                  <p className="text-xs font-medium text-gray-600 uppercase">IBAN</p>
+                                  <p className="text-sm font-medium">{infosBancaires.iban || "—"}</p>
+                                </div>
+                                <div>
+                                  <p className="text-xs font-medium text-gray-600 uppercase">BIC / SWIFT</p>
+                                  <p className="text-sm font-medium">{infosBancaires.bic_swift || "—"}</p>
+                                </div>
+                                <div>
+                                  <p className="text-xs font-medium text-gray-600 uppercase">Nom de la banque</p>
+                                  <p className="text-sm font-medium">{infosBancaires.nom_banque || "—"}</p>
+                                </div>
+                                <div>
+                                  <p className="text-xs font-medium text-gray-600 uppercase">Devise</p>
+                                  <p className="text-sm font-medium">{infosBancaires.devise || "XAF"}</p>
+                                </div>
+                                <div className="col-span-2">
+                                  <p className="text-xs font-medium text-gray-600 uppercase">Montant à virer</p>
+                                  <p className="text-sm font-medium font-bold">{fmtFCFA(total)} {infosBancaires.devise || "XAF"}</p>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {virementStep === 'infos' && (
+                            <div className="mt-4">
+                              <button
+                                type="button"
+                                onClick={initPaiementVirement}
+                                disabled={virementLoading}
+                                className="btn btn-primary btn-block"
+                              >
+                                {virementLoading ? "Chargement..." : "Afficher les coordonnées bancaires"}
+                              </button>
+                            </div>
+                          )}
+
+                          {virementStep === 'attente' && (
+                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mt-4">
+                              <h4 style={{ fontSize: "0.95rem", color: "#15294D", marginBottom: 12 }}>
+                                En attente de votre virement
+                              </h4>
+                              <p className="text-sm text-gray-700 mb-6">
+                                Effectuez le virement bancaire vers les coordonnées affichées ci-dessus. Une fois le virement réalisé, cliquez sur le bouton ci-dessous pour téléverser votre preuve de paiement.
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => setVirementStep('preuve')}
+                                className="btn btn-primary btn-block"
+                              >
+                                J'ai effectué le virement – téléverser ma preuve
+                              </button>
+                            </div>
+                          )}
+
+                          {virementStep === 'preuve' && (
+                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mt-4">
+                              <h4 style={{ fontSize: "0.95rem", color: "#15294D", marginBottom: 12 }}>
+                                Preuve de virement
+                              </h4>
+                              <p className="text-sm text-gray-700 mb-6">
+                                Téléversez une preuve de votre virement (capture d'écran, reçu bancaire, PDF de confirmation) et remplissez les informations ci-dessous.
+                              </p>
+                              <div className="space-y-3">
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Nom complet du titulaire (celui qui a émis le virement)
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={virementForm.titulaire_compte}
+                                    onChange={(e) => setVirementForm({ ...virementForm, titulaire_compte: e.target.value })}
+                                    placeholder="Nom complet du titulaire"
+                                    className="w-full border border-gray-300 rounded px-3 py-2"
+                                    required
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Banque d'origine
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={virementForm.banque_origine}
+                                    onChange={(e) => setVirementForm({ ...virementForm, banque_origine: e.target.value })}
+                                    placeholder="Nom de votre banque"
+                                    className="w-full border border-gray-300 rounded px-3 py-2"
+                                    required
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    4 derniers chiffres du compte émetteur (ou IBAN)
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={virementForm.derniers_chiffres_compte}
+                                    onChange={(e) => setVirementForm({ ...virementForm, derniers_chiffres_compte: e.target.value })}
+                                    placeholder="1234 ou IBAN"
+                                    className="w-full border border-gray-300 rounded px-3 py-2"
+                                    required
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Référence / Trace ID du virement
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={virementForm.reference_transaction}
+                                    onChange={(e) => setVirementForm({ ...virementForm, reference_transaction: e.target.value })}
+                                    placeholder="Référence ou trace du virement"
+                                    className="w-full border border-gray-300 rounded px-3 py-2"
+                                    required
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Pièce jointe (screenshot, reçu PDF)
+                                  </label>
+                                  <input
+                                    type="file"
+                                    accept="image/*,application/pdf"
+                                    className="w-full border border-gray-300 rounded px-3 py-2"
+                                    required
+                                    onChange={(e) => {
+                                      if (e.target.files?.[0]) {
+                                        setVirementForm((prev) => ({
+                                          ...prev,
+                                          preuve_file: e.target.files![0],
+                                        }));
+                                      }
+                                    }}
+                                  />
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={uploadPreuveVirement}
+                                  disabled={virementLoading || !virementForm.titulaire_compte || !virementForm.banque_origine || !virementForm.derniers_chiffres_compte || !virementForm.reference_transaction || !virementForm.preuve_file}
+                                  className="btn btn-primary btn-block"
+                                >
+                                  {virementLoading ? "Envoi de la preuve..." : "Envoyer la preuve de virement"}
+                                </button>
+                              </div>
+                            </div>
+                          )}
+
+                          {virementStep === 'confirmer' && (
+                            <div className="rounded-lg p-6 mt-4">
+                              {virementStatut?.statut === 'valide' ? (
+                                <div className="bg-green-50 border border-green-200 rounded-lg p-6">
+                                  <h4 style={{ fontSize: "0.95rem", color: "#15294D", marginBottom: 12 }}>
+                                    ✅ Virement approuvé
+                                  </h4>
+                                  <p className="text-sm text-gray-700 mb-6">
+                                    Votre preuve de virement a été validée par notre équipe. Votre souscription est maintenant activée.
+                                  </p>
+                                  <a
+                                    href="/espace-client?tab=contrats"
+                                    className="inline-flex items-center bg-[#15294D] text-white px-4 py-2 rounded hover:opacity-90"
+                                  >
+                                    Accéder à mon espace client
+                                  </a>
+                                </div>
+                              ) : virementStatut?.statut === 'rejete' ? (
+                                <div className="bg-red-50 border border-red-200 rounded-lg p-6">
+                                  <h4 style={{ fontSize: "0.95rem", color: "#15294D", marginBottom: 12 }}>
+                                    ❌ Virement rejeté
+                                  </h4>
+                                  <p className="text-sm text-gray-700 mb-6">
+                                    Votre preuve de virement a été rejetée.
+                                    {virementStatut?.motif_rejet ? (
+                                      <span className="font-medium text-red-700 block mt-2">
+                                        Motif : {virementStatut?.motif_rejet}
+                                      </span>
+                                    ) : null}
+                                  </p>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setVirementStep('infos');
+                                      setVirementForm({
+                                        titulaire_compte: '',
+                                        banque_origine: '',
+                                        derniers_chiffres_compte: '',
+                                        reference_transaction: '',
+                                        preuve_file: null,
+                                      });
+                                      setVirementStatut(null);
+                                    }}
+                                    className="btn btn-outline btn-block"
+                                  >
+                                    Nouveau virement
+                                  </button>
+                                </div>
+                              ) : (
+                                <div className="bg-green-50 border border-green-200 rounded-lg p-6">
+                                  <h4 style={{ fontSize: "0.95rem", color: "#15294D", marginBottom: 12 }}>
+                                    En attente de validation
+                                  </h4>
+                                  <p className="text-sm text-gray-700 mb-6">
+                                    Votre preuve de virement a été envoyée. Notre équipe va vérifier votre virement et valider votre souscription. Ce processus peut prendre quelques heures. Cette page se met à jour automatiquement toutes les 10 secondes.
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </section>
                 )}
                 {/* ÉTAPE SIGNATURE (étape 3, conservée) */}
-                {step === "sign" && (
+                {step === "sign" && signedCompleted && (
+                  <section className="tunnel-step-content active" data-step="success" aria-live="polite">
+                    <div
+                      style={{
+                        maxWidth: 640,
+                        margin: "40px auto",
+                        padding: 40,
+                        textAlign: "center",
+                        background: "var(--color-bg-main, #fff)",
+                        borderRadius: 14,
+                        border: "1px solid var(--color-border, #e2e8f0)",
+                        boxShadow: "0 20px 60px rgba(0,0,0,0.08)",
+                      }}
+                    >
+                      <div style={{ fontSize: 48, marginBottom: 12 }} aria-hidden="true">🎉</div>
+                      <h3 style={{ marginBottom: 10, color: "#15294D" }}>
+                        Félicitations, votre souscription est finalisée !
+                      </h3>
+                      <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted, #64748b)", lineHeight: 1.6, marginBottom: 8 }}>
+                        Votre paiement a été confirmé et votre contrat de domiciliation vient d'être signé.
+                        Un e-mail de confirmation vous a été envoyé.
+                      </p>
+                      <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted, #64748b)", marginBottom: 4 }}>
+                        Votre service <strong>{packLabel}</strong> est désormais activé dans votre espace client.
+                      </p>
+                      {hashSha256 && (
+                        <p style={{ fontSize: "0.75rem", color: "#94a3b8", fontFamily: "monospace", wordBreak: "break-all", margin: "16px 0" }}>
+                          Empreinte SHA-256 du contrat signé : {hashSha256}
+                        </p>
+                      )}
+                      <div style={{ display: "flex", gap: 12, justifyContent: "center", marginTop: 20, flexWrap: "wrap" }}>
+                        <a
+                          href="/espace-client?tab=contrats"
+                          className="text-sm text-white px-5 py-2 rounded"
+                          style={{ background: "#15294D", textDecoration: "none" }}
+                        >
+                          Accéder à mon espace client
+                        </a>
+                      </div>
+                    </div>
+                  </section>
+                )}
+
+                {step === "sign" && !signedCompleted && (
                   <div
                     id="signature-modal-overlay"
                     style={{
@@ -1685,7 +2034,7 @@ export default function SouscriptionNouveauFlux({
                           <strong>Forfait :</strong> {packLabel}
                         </p>
                         <p style={{ fontSize: "0.85rem", color: "#64748b", marginBottom: 6 }}>
-                          <strong>Montant :</strong> {fmtFCFA(total)} FCFA
+                          <strong>Montant :</strong> {fmtFCFA(total)}
                         </p>
                         <p style={{ fontSize: "0.85rem", color: "#64748b", marginBottom: 6 }}>
                           <strong>Client :</strong> {form.nomComplet || "—"}
@@ -1793,7 +2142,7 @@ export default function SouscriptionNouveauFlux({
                           <strong>Forfait :</strong> {packLabel}
                         </p>
                         <p style={{ fontSize: "0.85rem", color: "#64748b", marginBottom: 6 }}>
-                          <strong>Montant :</strong> {fmtFCFA(total)} FCFA
+                          <strong>Montant :</strong> {fmtFCFA(total)}
                         </p>
                         <p style={{ fontSize: "0.85rem", color: "#64748b", marginBottom: 6 }}>
                           <strong>Client :</strong> {form.nomComplet || "—"}
@@ -1884,7 +2233,7 @@ export default function SouscriptionNouveauFlux({
                                 disabled={loading || !phone || !operator}
                                 className="btn btn-primary btn-block"
                               >
-                                {loading ? "Paiement en cours..." : `Payer ${fmtFCFA(total)} FCFA`}
+                                {loading ? "Paiement en cours..." : `Payer ${fmtFCFA(total)}`}
                               </button>
                             </form>
                           )}
@@ -2205,7 +2554,7 @@ export default function SouscriptionNouveauFlux({
                     <div className="bg-gray-50 p-4 rounded border border-gray-200 inline-block">
                       <p className="text-sm text-gray-700">
                         Forfait : <strong>{packLabel}</strong><br />
-                        Montant : <strong>{fmtFCFA(total)} FCFA</strong><br />
+                        Montant : <strong>{fmtFCFA(total)}</strong><br />
                         {hashSha256 && (<> <br /> Empreinte SHA-256 : <code className="text-xs break-all">{hashSha256}</code> </>)}
                       </p>
                     </div>

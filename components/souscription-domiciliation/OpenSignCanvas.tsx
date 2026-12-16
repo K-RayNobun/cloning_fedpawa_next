@@ -76,8 +76,13 @@ export default function OpenSignCanvas({
 
       ctx.lineTo(clientX - rect.left, clientY - rect.top);
       ctx.stroke();
+      // FIX : activer l'état "signature présente" dès le premier trace —
+      // setHasSignature(true) n'était jamais appelé : les boutons
+      // VALIDER LA SIGNATURE / Valider et signer restaient désactivés,
+      // la signature était donc impossible pour tout client.
+      if (!hasSignature) setHasSignature(true);
     },
-    [isDrawing, disabled]
+    [isDrawing, disabled, hasSignature]
   );
 
   const stopDrawing = useCallback(() => {

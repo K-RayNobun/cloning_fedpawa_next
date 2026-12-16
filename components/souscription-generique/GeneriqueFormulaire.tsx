@@ -522,6 +522,19 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
       skipNextSave.current = true;
       const merged: any = { ...emptyState(spec), ...d, options: [], files: {} };
       setForm(merged);
+      // FIX (fusion gemini) : le pack choisi sur la page tarif (?pack=...) doit
+      // gagner sur le pack du brouillon restauré — sinon l'utilisateur qui a
+      // cliqué BUSINESS se retrouve facturé le pack du brouillon précédent.
+      try {
+        const up = new URLSearchParams(window.location.search).get("pack");
+        if (up && spec.packDetails?.[up] && merged.pack !== up) {
+          setForm((prev: Record<string, any>) => ({
+            ...prev,
+            pack: up,
+            gamme: up.startsWith("national-") ? "nationale" : "internationale",
+          }));
+        }
+      } catch { /* ignoré */ }
       const nextStep =
         typeof d.step === "number" && d.step >= 1 && d.step <= TOTAL_STEPS ? d.step : 1;
       setStep(nextStep);
@@ -745,34 +758,10 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
     return s;
   }
 
-  // ---------- Validation fichier côté client (taille + MIME) ----------
-  const MAX_FILE_SIZE = 8 * 1024 * 1024; // 8 Mo
-
-  function validateFile(file: File, accept: string): string | null {
-    if (file.size > MAX_FILE_SIZE) {
-      return `Le fichier "${file.name}" est trop lourd (max 8 Mo).`;
-    }
-    const acceptTypes = accept
-      .split(",")
-      .map((t) => t.trim().toLowerCase())
-      .filter(Boolean);
-    if (acceptTypes.length === 0) return null;
-    const mime = file.type.toLowerCase();
-    const nameLower = file.name.toLowerCase();
-    const matches = acceptTypes.some((t) => {
-      if (t.startsWith(".")) {
-        return nameLower.endsWith(t);
-      }
-      if (t.endsWith("/*")) {
-        return mime.startsWith(t.slice(0, -1));
-      }
-      return mime === t;
-    });
-    if (!matches) {
-      return `Le fichier "${file.name}" n'a pas un type accepté (${accept}).`;
-    }
-    return null;
-  }
+  // Validation fichier : déplacée au niveau module (voir F27 en tête de
+  // fichier, fusion gemini) — la copie interne au composant est retirée
+  // (doublon, l'appel depuis DropzoneGen hors scope provoquait un
+  // ReferenceError 'validateFile is not defined' à l'upload KYC).
 
   function validateFinal(): string[] {
     const allErrs: string[] = [];
@@ -1049,8 +1038,8 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
         // Redirection vers le nouveau flux unifié (SouscriptionNouveauFlux)
         // avec token de restauration si disponible (reprise de session possible)
         const redirectUrl = restorationToken
-          ? `/souscription/signature-paiement?token=${restorationToken}&service=conseil-fiscal`
-          : '/souscription/signature-paiement?service=conseil-fiscal';
+          ? `/souscription/signature-paiement?token=${restorationToken}&service=${spec.serviceId}`
+          : `/souscription/signature-paiement?service=${spec.serviceId}`;
         const bloc7Msg = "DEBUG BLOCAGE 7 — REDIRECTION :\n" +
           "res.ok: " + res.ok + "\n" +
           "draftId: " + (draftId || 'AUCUN') + "\n" +
