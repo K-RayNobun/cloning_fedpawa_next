@@ -8,6 +8,7 @@
 // ============================================================
 import type { Metadata } from "next";
 import GeneriqueFormulaire from "@/components/souscription-generique/GeneriqueFormulaire";
+import GeneriqueGuarded from "@/components/souscription-generique/GeneriqueGuarded";
 import spec from "@/components/souscription-generique/specs/domiciliation.json";
 import { SITE_URL } from "@/lib/seo";
 
@@ -26,5 +27,9 @@ export const metadata: Metadata = {
 };
 
 export default function EnSouscriptionDomiciliationPage() {
-  return <GeneriqueFormulaire locale="fr" spec={spec as any} />;
+  return (
+    <GeneriqueGuarded locale="fr">
+      <GeneriqueFormulaire locale="fr" spec={spec as any} />
+    </GeneriqueGuarded>
+  );
 }
