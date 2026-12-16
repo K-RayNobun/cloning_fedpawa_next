@@ -43,3 +43,105 @@ Socle : `feat/alt-prod` (8bad5ae) — D1 respecté. Source de logique : `gemini_
 1. Environnement de test : backend Laravel + SQLite, frontend production (`next build && next start`), serveur e-mail :8090 (**code non trouvé dans les dépôts — non commité côté gemini** → question rapport), Playwright Python.
 2. Scénarios E2E : souscription domiciliation (5 étapes, KYC files cachés, noImmat décoché), e-mail → lien réécrit → page paiement dynamique, virement bancaire client+admin, signature OpenSign, newsletter, régression visuelle alt-prod.
 3. Chaque validation = 1 commit + push.
+
+## 5. Session 2026-12-16 — completude verifiee par git + fix D6 + kit E2E commite
+
+### 5.1 Verification du portage (fin de l'arbitrage : on ne reprend pas de zero)
+
+Portage **complete et audite** : feat/fusion = alt-prod (8bad5ae) + 5 commits
+(764caae, b8534d5, 79af6fd, 2d3bc79, 7b8d0ca). Les ecarts residuels fusion vs
+gemini sur le delta 18 fichiers ont ete examines un par un : tous intenTionnels.
+
+- `SouscriptionNouveauFlux.tsx` (+19 l.) : console.log de debug gemini retires volontairement ✓
+- `GeneriqueFormulaire.tsx` (~140 l.) : console.log [DRAFT]/[DEBUG-DIALOG] retires + verrou BUG-001 ajoute (fusion) ✓
+- `GeneriqueGuarded.tsx` (12 l.) : la fusion a EN PLUS la branche error F21 (API injoignable != absence de session) ✓
+- `Auth.tsx` : fusion garde le correctif a11y alt-prod `<button type="button">` au lieu de `<a href="#">` ✓
+- `PaiementDynamiqueClient.tsx`, `next.config.ts`, page `[token]`, `VirementsList.tsx` : identiques a gemini ✓
+- specs/*.json (2 l.) : placeholder telephone cosmetique (`6XX XX XX XX` alt-prod vs `6XX XXX XXX` gemini) ✓
+- artefacts gemini non portes (correct, D8) : `*.bak`, `*.tmp`, `components/test/*`, pages de test ✓
+- `feat/fusion_` (underscore) : **absente du remote** — point K.2 clos sans action.
+
+### 5.2 Fix D6 execute et fusionne (feu vert acte, vague 1 D.10/K.4)
+
+Backend `cloned_fedpawa_api` : branche `fix/d6-packs` push, puis merge sur master.
+- `3553a68` fix(D6) : `national-premium` 75000 -> **70000** ; ajout `international-premium => 175000`
+  (absent => prix 0 silencieux) ; **doublon de cle PHP** `'national-premium' => 75000` supprime dans
+  `SouscriptionController::PACKS_SERVER` (en PHP le dernier doublon l'emportait silencieusement — la
+  valeur reelle etait deja 70000, le doublon etait un piege) ; alias basic/pro depreces conserves ;
+  les TROIS grilles alignees (SouscriptionNouveauFluxController, SouscriptionController, PaymentLinkController::prixPourPack).
+- `2730963` test(D6) : `tests/Feature/D6PackGridTest.php` (protege le fix sans base de donnees) +
+  `database/seeders/E2eSeeder.php` (client/admin/nonce-verifie, idempotent, purge du throttle).
+- `b10ce26` merge sur master (push).
+
+Verifications reelles executees dans la session : test de coherence statique D6
+`e2e/check_prix.py` **vert** sur les deux depots (front 25000/45000/70000/50000/110000/175000
+== les 3 grilles serveur).
+
+### 5.3 Decouverte : newsletter (D7) — point CLOS
+
+Le composant Newsletter n'existe QUE sur `gemini_on_test` (`components/Newsletter.tsx`) et postait
+vers `/api/newsletter` : ni route Next, ni route Laravel nulle part (verifie par grep sur les 3
+branches). Section demo gemini vers un endpoint fantome. feat/fusion n'en garde que le CSS orphelin.
+**Rien a porter, rien a tester.** Le cas negatif « email duplique -> erreur propre » (vague 1, I) est
+sans objet. Dette cosmetique : retirer le CSS newsletter de globals.css un jour (ou implementer
+l'endpoint si le produit le veut).
+
+### 5.4 Routes API verifiees (grep routes/api.php, reponse N.3 arbitree)
+
+Nouveau flux (prefixe `/souscription`, auth:sanctum) : `GET /draft/restore`, `POST /draft`,
+`GET /{draftId}`, `GET /{draftId}/preview`, `PATCH /{draftId}/step`, `POST /{draftId}/approve`,
+`POST /{draftId}/payment-link`, `POST /{draftId}/pay`, `POST /{draftId}/payment-email`,
+`POST /{draftId}/paiement-virement/init`, `POST /{draftId}/paiement-virement/preuve`,
+`GET /{draftId}/paiement-virement/status`, `GET /{draftId}/resume`. Admin :
+`GET /admin/paiements-virements/en-attente`, `/{id}/detail`, `POST /{id}/valider`, `POST /{id}/rejeter`.
+Lien e-mail : `GET /payment/{token}`, `POST /payment/{token}/pay`.
+Dette cosmetique : le commentaire de section dit « Signature avant Paiement » — l'ordre reel est
+paiement -> signature (4461534, reponse L.8) : a corriger un jour, sans toucher aux routes.
+
+Admin : pas de colonne role/is_admin dans `users` — l'admin est identifie par la presence de
+l'email dans la table `admins` (AuthController:318) ; les fiches metier sont dans `clients`
+(nom, entreprise NOT NULL, role). Le seeder E2E en tient compte.
+
+### 5.5 Tests backend (M.9 arbitree par le code)
+
+La suite `tests/Feature` EXISTE (17 fichiers dont SouscriptionTunnelTest, PaymentWebhookTest,
+KycUploadTest, RegressionKycUploadSizeTest...) : `php artisan test` est requis avant chaque E2E
+en Phase 6 (gratuit, protège le fix D6 via D6PackGridTest).
+
+### 5.6 Kit E2E commite sur feat/fusion (décisions A.6/B.9/D.5/K.7)
+
+- `e2e/mail_sink/mail_sink.py` : sink SMTP + HTTP JSON multiplexes sur :8090, reecriture
+  `https://www.fedpawa.com` -> `http://127.0.0.1:3000` (meme origine que le front), liens exposes
+  a Playwright. **Teste a chaud dans la session** : mail SMTP reel capture, reecriture verifiee,
+  interface JSON repondante. Detection de protocole par fenetre d'attente 500 ms (un client SMTP
+  attend la banniere avant d'emettre).
+- `e2e/check_prix.py` : coherence D6 statique front vs 3 grilles serveur — **vert** (session).
+- `e2e/helpers.py`, `e2e/e2e_nominal.py`, `e2e/e2e_virement.py` : scenarios Playwright avec les
+  vrais selecteurs du code (Auth name=email/password, CTA « Proceder a la Signature » + verrou
+  « Envoi en cours… », MTN/Orange, input type=tel, VirementsList confirm()/prompt() natifs).
+  A executer en Phase 6 (environnement Laravel/Next requis).
+- `e2e/README.md` : protocole complet (env, .env, seeder, ordre M.3 amende, liste M.1, DoD).
+- `.gitignore` : `e2e/artifacts/` (K.7 : artefacts hors git).
+
+### 5.7 Decisions figees (vagues 1-2 de questions/réponses)
+
+D3/D6 : grille 25000/45000/70000 + 50000/110000/175000. K2 : feat/fusion unique.
+A6/B9/D5 : kit e2e + sink + test prix commits. M2 : rejeu integral requis avant tag.
+M3 : plan en 6 etapes + typecheck non-regressif + verif visuelle mi-parcours.
+M8 : critere de sortie = 2 runs verts consecutifs. M10 : blocage produit = pause+clarification,
+jamais de commit silencieux. N5 : pack inconnu = etape 1 + warning console ; assert prix D6
+dynamique au runtime. N7 : les 4 autres services = page + garde + etapes rendues + brouillon
+(pas de paiement complet). N9 : la signature Laravel couvre chemin+parametres, pas le host —
+premier point de controle du test e-mail (repli : mapping hosts). N10 : tag final `fusion-v1`,
+merge vers main sous controle utilisateur, branches gemini_on_test et feat/alt-prod conservees.
+
+### 5.8 Reste a faire (Phase 6 — rien d'autre)
+
+1. Environnement : backend (master >= b10ce26) + E2eSeeder + php artisan test ; sink :8090 ;
+   `next build && next start` :3000 (NEXT_PUBLIC_API_URL=http://127.0.0.1:8000 avant build).
+2. Executer e2e_nominal.py puis e2e_virement.py (les scripts existent, selecteurs reels).
+3. Verifications visuelles (liste M.1, §5.7) + verif theme navy sur PaiementDynamiqueClient (L9)
+   + test manuel mobile du trace tactile OpenSignCanvas (L10).
+4. Negatifs : lien de paiement expire (TTL 30 min, B.10), double validation admin (N6),
+   pack inconnu (N5), email de verification sur le compte nonce-verifie (N9).
+5. 2 runs verts consecutifs -> tag fusion-v1 -> merge main (controle utilisateur).
