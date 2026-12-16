@@ -170,24 +170,32 @@ Les 12 autres fichiers touchés par gemini ne sont **pas** touchés par alt-prod
 | D9 | ~~Réparer la corruption `[m`~~ → **ANNULÉ** : corruption inexistante (artefact d'outil). Aucune réparation syntaxique préalable. | §1.8 |
 | D10 | Virement bancaire (UI sous-étape 2.c, upload preuve, polling 10 s/15 s, reprise d'état, `VirementsList` admin authentifiée) : **préserver intégralement** | commits `5c8618a`, `a2e1115`, `8834ad1` |
 
-### 1.11 Table des matières du guide (chapitres à venir, un commit chacun)
+### 1.11 Table des matières du guide (COMPLET — un commit par chapitre)
 
-- **Chapitre 1** (le présent) : vue d'ensemble, méthode, cartographie, stratégie — *commité*.
-- **Chapitre 2** : les 45 commits de divergence un à un (11 gemini détaillés, 34 alt-prod
-  groupés par phases) et leur classification (socle / à ré-injecter / obsolète).
-- **Chapitre 3** : matrice des pages — 10 pages gemini-only vs 16 pages alt-prod-only, pages
-  communes à vigilance, arbitrages (test, profils `[slug]` vs `[profil]`, `client/`, dashboards EN/FR).
-- **Chapitre 4** : composants — 27 gemini-only vs 20 alt-prod-only, communs divergents, kit UI.
-- **Chapitre 5** : `lib/`, `content/`, i18n, styles, `next.config.ts` complet, SEO/sitemap.
-- **Chapitre 6** : flux de données & contrats API (croisement front × backend, endpoints morts,
-  garde auth, routes virement) — section backend conditionnelle si divergence de contrat détectée.
-- **Chapitre 7** : plan de fusion fichier par fichier (prises, ajouts, 6 fusions manuelles champ
-  par champ, purges) avec table de décision consolidée.
-- **Chapitre 8** : procédure d'exécution pas à pas (branche cible, ordre, commandes, journal Git
-  attendu).
-- **Chapitre 9** : recette E2E et critères d'acceptation (incluant la connaissance opérationnelle
-  de tests : mode production uniquement, Playwright, serveur e-mail de test, pièges connus).
-- **Annexes** : inventaires bruts (pages, composants, lib) par branche.
+- **Chapitre 1** (le présent, `docs/GUIDE_FUSION.md`) : vue d'ensemble, méthode, cartographie,
+  stratégie.
+- **Chapitre 2** (`docs/chapitres/chapitre-02-commits.md`) : les 45 commits de divergence un à un
+  (11 gemini détaillés, 34 alt-prod groupés par phases) et leur classification
+  (socle / prise / fusion / purge).
+- **Chapitre 3** (`docs/chapitres/chapitre-03-pages.md`) : matrice des pages — 10 gemini-only vs
+  16 alt-prod-only, 78 communes (55 différentes, 23 identiques), arbitrages.
+- **Chapitre 4** (`docs/chapitres/chapitre-04-composants.md`) : composants — 27 gemini-only,
+  20 alt-prod-only, 121 communs dont 31 différents (4 conflits + 2 prises + 25 alt-seul),
+  contre-vérification d'imports.
+- **Chapitre 5** (`docs/chapitres/chapitre-05-lib-styles-config.md`) : `lib/` (api.ts et
+  auth.ts identiques), `content/`, i18n, styles, `next.config.ts` (prise gemini entière), SEO.
+- **Chapitre 6** (`docs/chapitres/chapitre-06-api-contrats.md`) : contrats API vérifiés dans
+  `routes/api.php` (souscription, paiement e-mail, virement, admin, webhooks), point P2/resume,
+  aucune modification backend requise.
+- **Chapitre 7** (`docs/chapitres/chapitre-07-plan-fusion.md`) : plan de fusion fichier par
+  fichier — 4 ajouts, 8 prises, 6 fusions manuelles, purges, 7 contre-vérifications.
+- **Chapitre 8** (`docs/chapitres/chapitre-08-procedure.md`) : procédure d'exécution pas à pas
+  (worktrees, commits unitaires, build production, journal Git attendu).
+- **Chapitre 9** (`docs/chapitres/chapitre-09-recette.md`) : recette E2E — 17 scénarios,
+  connaissance opérationnelle de tests (mode production, Playwright, serveur e-mail :8090,
+  pièges), critères d'acceptation, points ouverts O1–O4.
+- **Annexe A** (`docs/chapitres/annexe-inventaires.md`) : inventaires bruts + verdict
+  consolidé sur les décisions D1–D10 de l'audit externe (D9 annulé).
 
 ### 1.12 Synthèse du chapitre
 
