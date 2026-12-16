@@ -4,6 +4,7 @@
 // ============================================================
 import type { Metadata } from "next";
 import GeneriqueFormulaire from "@/components/souscription-generique/GeneriqueFormulaire";
+import GeneriqueGuarded from "@/components/souscription-generique/GeneriqueGuarded";
 import spec from "@/components/souscription-generique/specs/contrats.json";
 import { getDictionary } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/routes";
@@ -24,5 +25,9 @@ export const metadata: Metadata = {
 };
 
 export default function SouscriptionContratsPage() {
-  return <GeneriqueFormulaire locale="fr" spec={spec as any} />;
+  return (
+    <GeneriqueGuarded locale="fr">
+      <GeneriqueFormulaire locale="fr" spec={spec as any} />
+    </GeneriqueGuarded>
+  );
 }

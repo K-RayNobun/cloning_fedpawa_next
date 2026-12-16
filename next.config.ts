@@ -40,7 +40,7 @@ const csp = [
   "img-src 'self' data: blob:",
   // Prod : API same-origin derrière le reverse proxy.
   // Si NEXT_PUBLIC_API_URL est vide ou local, on n'ajoute rien au connect-src (same-origin suffit).
-  `connect-src 'self'${apiOrigin.includes("localhost") || !apiOrigin ? "" : ` ${apiOrigin}`}`,
+  `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ""}`,
   // Aperçu PDF du contrat à signer : iframe sur blob: (fetch authentifié Bearer).
   "frame-src 'self' blob:",
   "object-src 'none'",
@@ -70,14 +70,10 @@ const nextConfig: NextConfig = {
     }
     return [
       { source: "/paiement-conseil-fiscal", destination: "/paiement-conseil-fiscal.html" },
-      {
-        source: "/souscription-nouveau-flux/paiement/:token*",
-        destination: "/souscription-nouveau-flux/paiement/[token]",
-      },
-      {
-        source: "/souscription-nouveau-flux/signature/:token*",
-        destination: "/souscription-nouveau-flux/signature/[token]",
-      },
+      // FIX : les rewrites /souscription-nouveau-flux/{paiement,signature}/:token*
+      // réécrivaient vers "/[token]" LITTÉRAL — la page dynamique recevait
+      // params.token="[token]" et le lien e-mail était toujours "invalide".
+      // Les vraies routes dynamiques existent désormais : plus de rewrite.
     ];
   },
   // 404 globale brandée — nécessaire avec les layouts racines

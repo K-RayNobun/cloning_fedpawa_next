@@ -5,6 +5,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { apiAuthGet, apiAuthPost } from "@/lib/auth";
+import { API_BASE_URL } from "@/lib/api";
 import type { Locale } from "@/lib/i18n";
 
 interface Virement {
@@ -58,16 +60,11 @@ export default function VirementsList({ locale }: { locale: Locale }) {
   const fetchVirements = async () => {
     try {
       setLoading(true);
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "https://www.fedpawa.com"}/api/v1/admin/paiements-virements/en-attente`,
-        {
-          headers: {
-            Accept: "application/json",
-          },
-        }
+      // apiAuthGet ajoute l'en-tête Authorization: Bearer (obligatoire : la
+      // route admin est protégée par auth:sanctum + ResolveAdminToken).
+      const data = await apiAuthGet<{ virements: Virement[] }>(
+        "/api/v1/admin/paiements-virements/en-attente"
       );
-      if (!res.ok) throw new Error("Erreur lors du chargement");
-      const data = await res.json();
       setVirements(data.virements || []);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erreur inconnue");
@@ -90,17 +87,9 @@ export default function VirementsList({ locale }: { locale: Locale }) {
     interval = setInterval(async () => {
       attempts++;
       try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL || 'https://www.fedpawa.com'}/api/v1/admin/paiements-virements/en-attente`,
-          {
-            headers: {
-              Accept: 'application/json',
-              // Authorization is handled by the admin middleware on the backend
-            },
-          }
+        const data = await apiAuthGet<{ virements: Virement[] }>(
+          "/api/v1/admin/paiements-virements/en-attente"
         );
-        if (!res.ok) return;
-        const data = await res.json();
         setVirements(data.virements || []);
       } catch (err) {
         console.error('Erreur polling virements admin:', err);
@@ -242,23 +231,23 @@ function VirementDetail({
   onRefresh,
 }: VirementDetailProps) {
   const [isProcessing, setIsProcessing] = useState(false);
-  const [proofUrl, setProofUrl] = useState<string | null>(null);
+
+  // URL de la preuve dérivée du rendu (pas de setState pendant le rendu :
+  // l'ancien code appelait setProofUrl(...) dans le corps du composant,
+  // ce qui provoquait une boucle de rendu React 19).
+  const preuveUrl = virement.preuve_path
+    ? `${API_BASE_URL.replace(/\/+$/, "")}/storage/${virement.preuve_path}`
+    : null;
 
   const handleValider = async () => {
     if (!confirm("Valider ce virement ?")) return;
     setIsProcessing(true);
     try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "https://www.fedpawa.com"}/api/v1/admin/paiements-virements/${id}/valider`,
-        {
-          method: "POST",
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-          },
-        }
+      const res = await apiAuthPost(
+        `/api/v1/admin/paiements-virements/${id}/valider`,
+        {}
       );
-      if (!res.ok) throw new Error("Erreur lors de la validation");
+      if (!res) throw new Error("Erreur lors de la validation");
       onRefresh();
       onClose();
     } catch (e) {
@@ -276,18 +265,11 @@ function VirementDetail({
     }
     setIsProcessing(true);
     try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "https://www.fedpawa.com"}/api/v1/admin/paiements-virements/${id}/rejeter`,
-        {
-          method: "POST",
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ motif_rejet: motif.trim() }),
-        }
+      const res = await apiAuthPost<{ status: string; message?: string }>(
+        `/api/v1/admin/paiements-virements/${id}/rejeter`,
+        { motif_rejet: motif.trim() }
       );
-      if (!res.ok) throw new Error("Erreur lors du rejet");
+      if (!res) throw new Error("Erreur lors du rejet");
       onRefresh();
       onClose();
     } catch (e) {
@@ -296,12 +278,6 @@ function VirementDetail({
       setIsProcessing(false);
     }
   };
-
-  if (virement.preuve_path) {
-    setProofUrl(
-      `${process.env.NEXT_PUBLIC_API_URL || "https://www.fedpawa.com"}/storage/${virement.preuve_path}`
-    );
-  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -346,10 +322,10 @@ function VirementDetail({
               <h4 className="text-sm font-semibold text-gray-600 uppercase tracking-wider mb-2">
                 Preuve de virement
               </h4>
-              {proofUrl ? (
+              {preuveUrl ? (
                 <div className="border border-gray-200 rounded-lg p-4 max-w-full">
                   <a
-                    href={proofUrl}
+                    href={preuveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="block text-blue-600 text-sm underline hover:text-blue-800"
