@@ -19,7 +19,7 @@ import "./SouscriptionNouveauFlux.css";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { apiAuthGet, apiAuthPost, apiAuthPostForm, authHeaders, fetchMe } from "@/lib/auth";
+import { apiAuthGet, apiAuthPost, apiAuthPatch, apiAuthPostForm, authHeaders, fetchMe } from "@/lib/auth";
 import { API_BASE_URL, ApiError, apiPost } from "@/lib/api";
 import { resolveFormError, ErrorContext } from "@/lib/form-errors";
 import { emailNonVerifieMessage, isEmailNonVerifieError } from "@/lib/verification";
@@ -248,14 +248,24 @@ export default function SouscriptionNouveauFlux({
   const saveStep = useCallback(async (nextStep: Step) => {
     if (!draftId) return;
     try {
-      await apiAuthPost<{ status: string; current_step: string }>(
+      // BUG-007 : la route backend est PATCH (routes/api.php:294) — un POST renvoyait 405
+      // et l'étape n'était jamais persistée (reprise après reconnexion impropre).
+      // BUG-012 : l'enum backend est in:formulaire,preview,sign,pay,success — le front
+      // nomme l'étape "payment" ; on mappe payment -> pay (sinon 422 silencieux).
+      await apiAuthPatch<{ status: string; current_step: string }>(
         `/api/v1/souscription/${draftId}/step`,
-        { current_step: nextStep }
+        { current_step: nextStep === "payment" ? "pay" : nextStep }
       );
     } catch {
       /* échec silencieux : l'étape reste appliquée côté front */
     }
   }, [draftId]);
+
+  // BUG-013 : garde de restauration par ref (pas de state) — un state dans les
+  // deps faisait annuler la réponse 200 par le cleanup pendant le fetch, et le
+  // fallback localStorage posait draftId avant l'arrivée du token asynchrone,
+  // empêchant définitivement le restore par lien e-mail.
+  const restoreStartedRef = useRef(false);
 
   const otpTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -294,7 +304,8 @@ export default function SouscriptionNouveauFlux({
 
     (async () => {
       // 1. Priorité : token de restauration dans l'URL (lien envoyé par email/SMS)
-      if (urlToken && !draftId && !restoring) {
+      if (urlToken && !draftId && !restoreStartedRef.current) {
+        restoreStartedRef.current = true; // BUG-013 : garde par ref, une seule tentative
         setRestoring(true);
         try {
           const d = await apiAuthGet<Draft>(
@@ -342,7 +353,7 @@ export default function SouscriptionNouveauFlux({
     return () => {
       cancelled = true;
     };
-  }, [urlToken, draftId, restoring]);
+  }, [urlToken, draftId]); // BUG-013 : restoring retiré des deps (garde par ref)
 
   // Charge les données du draft depuis l'API backend
   useEffect(() => {

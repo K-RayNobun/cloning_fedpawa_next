@@ -52,21 +52,35 @@ HTTP_TIMEOUT = 10
 class SinkState:
     """État partagé du sink : mails capturés (dans l'ordre de réception)."""
 
-    def __init__(self, artifacts: Path, domain: str, rewrite: str):
+    def __init__(self, artifacts: Path, domain: str, rewrite: str, api: str = "http://127.0.0.1:8000"):
         self.mails = []
         self.counter = 0
         self.artifacts = artifacts
         self.domain = domain
         self.rewrite = rewrite
+        self.api = api
 
     def rewrite_links(self, body: str):
-        """Réécrit https://{domain}/... -> {rewrite}/... et retourne (corps, liens)."""
+        """Réécrit https://{domain}/... -> origine locale, route-aware (BUG-009).
+
+        En production, le serveur route :
+          /payment/* et /api/*  -> Laravel (page Blade de paiement, endpoints)
+          tout le reste          -> Next.js (front)
+        Le sink miroir doit réécrire vers la MEME origine que la route cible,
+        sinon tout lien de paiement e-mail atterrissait sur le front Next qui
+        n'a pas de route /payment -> 404 en recette.
+        """
         motif = re.compile(rf"(https?://{re.escape(self.domain)}/[^\s\"'<>)]+)")
         liens = []
 
         def remp(m):
             url = unquote(m.group(1))
-            cible = self.rewrite + url.split(self.domain, 1)[1]
+            chemin = url.split(self.domain, 1)[1]
+            # BUG-009 : réécriture route-aware /payment/* et /api/* -> API Laravel
+            if chemin.startswith("/payment/") or chemin.startswith("/api/"):
+                cible = self.api + chemin
+            else:
+                cible = self.rewrite + chemin
             liens.append(cible)
             return cible
 
@@ -297,11 +311,12 @@ async def main():
     parseur = argparse.ArgumentParser(description="Sink SMTP + HTTP JSON :8090 (mission fusion FEDPAWA)")
     parseur.add_argument("--port", type=int, default=8090)
     parseur.add_argument("--rewrite", default="http://127.0.0.1:3000", help="origine exacte du front next start")
+    parseur.add_argument("--api", default="http://127.0.0.1:8000", help="origine de l'API Laravel (routes /payment/*, /api/* — BUG-009)")
     parseur.add_argument("--domain", default="www.fedpawa.com", help="domaine de production à réécrire")
     parseur.add_argument("--artifacts", default="e2e/artifacts", help="dossier d'archivage des .eml (gitigné)")
     args = parseur.parse_args()
 
-    etat = SinkState(Path(args.artifacts), args.domain, args.rewrite)
+    etat = SinkState(Path(args.artifacts), args.domain, args.rewrite, args.api)
 
     serveur = await asyncio.start_server(lambda r, w: multiplexer(r, w, etat), "127.0.0.1", args.port)
     print(f"[sink] ecoute sur 127.0.0.1:{args.port} — SMTP (Laravel) et HTTP JSON (Playwright) multiplexes", flush=True)

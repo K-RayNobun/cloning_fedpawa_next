@@ -1092,7 +1092,15 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
         verif.requestGate();
         return;
       }
-      setApiError("Erreur réseau lors de la soumission");
+      // BUG-004 : un 422 métier (err.status > 0) n'est PAS une erreur réseau —
+      // afficher le message réel du serveur (ex. « The nationalite field is required. »)
+      // pour que l'utilisateur sache quel champ corriger. « Erreur réseau » est
+      // réservé au transport (err.status === 0 / ApiError sans statut HTTP).
+      if (err && typeof err === "object" && "status" in err && (err as any).status > 0 && (err as any).message) {
+        setApiError((err as any).message);
+      } else {
+        setApiError("Erreur réseau lors de la soumission");
+      }
     }
     } finally {
       // BUG-001 : libère le verrou quoi qu'il arrive (le succès redirige

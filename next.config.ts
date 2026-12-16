@@ -42,7 +42,9 @@ const csp = [
   // Si NEXT_PUBLIC_API_URL est vide ou local, on n'ajoute rien au connect-src (same-origin suffit).
   `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ""}`,
   // Aperçu PDF du contrat à signer : iframe sur blob: (fetch authentifié Bearer).
-  "frame-src 'self' blob:",
+  // BUG-015 : la carte Google Maps de /contact est une iframe google.com —
+  // sans cette origine, la carte est absente + erreur console CSP sur /contact.
+  "frame-src 'self' blob: https://www.google.com https://maps.google.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
