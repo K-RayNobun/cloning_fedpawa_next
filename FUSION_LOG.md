@@ -145,3 +145,19 @@ merge vers main sous controle utilisateur, branches gemini_on_test et feat/alt-p
 4. Negatifs : lien de paiement expire (TTL 30 min, B.10), double validation admin (N6),
    pack inconnu (N5), email de verification sur le compte nonce-verifie (N9).
 5. 2 runs verts consecutifs -> tag fusion-v1 -> merge main (controle utilisateur).
+
+### 5.9 Tests reels executes dans la session (build + runtime)
+
+- `npm run typecheck` : **145 erreurs** — le chiffre exact du socle preexistant cite par l'agent
+  (amendement M.3-a). **Zero erreur dans les fichiers portes** (SouscriptionNouveauFlux,
+  GeneriqueFormulaire, GeneriqueGuarded, PaiementDynamiqueClient, OpenSignCanvas, VirementsList,
+  Auth). Critere « aucune nouvelle erreur » : **vert**.
+- `npm run build` (production) : **succes** — BUILD_ID genere, routes souscription + [token]
+  preRendues, pages EN incluses.
+- `next start :3000` : GET / -> 200, /souscription-domiciliation -> 200,
+  /en/souscription/domiciliation -> 200, /souscription-nouveau-flux/paiement/[token] -> 200,
+  /nos-services -> 200.
+- `e2e/check_prix.py` : vert (front == 3 grilles serveur == grille D6).
+- `mail_sink.py` : mail SMTP reel capture + reecriture du lien verifiee + interface JSON repondante.
+- Non executable ici (PHP absent du bac a sable) : `php artisan test` — requis en Phase 6 avec
+  D6PackGridTest.
