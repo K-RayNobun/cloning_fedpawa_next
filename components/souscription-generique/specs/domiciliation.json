@@ -215,7 +215,7 @@
           "type": "tel",
           "placeholder": "+237 6XX XX XX XX",
           "required": true,
-          "pattern": "^\\+?[0-9\\s]{9,16}$",
+          "pattern": "^\\+?[0-9\\s]{8,20}",
           "errorRequired": "Le téléphone est requis",
           "errorPattern": "Téléphone invalide",
           "hint": "Numéro joignable sur WhatsApp"

@@ -68,7 +68,7 @@
       "description": "Fournissez vos coordonnées pour le suivi de votre dossier.",
       "fields": [
         { "name": "email", "label": "Adresse e-mail", "type": "email", "placeholder": "vous@entreprise.com", "required": true, "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", "errorRequired": "L'email est requis", "errorPattern": "Email invalide" },
-        { "name": "telephone", "label": "Téléphone principal", "type": "tel", "placeholder": "+237 6XX XX XX XX", "required": true, "pattern": "^\\+?[0-9\\s]{9,16}$", "errorRequired": "Le téléphone est requis", "errorPattern": "Téléphone invalide" },
+        { "name": "telephone", "label": "Téléphone principal", "type": "tel", "placeholder": "+237 6XX XX XX XX", "required": true, "pattern": "^\\+?[0-9\\s]{8,20}", "errorRequired": "Le téléphone est requis", "errorPattern": "Téléphone invalide" },
         { "name": "adresse", "label": "Adresse de résidence / Siège actuel", "type": "text", "placeholder": "Exemple : Immeuble X, Quartier Y, Douala", "required": true, "errorRequired": "L'adresse est requise" },
         { "name": "ville", "label": "Ville", "type": "text", "placeholder": "Douala", "required": true, "errorRequired": "La ville est requise" },
         { "name": "pays", "label": "Pays", "type": "select", "placeholder": "", "required": true, "errorRequired": "Le pays est requis", "options": [ "Cameroun", "France", "Belgique", "Suisse", "Canada", "Autre" ], "default": "Cameroun" }
