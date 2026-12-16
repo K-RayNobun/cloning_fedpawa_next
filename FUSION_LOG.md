@@ -180,3 +180,28 @@ Re-appliquees, verifiees, poussees :
 W1-W9, registre F1-F30 + BUG-001..015, decisions, protocole de reproduction. Pre-requis M.8
 atteint (2 runs verts consecutifs) : tag fusion-v1 et merge main restent sous controle
 utilisateur (N.10).
+
+## 7. Session 2026-12-17 — recette utilisateur : 4 corrections + durcissement responsive
+
+Retours utilisateur sur le site en ligne, corriges et verifies par reproduction locale
+(build production `next build` + `next start` :3000, API simulee CORS credentielee,
+Playwright chromium — captures dans `work/audit-shots/`) :
+
+1. **Espace client vide (header/footer seuls)** — reproduit : `useAuthGuard` passait en
+   `denied` + rendu `null` des que l'API etait injoignable. Correction : nouveau statut
+   `error` (status 0) dans `useAuthGuard.ts`, carte « Espace client indisponible » visible
+   avec bouton Reessayer + lien support dans `Guarded.tsx`. Commit `8fff8f1`.
+2. **Section CTA finale de l'accueil mal positionnee/resserree** — cause : aucun CSS
+   n'existait pour `.cta-section`. Correction : styles alignes sur `.cta-band` (fond navy
+   degrade, filet or, padding 88px/64px mobile, contenu centre). Commit `20111e8`.
+3. **Deux modes de l'espace client** — client sans souscription : seuls Tableau de bord,
+   Mon profil, Parametres, Deconnexion operatifs ; 7 onglets verrouillent avec modale
+   « Onglet verrouille » + lien vers /nos-services (cadenas sidebar + chips mobiles).
+   Client avec abonnement actif OU anterieur (`subscription` ou `pastSubscriptions`) :
+   tous les onglets operatifs. Echec API → pas de sur-blocage. Commits `8fff8f1`.
+4. **Responsiveness** — scan Playwright 320/360/390px sur 35 routes : 0px de debordement
+   partout ; garde-fous defensifs ajoutes (overflow-x clip sans casser le sticky, tableaux
+   scrollables, coupure des mots longs). Commit `f051413`.
+
+Verification finale : rebuild production + rerun complet vert (modes new/sub, modale, CTA
+88px navy, 0px overflow sur /, /nos-services, /domiciliation, /espace-client).
