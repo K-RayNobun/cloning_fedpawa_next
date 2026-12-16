@@ -3593,3 +3593,39 @@ html[data-theme="navy"] button.switch-link { color: var(--color-gold); border-bo
 button.back-link { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; font: inherit; display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600; color: var(--color-text-muted); }
 button.back-link:hover { color: var(--color-primary); }
 button#resendLink { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+
+/* ============================================================
+   Recette 2026-12 — espace client à deux modes :
+   onglets verrouillés (client sans souscription) + modale.
+   ============================================================ */
+.db-nav-item.locked { opacity: 0.55; cursor: not-allowed; }
+.db-nav-item.locked:hover { background: transparent; }
+.db-nav-lock { width: 14px; height: 14px; margin-left: auto; flex-shrink: 0; opacity: 0.8; }
+.db-tab-chip.locked { opacity: 0.55; cursor: not-allowed; }
+
+.ec-lock-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: rgba(10, 16, 32, 0.62);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.ec-lock-modal {
+  background: #fff;
+  color: #1c2434;
+  max-width: 440px;
+  width: 100%;
+  border-radius: 14px;
+  padding: 32px 28px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  border-top: 4px solid #D4AF37;
+}
+.ec-lock-modal svg { width: 40px; height: 40px; color: #D4AF37; margin-bottom: 14px; }
+.ec-lock-modal h3 { font-size: 1.25rem; margin: 0 0 10px; }
+.ec-lock-modal p { color: #55607a; line-height: 1.6; margin: 0 0 22px; }
+.ec-lock-modal-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }

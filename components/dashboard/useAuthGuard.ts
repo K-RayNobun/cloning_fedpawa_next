@@ -16,7 +16,7 @@ import { fetchMe, type UserRole } from "@/lib/auth";
 import { routesFor } from "@/lib/routes";
 import type { Locale } from "@/lib/i18n";
 
-export type GuardStatus = "checking" | "denied" | "allowed";
+export type GuardStatus = "checking" | "denied" | "allowed" | "error";
 
 export interface GuardResult {
   status: GuardStatus;
@@ -76,11 +76,17 @@ export function useAuthGuard(
         const role = me.authenticated ? (me.role ?? "client") : null;
         if (!cancelled) apply(role);
       })
-      .catch(() => {
-        // Dégradation gracieuse de l'affichage : la page se rend même
-        // pendant la vérification. Mais si l'API est injoignable, on ne
-        // peut pas vérifier le rôle → accès bloqué par sécurité.
-        if (!cancelled) setResult({ status: "denied", role: null });
+      .catch((err: Error & { status?: number }) => {
+        // API injoignable (status 0 / réseau) : on ne peut pas vérifier le
+        // rôle. Statut "error" — le composant gardé affiche une carte
+        // d'erreur VISIBLE au lieu d'une page blanche (recette 2026-12 :
+        // l'espace client ne montrait que le header et le footer).
+        // Un 401/403 (API vivante mais refus) reste une redirection denied.
+        const status = err?.status ?? 0;
+        if (!cancelled) {
+          if (status === 0) setResult({ status: "error", role: null });
+          else setResult({ status: "denied", role: null });
+        }
       });
 
     return () => {

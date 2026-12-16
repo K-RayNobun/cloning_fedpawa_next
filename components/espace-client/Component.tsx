@@ -139,10 +139,52 @@ const TAB_TO_NOTIF_TYPE: Partial<Record<TabId, string>> = {
   support: "ticket",
 };
 
+// Onglets verrouillés pour un client n'ayant JAMAIS souscrit à un service.
+// Débloqués (dashboard, profil, paramètres, déconnexion) restent accessibles.
+const LOCKED_TABS: readonly TabId[] = [
+  "abonnement",
+  "factures",
+  "contrats",
+  "documents",
+  "courriers",
+  "publications",
+  "support",
+];
+
 export default function EspaceClient({ locale = "fr" }: EspaceClientProps) {
   const routes = routesFor(locale);
   const pathname = usePathname();
   const [activeTab, setActiveTab] = useState<TabId>("dashboard");
+
+  // Recette 2026-12 — deux modes de l'espace client :
+  // 1. Client n'ayant jamais souscrit → seuls Tableau de bord, Mon profil,
+  //    Paramètres et Déconnexion sont opératifs ; les autres onglets ouvrent
+  //    une modale d'incitation + lien vers Nos services.
+  // 2. Client ayant souscrit (abonnement ACTIF ou ANTÉRIEUR — un client qui
+  //    n'a plus souscrit ce mois-ci garde l'accès à tous ses onglets).
+  // Le statut vient d'un seul GET /api/v1/dashboard. Échec API → tous les
+  // onglets restants ouverts (pas de sur-blocage en cas d'indisponibilité).
+  const gate = useDashboardData(0);
+  const everSubscribed = gate.data
+    ? !!gate.data.subscription || (gate.data.pastSubscriptions?.length ?? 0) > 0
+    : true; // API indisponible → pas de blocage supplémentaire
+  const [lockedModalOpen, setLockedModalOpen] = useState<TabId | null>(null);
+  const lockedModalLabel =
+    (Object.entries(TAB_LABELS) as [TabId, string][]).find(
+      ([id]) => id === lockedModalOpen,
+    )?.[1] ?? "Cet onglet";
+
+  const handleSwitch = useCallback(
+    (tab: TabId) => {
+      if (LOCKED_TABS.includes(tab) && !everSubscribed) {
+        setLockedModalOpen(tab);
+        return;
+      }
+      setActiveTab(tab);
+    },
+    [everSubscribed],
+  );
+
   void routes;
 
   // ?tab=… : ouvre directement l'onglet demandé (ex. ?tab=courriers
@@ -169,16 +211,16 @@ export default function EspaceClient({ locale = "fr" }: EspaceClientProps) {
       <div className="db-layout">
         <aside className="db-sidebar">
           <nav className="db-nav">
-            <TabButton tab="dashboard" label="Tableau de bord" activeTab={activeTab} onSwitch={setActiveTab}>
+            <TabButton tab="dashboard" label="Tableau de bord" activeTab={activeTab} onSwitch={handleSwitch}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
             </TabButton>
-            <TabButton tab="abonnement" label="Mon abonnement" activeTab={activeTab} onSwitch={setActiveTab}>
+            <TabButton tab="abonnement" label="Mon abonnement" activeTab={activeTab} onSwitch={handleSwitch} everSubscribed={everSubscribed}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
             </TabButton>
-            <TabButton tab="factures" label="Mes factures" activeTab={activeTab} onSwitch={setActiveTab}>
+            <TabButton tab="factures" label="Mes factures" activeTab={activeTab} onSwitch={handleSwitch} everSubscribed={everSubscribed}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
             </TabButton>
-            <TabButton tab="contrats" label="Mes contrats" activeTab={activeTab} onSwitch={setActiveTab}>
+            <TabButton tab="contrats" label="Mes contrats" activeTab={activeTab} onSwitch={handleSwitch} everSubscribed={everSubscribed}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><path d="M12 18v-6" /><path d="M9 15h6" /></svg>
             </TabButton>
             {/* Signature électronique : masquée tant que l'interrupteur de mise en service
@@ -193,20 +235,20 @@ export default function EspaceClient({ locale = "fr" }: EspaceClientProps) {
                 Signer un contrat
               </Link>
             )}
-            <TabButton tab="documents" label="Mes documents (KYC)" activeTab={activeTab} onSwitch={setActiveTab}>
+            <TabButton tab="documents" label="Mes documents (KYC)" activeTab={activeTab} onSwitch={handleSwitch} everSubscribed={everSubscribed}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
             </TabButton>
-            <TabButton tab="courriers" label="Mes courriers" activeTab={activeTab} onSwitch={setActiveTab}>
+            <TabButton tab="courriers" label="Mes courriers" activeTab={activeTab} onSwitch={handleSwitch} everSubscribed={everSubscribed}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" /></svg>
             </TabButton>
             {/* Publications (lane PUBLICATION) : annonces officielles FEDPAWA */}
-            <TabButton tab="publications" label="Publications" activeTab={activeTab} onSwitch={setActiveTab}>
+            <TabButton tab="publications" label="Publications" activeTab={activeTab} onSwitch={handleSwitch} everSubscribed={everSubscribed}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><path d="M8 9h8" /><path d="M8 13h8" /><path d="M8 17h5" /></svg>
             </TabButton>
-            <TabButton tab="profil" label="Mon profil" activeTab={activeTab} onSwitch={setActiveTab}>
+            <TabButton tab="profil" label="Mon profil" activeTab={activeTab} onSwitch={handleSwitch}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
             </TabButton>
-            <TabButton tab="support" label="Support" activeTab={activeTab} onSwitch={setActiveTab}>
+            <TabButton tab="support" label="Support" activeTab={activeTab} onSwitch={handleSwitch} everSubscribed={everSubscribed}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
             </TabButton>
             {/* Paramètres (vague E) : notifications push + préférences par type */}
@@ -238,8 +280,8 @@ export default function EspaceClient({ locale = "fr" }: EspaceClientProps) {
             <button
               key={tab}
               type="button"
-              className={`db-tab-chip${activeTab === tab ? " active" : ""}`}
-              onClick={() => setActiveTab(tab)}
+              className={`db-tab-chip${activeTab === tab ? " active" : ""}${LOCKED_TABS.includes(tab) && !everSubscribed ? " locked" : ""}`}
+              onClick={() => handleSwitch(tab)}
             >
               {label}
             </button>
@@ -274,34 +316,108 @@ export default function EspaceClient({ locale = "fr" }: EspaceClientProps) {
           {activeTab === "support" && <TabSupport />}
         </main>
       </div>
+
+      {/* Modale « onglet verrouillé » (client n'ayant jamais souscrit). */}
+      {lockedModalOpen !== null && (
+        <div
+          className="ec-lock-modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Onglet verrouillé"
+          onClick={() => setLockedModalOpen(null)}
+        >
+          <div
+            className="ec-lock-modal"
+            onClick={(e) => e.stopPropagation()}
+            role="document"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <h3>Onglet verrouillé</h3>
+            <p>
+              {lockedModalLabel} sera débloqué dès que vous aurez souscrit à
+              un service FEDPAWA. Découvrez nos offres et choisissez celle qui
+              correspond à votre besoin.
+            </p>
+            <div className="ec-lock-modal-actions">
+              <Link
+                href={routes.nosServices}
+                className="btn btn-primary"
+                onClick={() => setLockedModalOpen(null)}
+              >
+                Voir nos services
+              </Link>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => setLockedModalOpen(null)}
+              >
+                Fermer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardUIProvider>
   );
 }
+
+const TAB_LABELS: Record<TabId, string> = {
+  dashboard: "Tableau de bord",
+  abonnement: "Mon abonnement",
+  factures: "Mes factures",
+  contrats: "Mes contrats",
+  documents: "Mes documents (KYC)",
+  courriers: "Mes courriers",
+  publications: "Publications",
+  profil: "Mon profil",
+  support: "Support",
+};
 
 function TabButton({
   tab,
   label,
   activeTab,
   onSwitch,
+  everSubscribed,
   children,
 }: {
   tab: TabId;
   label: string;
   activeTab: TabId;
   onSwitch: (tab: TabId) => void;
+  /** Non passé pour les onglets toujours accessibles (dashboard, profil). */
+  everSubscribed?: boolean;
   children: React.ReactNode;
 }) {
+  const locked = everSubscribed === false;
   return (
     <div
-      className={`db-nav-item${activeTab === tab ? " active" : ""}`}
+      className={`db-nav-item${activeTab === tab ? " active" : ""}${locked ? " locked" : ""}`}
       role="button"
       tabIndex={0}
+      aria-disabled={locked || undefined}
       onClick={() => onSwitch(tab)}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") onSwitch(tab);
       }}
     >
       {children} {label}
+      {locked && (
+        <svg
+          className="db-nav-lock"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          aria-hidden="true"
+        >
+          <rect x="3" y="11" width="18" height="11" rx="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+      )}
     </div>
   );
 }
