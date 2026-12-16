@@ -3647,3 +3647,14 @@ html, body { overflow-x: clip; }
 .db-main td, .db-main th { overflow-wrap: anywhere; word-break: break-word; }
 .db-main, .db-section, .overview-card, .db-welcome { overflow-wrap: anywhere; }
 pre, code, .lien-pdf, .url-longue { overflow-wrap: anywhere; word-break: break-word; white-space: pre-wrap; }
+
+/* Recette 2026-12 — interconnexion nos-services / services / souscription */
+.service-detail-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.souscription-back-link {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--color-gold, #D4AF37);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.souscription-back-link:hover { text-decoration: underline; color: #fff; }

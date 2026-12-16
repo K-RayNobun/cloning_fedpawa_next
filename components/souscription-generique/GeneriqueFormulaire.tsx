@@ -1201,6 +1201,22 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
             ) : (
               <>
                 <div className="step-header" style={{ marginBottom: 28 }}>
+                  {/* Interconnexion : retour à la page de présentation du service
+                      (recette utilisateur — chaînage nos-services ↔ service ↔ souscription). */}
+                  <Link
+                    href={
+                      {
+                        domiciliation: routes.domiciliation,
+                        "creation-entreprise": routes.creationEntreprise,
+                        "conseil-fiscal": routes.fiscalite,
+                        oapi: routes.oapi,
+                        contrats: routes.contrats,
+                      }[spec.serviceId] ?? routes.nosServices
+                    }
+                    className="souscription-back-link"
+                  >
+                    ← {locale === "en" ? "Back to the service page" : "Revoir la présentation du service"}
+                  </Link>
                   <h1 style={{ fontSize: "1.6rem", color: "var(--color-surface, #fff)" }}>
                     {spec.formTitle}
                   </h1>

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "./icons";
-import { routesFor, dedicatedServiceRoute } from "../lib/routes";
+import { routesFor, dedicatedServiceRoute, souscriptionHref } from "../lib/routes";
 
 // B2 + B3 + B5 de /nos-services : grille de services cliquables, onglets de la
 // carte active (transition 200 ms, sans rechargement), parcours « comment ça
@@ -91,6 +91,17 @@ export default function ServicesExplorer({ services, labels, locale = "fr" }) {
               >
                 {locale === "en" ? "Open the dedicated page" : "Voir la page dédiée"} <span aria-hidden="true">→</span>
               </Link>
+              {/* Interconnexion directe : souscription depuis /nos-services
+                  sans devoir passer par la page dédiée (recette utilisateur). */}
+              {dedicatedServiceRoute(routes, service.slug) &&
+                ["domiciliation", "creation", "fiscalite", "oapi", "contrats"].includes(service.slug) && (
+                <Link
+                  className="btn btn-primary"
+                  href={souscriptionHref(locale, service.slug)}
+                >
+                  {locale === "en" ? "Subscribe now" : "Souscrire à ce service"} <span aria-hidden="true">→</span>
+                </Link>
+              )}
             </div>
           )}
         </div>
