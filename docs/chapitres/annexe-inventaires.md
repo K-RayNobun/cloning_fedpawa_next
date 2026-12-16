@@ -178,12 +178,73 @@ SUIVI.md
 ## A.8 Styles gemini (arbitrage chap. 5 §5.3)
 
 ```
-styles/mobile-nav-override.css    [À VÉRIFIER : importé ou mort]
-styles/navigation-fixes.css       supprimé par alt-prod — ne pas restaurer
-complex.css (racine dépôt)        purger (doublon/mort)
+styles/mobile-nav-override.css    [À VÉRIFIER à l'exécution : grep d'import préalable à la purge]
+styles/navigation-fixes.css       supprimé par alt-prod — ne pas restaurer (nav ALT la remplace)
+complex.css (racine dépôt)        purger (ancien emplacement ; alt gère styles/complex.css)
 ```
 
-## A.9 Refus d'exécution de l'audit externe — résumé
+## A.9 Catalogues de packs mesurés (16/12/2026) — preuve D6
+
+**Spec alt-prod `domiciliation.json`** (catalogue ancien flux) :
+
+| Pack | Prix affiché | Présent dans `SouscriptionNouveauFluxController` (nouveau flux) ? |
+|---|---|---|
+| `national-basic` | 25 000 | **NON** |
+| `national-pro` | 45 000 | **NON** |
+| `national-premium` | 75 000 | **NON** (serveur : 70 000 sous un autre id) |
+| `international-basic` | 120 000 | **NON** |
+| `international-pro` | 200 000 | **NON** |
+
+**Spec gemini `domiciliation.json`** (= `SouscriptionNouveauFluxController::PACKS_SERVER`,
+lignes 29–34 du backend, vérifié ligne à ligne) :
+
+| Pack | Prix serveur |
+|---|---|
+| `national-essential` | 25 000 |
+| `national-business` | 45 000 |
+| `national-premium` | 70 000 |
+| `international-essential` | 50 000 |
+| `international-business` | 110 000 |
+| `international-premium` | 175 000 |
+
+**Spec `conseil-fiscal.json` (les deux branches)** vs `SouscriptionController::PACKS_SERVER` :
+
+| Spec | Serveur | Constat |
+|---|---|---|
+| `starter` 35 000 | `fiscalite-starter` 35 000 | id non préfixé → `?? 0.0` → devis (point ouvert O5) |
+| `pro` 65 000 | `fiscalite-pro` 65 000 | idem |
+| `premium` 120 000 | `fiscalite-premium` 120 000 | idem |
+| `corporate` 200 000 | `fiscalite-corporate` 200 000 | idem |
+
+## A.10 Empreintes mesurées des 6 fichiers en conflit (base → branche)
+
+| Fichier | base→gemini | base→alt | Méthode de fusion |
+|---|---|---|---|
+| `app/globals.css` | +29/−0 (dropdown) | +6/−0 (`@layer legacy`) | partir alt + bloc gemini |
+| `Auth.tsx` | +5/−2 (method=dialog) | +6/−12 (logs + a11y) | partir alt + 2 hunks gemini |
+| `souscription-domiciliation/page.tsx` | +1/−1 (description) | +1/−1 (canonical) | partir alt + 1 hunk gemini |
+| `SouscriptionNouveauFlux.tsx` | +378/−29 (virement) | −19 (logs) | partir gemini + purge 3 logs |
+| `GeneriqueFormulaire.tsx` | +61/−35 (packs/validateFile) | +34/−82 (F27 + logs + TS) | partir gemini + gardes alt + purge logs |
+| `specs/domiciliation.json` | +516/−45 (catalogue) | +1/−1 (placeholder) | partir gemini + 1 ligne alt |
+
+Convergences mesurées : `validateFile` **identique octet pour octet** des deux branches ;
+prop `onReject` sur `DropzoneGen` présente des deux côtés.
+
+## A.11 Contenu du bloc gemini `globals.css` (+29 lignes, à réinjecter en C1)
+
+Commentaire « FIX: menu déroulant "SERVICES" — sans ces règles le .dropdown-menu était en
+flux normal dans le header sticky (hauteur ~245px), recouvrait le contenu et rendait les
+boutons du haut de page inclickables » + règles : `.main-nav .nav-dropdown { position:
+relative }`, `.main-nav .dropdown-menu { display:none; position:absolute; top:100%; left:0;
+background: var(--color-bg-main); border: …; min-width:220px; padding:10px 0; z-index:1000;
+box-shadow: var(--shadow-card) }`, `.main-nav .dropdown-menu li a { … }`, hover, et
+`.nav-dropdown:hover/:focus-within .dropdown-menu { display:block }`.
+Compatibilité vérifiée : `.main-nav` et `.nav-dropdown` existent dans le `NavLinks.tsx`
+alt-prod. Les styles virement/sous-étape 2.c sont dans
+`components/souscription-domiciliation/SouscriptionNouveauFlux.css` (identique des deux
+branches — arrivé avec le socle, aucune action).
+
+## A.12 Verdict consolidé sur l'audit externe du 15/12 — résumé
 
 | Décision audit externe 15/12 | Verdict de ce guide |
 |---|---|
