@@ -1,4 +1,4 @@
-# GUIDE TECHNIQUE & PLAN DE FUSION FEDPAWA — SINGLE SOURCE OF TRUTH (v2, audit exécuté)
+# GUIDE TECHNIQUE & PLAN DE FUSION FEDPAWA — SINGLE SOURCE OF TRUTH (v3, étude par zones approfondie)
 
 > Branche cible à construire : `fusion/gemini-alt` (nom de travail) — socle structurel `feat/alt-prod`
 > + ré-injection fonctionnelle `gemini_on_test`, fichier par fichier.
@@ -6,6 +6,11 @@
 > Rédacteur : audit exécuté directement dans les clones locaux le 16/12/2026.
 > Ce guide REMPLACE l'audit externe « Guide Technique & Plan de Fusion » du 15/12/2026
 > sur le point D9 (corruption `[m`), réfuté par inspection d'octets (voir §1.8).
+> **v3** : étude approfondie par zone/page/composant — 55 pages communes caractérisées
+> une à une (chap. 3), 31 composants communs avec nature exacte des écarts et 27
+> gemini-only verdictés (chap. 4), hunks concrets pour les 6 fusions (chap. 7),
+> contrats API route par route avec preuves par lignes de code backend (chap. 6),
+> 20 scénarios de recette et 2 nouveaux points ouverts O5/O6 (chap. 9).
 
 ---
 
@@ -103,7 +108,7 @@ gemini porte plus de composants (composants d'administration/virement + kit UI l
 | Artifacts `.bak`/`.tmp` sous `components/souscription-*/` | présents (`SouscriptionNouveauFlux.tsx.bak/.tmp`, `GeneriqueFormulaire.adapter.bak`) | purgés | **Purger** (jamais copier) |
 | `components/test/` (VariantA-D, FormulaireVarianteA, MailComposeVariants) | présents | purgés | **Purger** |
 | Pages de test `app/(site)/test/`, `variations/`, `qui-sommes-nous-2/3/`, `app/test-loaders/` | présentes | purgées | **Purger** (détail chap. 3) |
-| `app/(site)/client/` | présent | absent | `[À VÉRIFIER]` — arbitrage chap. 3 : vérifier les liens entrants avant de purger |
+| `app/(site)/client/` | présent | absent | **Résolu** : `client/details/` existe des deux côtés, aucune page `client/page.tsx` n'existe nulle part (chap. 3 zone 8) |
 
 ### 1.8 CORRECTIF MAJEUR À L'AUDIT EXTERNE DU 15/12 : la « corruption `[m` » N'EXISTE PAS
 
@@ -164,7 +169,7 @@ Les 12 autres fichiers touchés par gemini ne sont **pas** touchés par alt-prod
 | D3 | **Interdiction du `git merge` naïf** : 6 conflits texte + pertes silencieuses dans les deux sens (prendre alt-prod entier = liens de paiement e-mail cassés + packs à 0 FCFA ; prendre gemini entier = perdre thème/i18n/SEO) | chap. 2 |
 | D4 | Lien de paiement e-mail : **logique gemini** (page dynamique `paiement/[token]` + suppression des rewrites) ; alt-prod conserve les rewrites vers une route inexistante → code mort pour tout client cliquant le lien e-mail | diff `next.config.ts` §2, inventaires §3 |
 | D5 | CSP `connect-src` : **toujours inclure l'origine API** (fix gemini `5e05d13`) ; alt-prod exclut localhost et bloque l'API en recette locale | diff `next.config.ts` |
-| D6 | Catalogue packs : **essential/business/premium aligné serveur** (25 000/45 000/70 000 et 50 000/110 000/175 000 FCFA) ; toute version basic/pro/premium produit des dossiers à 0 FCFA | commit `7f69fd7`, spec `domiciliation.json` |
+| D6 | Catalogue packs : **essential/business/premium aligné sur le catalogue du NOUVEAU flux** (`SouscriptionNouveauFluxController`, 25 000/45 000/70 000 et 50 000/110 000/175 000 FCFA) ; le catalogue alt-prod (`national-basic`…) répond à l'ancien flux uniquement → pack inconnu du nouveau flux = `prixServeur() ?? 0.0` = **devis 0 FCFA** | chap. 2 §2.5-7, chap. 6 §6.4, annexe A.9 |
 | D7 | Newsletter : suivre alt-prod (retrait documenté ; composant `components/Newsletter.tsx` absent d'alt-prod, présent côté gemini mais sans endpoint API) | chap. 4 |
 | D8 | Purge des pages/composants de test : suivre alt-prod (§1.7) | chap. 3 |
 | D9 | ~~Réparer la corruption `[m`~~ → **ANNULÉ** : corruption inexistante (artefact d'outil). Aucune réparation syntaxique préalable. | §1.8 |
@@ -174,34 +179,68 @@ Les 12 autres fichiers touchés par gemini ne sont **pas** touchés par alt-prod
 
 - **Chapitre 1** (le présent, `docs/GUIDE_FUSION.md`) : vue d'ensemble, méthode, cartographie,
   stratégie.
-- **Chapitre 2** (`docs/chapitres/chapitre-02-commits.md`) : les 45 commits de divergence un à un
-  (11 gemini détaillés, 34 alt-prod groupés par phases) et leur classification
-  (socle / prise / fusion / purge).
-- **Chapitre 3** (`docs/chapitres/chapitre-03-pages.md`) : matrice des pages — 10 gemini-only vs
-  16 alt-prod-only, 78 communes (55 différentes, 23 identiques), arbitrages.
-- **Chapitre 4** (`docs/chapitres/chapitre-04-composants.md`) : composants — 27 gemini-only,
-  20 alt-prod-only, 121 communs dont 31 différents (4 conflits + 2 prises + 25 alt-seul),
-  contre-vérification d'imports.
+- **Chapitre 2** (`docs/chapitres/chapitre-02-commits.md`) : les 45 commits de divergence **avec
+  empreinte numstat par commit** (11 gemini détaillés fichier par fichier, 34 alt-prod groupés
+  par phases), convergences mesurées (`validateFile` identique octet pour octet), conflit D6
+  précisé (catalogue ancien vs nouveau flux).
+- **Chapitre 3** (`docs/chapitres/chapitre-03-pages.md`) : **étude page par page en 9 zones** —
+  les 55 pages communes différentes caractérisées une à une (famille SEO/VUE/SIMPLE/FUSION),
+  10 gemini-only (1 à garder, 9 purges), 16 alt-only (socle), 23 identiques avec piège
+  « page identique, composant différent ».
+- **Chapitre 4** (`docs/chapitres/chapitre-04-composants.md`) : **28 gemini-only verdictés un à
+  un**, 20 alt-only, les 31 communs différents avec nature exacte vérifiée (liens
+  `souscriptionHref`, gardes F21, Counter numérique…), 2 convergences prouvées,
+  coexistence des 2 systèmes de garde, contre-vérification d'imports.
 - **Chapitre 5** (`docs/chapitres/chapitre-05-lib-styles-config.md`) : `lib/` (api.ts et
-  auth.ts identiques), `content/`, i18n, styles, `next.config.ts` (prise gemini entière), SEO.
-- **Chapitre 6** (`docs/chapitres/chapitre-06-api-contrats.md`) : contrats API vérifiés dans
-  `routes/api.php` (souscription, paiement e-mail, virement, admin, webhooks), point P2/resume,
-  aucune modification backend requise.
+  auth.ts **identiques** — condition qui rend les réinjections sûres), cartographie CSS
+  complète, `next.config.ts` avec diff intégral, `content/` (7 fichiers + consommateurs),
+  SEO consolidé, 2 `[À VÉRIFIER]` tracés (mobile-nav-override, noindex paiement).
+- **Chapitre 6** (`docs/chapitres/chapitre-06-api-contrats.md`) : contrats API **route par
+  route** (nouveau flux 12 routes, virement 3+4, jetons publics, ancien flux, OpenSign),
+  preuves D4/D6 par lignes de code backend (`frontUrl()`, `PACKS_SERVER`), **point ouvert O5**
+  (packs conseil-fiscal non préfixés côté serveur).
 - **Chapitre 7** (`docs/chapitres/chapitre-07-plan-fusion.md`) : plan de fusion fichier par
-  fichier — 4 ajouts, 8 prises, 6 fusions manuelles, purges, 7 contre-vérifications.
+  fichier **avec hunks concrets** — 4 ajouts, 8 prises, 6 fusions détaillées (bloc CSS gemini
+  29 lignes, `method=dialog` ×2, virement + purge 3 logs, catalogue + placeholder alt),
+  purges avec garde-fous, 7 contre-vérifications, coût estimé.
 - **Chapitre 8** (`docs/chapitres/chapitre-08-procedure.md`) : procédure d'exécution pas à pas
-  (worktrees, commits unitaires, build production, journal Git attendu).
-- **Chapitre 9** (`docs/chapitres/chapitre-09-recette.md`) : recette E2E — 17 scénarios,
-  connaissance opérationnelle de tests (mode production, Playwright, serveur e-mail :8090,
-  pièges), critères d'acceptation, points ouverts O1–O4.
-- **Annexe A** (`docs/chapitres/annexe-inventaires.md`) : inventaires bruts + verdict
-  consolidé sur les décisions D1–D10 de l'audit externe (D9 annulé).
+  **avec gates de validation** par étape, ordre recommandé C3→C2→C1→C6→C5→C4 avec durées,
+  journal Git attendu.
+- **Chapitre 9** (`docs/chapitres/chapitre-09-recette.md`) : recette E2E — **20 scénarios**
+  (dont S18 coexistence gardes EN, S19 hygiène console, S20 admin EN), connaissance
+  opérationnelle de tests, critères d'acceptation, points ouverts **O1–O6**.
+- **Annexe A** (`docs/chapitres/annexe-inventaires.md`) : inventaires bruts, catalogues de
+  packs (preuve D6), empreintes des 6 conflits, bloc CSS dropdown, verdict consolidé
+  D1–D10 de l'audit externe (D9 annulé).
 
-### 1.12 Synthèse du chapitre
+### 1.12 Apports factuels nouveaux de la v3 (par rapport à la v2)
+
+1. **alt-prod a créé les 5 miroirs EN souscription** (`noindex`, formulaire servi en FR,
+   règle « jamais inventer ») — ils héritent du catalogue corrigé C6 sans modification.
+2. **Les 4 specs secondaires alt-prod ne touchent que le placeholder téléphone**
+   (`+237 6XX XX XX XX`) — aucune renomination de pack ; l'inquiétude de la v2 est close,
+   remplacée par le point ouvert O5 (ids `starter`/`pro` non préfixés côté serveur pour le
+   conseil fiscal, présent des deux branches, hors périmètre de fusion).
+3. **Deux convergences gemini/alt prouvées** : `validateFile` identique octet pour octet ;
+   prop `onReject` des deux côtés — les fusions C5 sont plus sûres qu'estimé.
+4. **Les styles virement sont dans `SouscriptionNouveauFlux.css`** (identique des deux
+   branches) et non dans `globals.css` — le bloc CSS gemini de `globals.css` ne concerne que
+   le dropdown SERVICES, compatible avec le header alt (classes `.main-nav` vérifiées).
+5. **Piège « page identique, composant différent » documenté** : les pages admin
+   `paiements-virements` sont identiques des deux branches mais leur composant
+   `VirementsList.tsx` porte le fix 401 (B2) — d'où la règle « arbitrer par fichier, pas par
+   route ».
+6. **Preuves D4/D6 par lignes de code backend** : `$paymentLink = $this->frontUrl(
+   'souscription-nouveau-flux/paiement/' . $paymentToken)` (lignes 898/958) et
+   `PACKS_SERVER` des deux contrôleurs (ancien vs nouveau flux).
+
+### 1.13 Synthèse du chapitre
 
 Les deux frontends sont des jumeaux structurels (même stack, `tsconfig` identiques) divergés de
-`ea10a3a` avec une asymétrie nette : 11 commits fonctionnels (gemini) vs 34 commits
-structurels/éditoriaux (alt-prod). La fusion = socle alt-prod + ré-injection sélective gemini,
-fichier par fichier, en une branche nouvelle, sans toucher aux sources. La stratégie externe du
-15/12 est globalement confirmée, **à l'exception de D9 (corruption `[m`) qui est réfutée par
-octets et annulée**. Prochain chapitre (2) : les 45 commits de divergence, un à un.
+`ea10a3a` avec une asymétrie nette : 11 commits fonctionnels (gemini, 18 fichiers) vs 34
+commits structurels/éditoriaux (alt-prod, 196 fichiers). La fusion = socle alt-prod +
+ré-injection sélective gemini, **fichier par fichier** (jamais par route, jamais par `git
+merge`), en une branche nouvelle sans toucher aux sources : 4 ajouts, 8 prises, 6 fusions
+hunk par hunk (chap. 7), purges, 7 contre-vérifications, 20 scénarios de recette. La
+stratégie externe du 15/12 est globalement confirmée, **à l'exception de D9 (corruption
+`[m`) qui est réfutée par octets et annulée**.
