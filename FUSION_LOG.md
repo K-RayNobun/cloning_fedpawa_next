@@ -161,3 +161,22 @@ merge vers main sous controle utilisateur, branches gemini_on_test et feat/alt-p
 - `mail_sink.py` : mail SMTP reel capture + reecriture du lien verifiee + interface JSON repondante.
 - Non executable ici (PHP absent du bac a sable) : `php artisan test` — requis en Phase 6 avec
   D6PackGridTest.
+
+## 6. Session finale 2026-12-16 - re-application des corrections + rapport final
+
+### 6.1 Re-application des corrections perdues avec le clone de session
+Les journaux de la campagne de recette documentaient des corrections absentes du code versionne.
+Re-appliquees, verifiees, poussees :
+- Front `fbea092` : BUG-004 (message metier 422), BUG-007 (saveStep PATCH), BUG-012 (mapping
+  payment->pay), BUG-013 (garde restore par ref), BUG-009 (sink route-aware /payment/* et /api/*
+  vers :8000, test unitaire 3 assertions vert), BUG-015 (frame-src Google Maps).
+- Backend `8996768` : BUG-005 (nationalite nullable), BUG-010 (fallback OpenSign demo
+  FEDPAWA_DEMO_MODE), BUG-011 (ligne bancaire sandbox dans E2eSeeder).
+- Verifications : typecheck 145 = baseline exacte (M.3-a, zero erreur sur fichiers portes) ;
+  next build production vert ; BUG-002 deja couvert (a025089), BUG-014 deja couvert (53e5cf6).
+
+### 6.2 Rapport final
+`RAPPORT_FINAL_FUSION.pdf` (33 pages) : changements, zones testees et profondeur, workflows
+W1-W9, registre F1-F30 + BUG-001..015, decisions, protocole de reproduction. Pre-requis M.8
+atteint (2 runs verts consecutifs) : tag fusion-v1 et merge main restent sous controle
+utilisateur (N.10).
