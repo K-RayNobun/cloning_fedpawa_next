@@ -1,86 +1,131 @@
-# CHAPITRE 5 — lib/, content/, i18n, styles, next.config.ts et SEO
+# CHAPITRE 5 — Librairies, i18n, styles, next.config, content/, SEO et dépendances
 
-## 5.1 lib/ racine : le client API est IDENTIQUE entre branches
+Base factuelle (16/12/2026) : inventaires `lib/`, `styles/`, `content/`, `app/*.css`,
+comparaison octet à octet, diffs complets sur les fichiers divergents.
 
-Vérifié par `git diff --quiet origin/gemini_on_test origin/feat/alt-prod` :
+## 5.1 `lib/` — 21 fichiers côté gemini, 20 côté alt-prod
 
-| Fichier | État entre branches | Conséquence |
+**Le seul écart d'inventaire** : gemini porte `lib/content/{faq,profiles,services,
+testimonials}.ts` (4 fichiers) — le contenu éditorial de l'ancienne vitrine. alt-prod l'a
+remplacé par le répertoire racine `content/` (7 fichiers JS, §5.4). Les importeurs gemini de
+`lib/content/*` (`faq/page.tsx`, `nos-services/page.tsx`, `profils/[slug]/page.tsx`,
+`profils/page.tsx`, `temoignages/page.tsx`) sont soit purgés, soit réécrits alt (F-VUE).
+→ **Verdict : PURGER `lib/content/`**, contre-vérification `grep -rn "lib/content" app/
+components/` attendue à 0 résultat (chap. 7 étape E).
+
+**4 fichiers communs différents — tous modifiés par alt-prod seul** (verdict SOCLE, aucune
+action) :
+
+| Fichier | Numstat | Nature vérifiée |
 |---|---|---|
-| `lib/api.ts` | **IDENTIQUE** | Aucun arbitrage — la couche d'appels API est commune |
-| `lib/auth.ts` | **IDENTIQUE** | Aucun arbitrage — la couche auth/token est commune |
-| `lib/routes.ts` | alt-prod seul : +74/−2 depuis le merge-base (gemini inchangé) | **Prendre alt-prod** (export `type Locale`, liens centralisés `souscriptionHref`, parcours EN réparé `4310467`) — prendre alt-prod n'écrase aucun fix gemini puisque gemini n'a pas touché ce fichier |
-| `lib/content/*.ts` (faq, profiles, services, testimonials) | présents côté gemini, **supprimés** par alt-prod (contenu déplacé vers `content/*.js` racine) | **Ne pas copier** — le contenu éditorial de la cible vit dans `content/` (alt-prod) |
-| Autres fichiers communs (`audit.ts`, `dashboard-*.ts`, `errors.ts`, `form-errors.ts`, `i18n.ts`, `mails.ts`, `notifications.ts`, `pdf-signature.ts`, `publications.ts`, `push.ts`, `sanitize-mail-html.ts`, `seo.ts`, `signature.ts`, `verification.ts`) | identiques ou alt-seul (`seo.ts` : 8 lignes modifiées par alt-prod) | Prendre alt-prod là où diff ; aucun fix gemini recensé dans ces fichiers (aucun des 18 fichiers du diff gemini n'est sous `lib/` hormis rien — vérifié par la liste §1.9) |
+| `lib/seo.ts` | 4/4 | Canonical/hreflang absolutisés : `canonical: \`${SITE_URL}${canonical}\`` — les pages qui l'utilisent héritent automatiquement |
+| `lib/routes.ts` | +74/−2 | Ajoute `souscriptionHref(locale, slug)` (mapping EN : `/en/souscription/*`) + export `type Locale` ; consommé par Contrats/Creation/Domiciliation/Fiscalite/Oapi (chap. 4 §4.3.c) |
+| `lib/i18n.ts` | 3/1 | Type `topBar` + `phone: "+237 691 70 48 02"` (contact header, P3) |
+| `lib/i18n/pages/index.ts` | 69/52 | Clés i18n élargies (parité FR/EN accueil, topBar phone) |
 
-Piège : les pages vitrine alt-prod importent depuis `content/` (racine) ; les pages gemini
-anciennes importaient depuis `lib/content/`. Après copie des prises gemini (pages
-`souscription/*`), vérifier qu'aucune d'elles n'importe `lib/content/*` :
-`grep -rn "lib/content" app/\(site\)/souscription/ components/souscription-generique/`.
-Si un import existe, le réécrire vers `content/` ou garder le fichier `lib/content/`
-correspondant (décision documentée).
+**Identiques octet pour octet** (aucune action) : `lib/api.ts`, `lib/auth.ts` — les deux
+piliers des appels gemini (`apiAuthGet`/`apiAuthPost`/`authHeaders`/`fetchMe`) et du fix
+admin Bearer. **Conséquence décisive** : les fichiers gemini réinjectés compilent sans
+aucune adaptation de lib.
 
-## 5.2 lib/i18n/
+## 5.2 `next.config.ts` — PRISE gemini entière (B1)
 
-Arborescences identiques (`pages.ts` + `pages/*.ts`). Seul `lib/i18n/pages/index.ts`
-diffère (121 lignes, alt-prod : parité FR/EN, titres traduits `45f8e6b`/`1dd04f4`).
-→ **Prendre alt-prod** pour `lib/i18n/` en bloc. Aucun fix gemini recensé dans
-`lib/i18n/` (aucun fichier du diff gemini §1.9 n'y figure). Les libellés du tunnel
-gemini restent gérés par les composants/specs gemini copiés — recette FR/EN au chap. 9
-pour valider qu'aucune clé ne manque après croisement.
+alt-prod n'a pas touché ce fichier (vérifié : absent de son diff). gemini l'a modifié sur
+deux hunks, tous deux fonctionnels et testés :
 
-## 5.3 Styles
+```
+-  `connect-src 'self'${apiOrigin.includes("localhost") || !apiOrigin ? "" : ` ${apiOrigin}`}`,
++  `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ""}`,
+```
+et :
+```
+-      {
+-        source: "/souscription-nouveau-flux/paiement/:token*",
+-        destination: "/souscription-nouveau-flux/paiement/[token]",
+-      },
+-      {
+-        source: "/souscription-nouveau-flux/signature/:token*",
+-        destination: "/souscription-nouveau-flux/signature/[token]",
+-      },
++      // FIX : les rewrites /souscription-nouveau-flux/{paiement,signature}/:token*
++      // réécrivaient vers "/[token]" LITTÉRAL — la page dynamique recevait
++      // params.token="[token]" et le lien e-mail était toujours "invalide".
++      // Les vraies routes dynamiques existent désormais : plus de rewrite.
+```
 
-| Fichier | gemini | alt-prod | Arbitrage |
+→ **Copier le `next.config.ts` gemini tel quel** (D4 + D5). Le rewrite signature est
+conservé côté gemini sous forme de route dynamique réelle
+(`souscription-nouveau-flux/signature/[token]/page.tsx`, identique des deux branches).
+
+## 5.3 Styles — cartographie complète des CSS
+
+| Fichier CSS | gemini | alt-prod | Verdict |
 |---|---|---|---|
-| `app/globals.css` | +29 lignes vs base : dropdown SERVICES `position:absolute`, styles virement + sous-étape 2.c | +6 lignes vs base : refonte thème navy/or | **FUSION** (chap. 7) : partir de la version alt-prod (thème + purges F1–F3), ré-appliquer les 29 lignes gemini (dropdown, `.virement*`, sous-étape 2.c), puis retirer la mention CSS résiduelle newsletter si présente (D7) |
-| `styles/navigation-fixes.css` | présent | **supprimé par alt-prod** (−30 lignes) | Ne pas restaurer (CSS mort selon P1) |
-| `styles/mobile-nav-override.css` | présent | absent | `[À VÉRIFIER]` : vérifier si un composant conservé l'importe ; sinon purger (probablement lié à l'ancienne nav gemini) |
-| `styles/complex.css`, `styles/legacy-complex.css`, `styles/theme-order.css` | absents (sauf `complex.css` à la **racine** du dépôt gemini) | présents | Prendre alt-prod ; **purger `complex.css` racine gemini** (anomalie de localisation, doublon du `styles/complex.css` alt) |
-| `app/reference-theme.css` | absent | présent | Prendre alt-prod (thème navy/or) |
+| `app/globals.css` | +29 lignes (dropdown SERVICES absolute, virement, sous-étape 2.c) | +6 lignes (`@layer legacy` F1) | **FUSION C1** |
+| `app/reference-theme.css` | absent | présent (thème navy/or P2) | **SOCLE** |
+| `complex.css` (racine) | présent | absent (déplacé/purgé) | **PURGE** (alt le gère via `styles/complex.css` + `legacy-complex.css` ; la racine gemini est l'ancien emplacement, vérifier qu'aucun import ne le référence avant suppression) |
+| `styles/complex.css` | absent | présent | **SOCLE** |
+| `styles/legacy-complex.css` | absent | présent | **SOCLE** |
+| `styles/theme-order.css` | absent | présent (ordre des couches F1) | **SOCLE** |
+| `styles/mobile-nav-override.css` | présent | absent | `[À VÉRIFIER]` au moment de l'exécution : `grep -rn "mobile-nav-override" app/ components/ app/` — 0 import dans alt → PURGE ; si un import résiduel existe dans un fichier gemini réinjecté, réécrire le style dans `globals.css` fusionné |
+| `styles/navigation-fixes.css` | présent | absent | idem — ces « fixes » sont obsolètes : la navigation ALT (Header/NavLinks P3) les remplace ; si un style manque dans le header fusionné, ré-ajouter dans `globals.css`, ne jamais restaurer le fichier |
 
-## 5.4 next.config.ts — PRISE gemini entière (alt-prod inchangé depuis la base)
+**Contenu exact des 29 lignes gemini de `globals.css`** (à réinjecter dans C1) : règles
+`.services-dropdown` / `position: absolute` (le menu en flux gonflait le header sticky à
+~245 px et rendait les boutons du haut inclickables) + bloc styles `.virement-*` /
+sous-étape 2.c (coordonnées bancaires, zone upload preuve, statuts). Les 6 lignes alt =
+ouverture/fermeture `@layer legacy { ... }`. Fusion = les deux, non redondantes.
+Mention CSS newsletter résiduelle côté alt : à retirer dans C1 (D7).
 
-Vérifié : `next.config.ts` n'appartient **pas** à l'intersection des changements
-(§2.4) : alt-prod n'y a rien modifié depuis `ea10a3a`. → **Copier la version gemini** sans
-fusion. Elle contient :
-1. CSP : `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ""}` — l'origine API est **toujours**
-   incluse (fix `5e05d13`, D5) ;
-2. rewrites : `/paiement-conseil-fiscal` → `/paiement-conseil-fiscal.html` conservé, **les deux
-   rewrites `souscription-nouveau-flux/{paiement,signature}/:token*` supprimés** avec le
-   commentaire gemini (les routes dynamiques existent, le rewrite produisait
-   `params.token === "[token]"` littéral, D4).
+## 5.4 `content/` éditorial (apport exclusif alt-prod) — 7 fichiers, 2 543 lignes
 
-Piège : ne pas « ré-apporter » les rewrites depuis alt-prod — la page `paiement/[token]`
-copiée (chap. 3) les rend à la fois inutiles et nuisibles. La page
-`signature/[token]` existe dans les deux branches (vérifié chap. 3) et fonctionne sans rewrite
-en route dynamique.
-
-## 5.5 package.json / tsconfig.json
-
-- `tsconfig.json` : **identiques** (diff nul). Aucune action.
-- `package.json` : même stack (`next ^16.4.6`, `react`/`react-dom` 19.3.0) ; seul écart = script
-  `"typecheck": "tsc --noEmit"` présent dans alt-prod. → **Prendre le package.json alt-prod**
-  (aucun fix gemini sur ce fichier ; ajoute le typecheck utilisé au chap. 8).
-
-## 5.6 SEO
-
-- `app/sitemap.ts` : alt-prod seul (+94 lignes : sitemap dynamique 38 URLs, retrait de
-  `public/sitemap.xml` statique qui le masquait, 14 miroirs EN). → **Prendre alt-prod.**
-- `components/seo/jsonld.tsx` : alt-prod seul (URLs services sans `.php`). → **Prendre alt-prod.**
-- `lib/seo.ts` : alt-prod seul (8 lignes, `SITE_URL` source unique, canonicals absolues).
-  → **Prendre alt-prod.**
-- Vérification post-fusion : la page ajoutée `paiement/[token]` ne doit **pas** être indexable —
-  vérifier qu'elle n'apparaît pas dans le sitemap alt-prod et, si besoin, ajouter les
-  métadonnées `robots: noindex` côté page (contrôle au chap. 9, scénario S9).
-
-## 5.7 Table de décision transverse
-
-| Élément | Arbitrage | Raison courte |
+| Fichier | Lignes | Consommé par |
 |---|---|---|
-| `lib/api.ts`, `lib/auth.ts` | Communs — aucune action | Identiques octet pour octet |
-| `lib/routes.ts`, `lib/i18n/`, `lib/seo.ts`, `jsonld.tsx`, `sitemap.ts`, `package.json` | alt-prod | Alt-seul, gemini inchangé |
-| `next.config.ts` | **gemini entier** | Alt au merge-base ; fixes D4+D5 dedans |
-| `app/globals.css` | FUSION | Thème alt + 29 lignes gemini |
-| `lib/content/*.ts` | Purger (gemini) / ne pas copier | Contenu déplacé vers `content/` par alt |
-| `content/*.js` (racine, 7 fichiers) | alt-prod | Apport exclusif |
-| `complex.css` racine gemini | Purger | Doublon/mort |
+| `content/faq.js` | 140 | `FaqView.tsx`, `faq/page.tsx` FR+EN, jsonld |
+| `content/profiles.js` | 474 | `ProfilsHubView.tsx`, `profils/page.tsx` |
+| `content/profilesExtended.js` | 567 | `ProfilView.tsx`, `profils/[profil]/page.tsx` |
+| `content/profilesMedia.js` | 496 | médias profils (14 visuels) |
+| `content/services.js` | 380 | `NosServicesView.tsx`, `ServicesExplorer` |
+| `content/site.js` | 242 | Header/Footer/PromoBanner (coordonnées, topBar phone) |
+| `content/testimonials.js` | 244 | `TemoignagesView.tsx`, carousel |
+
+→ **Tout garder** (SOCLE). Aucun fichier gemini réinjecté ne référence `content/` —
+disjointedness vérifiée.
+
+## 5.5 `package.json` et dépendances
+
+Diff mesuré : **une seule ligne utile** — alt-prod ajoute `"typecheck": "tsc --noEmit"`.
+Versions Next.js `^16.4.6` et React `19.3.0` identiques, `tsconfig.json` identiques.
+→ Prendre le script `typecheck` alt (il devient l'outil de garde de la procédure chap. 8,
+étape 4). Aucune autre modification de dépendances des deux côtés (verrouillé par
+`package-lock.json` identique sauf cette entrée — `[À VÉRIFIER]` lors de l'exécution :
+si le lock diffère plus que prévu, refuser et réexaminer).
+
+## 5.6 SEO consolidé (apports alt-prod, à préserver intégralement)
+
+1. Sitemap dynamique `app/sitemap.ts` (38 URLs) — le `public/sitemap.xml` statique qui le
+   masquait a été retiré (P6) ;
+2. retrait des 20 suffixes `.php` (canonicals, hreflang, og:url, jsonld) ;
+3. canonicals absolues via `SITE_URL` (`lib/seo.ts` + pages) ;
+4. 14 miroirs EN pour routes FR orphelines + `noindex` sur les miroirs souscription EN ;
+5. jsonld FAQ/Contact/LocalBusiness régénérés depuis `content/`.
+
+**Interaction avec les réinjections gemini à contrôler en recette** : la page
+`paiement/[token]` (A1) est un parcours transactionnel — vérifier qu'elle porte bien
+`noindex`/robots dans ses metadata (sinon le sitemap/Google indexe des URLs tokenisées) ;
+`[À VÉRIFIER]` à l'exécution sur le fichier gemini copié, corriger dans le commit A1 si
+absent (changement documenté, sans toucher à gemini).
+
+## 5.7 Synthèse du chapitre
+
+| Zone | Décision |
+|---|---|
+| `lib/api.ts`, `lib/auth.ts` | identiques — aucun risque de réinjection |
+| `lib/routes.ts`, `lib/i18n.ts`, `lib/i18n/pages/index.ts`, `lib/seo.ts` | SOCLE alt |
+| `lib/content/` (4 fichiers gemini) | PURGE |
+| `next.config.ts` | PRISE gemini entière (B1) |
+| `app/globals.css` | FUSION C1 |
+| 4 CSS alt (`reference-theme`, `complex`, `legacy-complex`, `theme-order`) | SOCLE |
+| 3 CSS gemini (`complex.css` racine, `mobile-nav-override`, `navigation-fixes`) | PURGE (avec grep préalable) |
+| `content/` (7 fichiers alt) | SOCLE |
+| `package.json` | SOCLE + script `typecheck` |
