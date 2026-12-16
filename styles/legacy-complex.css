@@ -3629,3 +3629,21 @@ button#resendLink { background: none; border: 0; padding: 0; cursor: pointer; fo
 .ec-lock-modal h3 { font-size: 1.25rem; margin: 0 0 10px; }
 .ec-lock-modal p { color: #55607a; line-height: 1.6; margin: 0 0 22px; }
 .ec-lock-modal-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* ============================================================
+   Recette 2026-12 — durcissement responsive global :
+   aucun contenu ne doit pouvoir déborder de la largeur d'écran.
+   (scan 320/360/390px déjà à 0px sur toutes les routes ; ces
+   garde-fous couvrent les contenus dynamiques — tableaux de
+   données, URL longues, blocs de code, iframes.)
+   ============================================================ */
+html, body { overflow-x: clip; }
+.db-main img, .db-main video, .db-main iframe { max-width: 100%; height: auto; }
+.db-section table, .table-responsive, .overview-card table {
+  display: table;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.db-main td, .db-main th { overflow-wrap: anywhere; word-break: break-word; }
+.db-main, .db-section, .overview-card, .db-welcome { overflow-wrap: anywhere; }
+pre, code, .lien-pdf, .url-longue { overflow-wrap: anywhere; word-break: break-word; white-space: pre-wrap; }
