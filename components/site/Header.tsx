@@ -18,7 +18,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { getUi } from "@/content/site";
 import { getServices } from "@/content/services";
-import { mirrorHref, routesFor, type RouteMap } from "@/lib/routes";
+import { mirrorHref, routesFor, dedicatedServiceRoute, type RouteMap } from "@/lib/routes";
 import { getToken, logout, fetchMe, type UserRole } from "@/lib/auth";
 import { Icon } from "./icons";
 
@@ -298,16 +298,21 @@ export default function Header({ locale: localeProp }: HeaderProps) {
             </button>
             {mobileServicesOpen && (
               <ul>
-                {services.map((s) => (
-                  <li key={s.slug}>
-                    <Link
-                      href={`${routes.nosServices}#${s.slug}`}
-                      onClick={() => setMobileOpen(false)}
-                    >
-                      {s.name}
-                    </Link>
-                  </li>
-                ))}
+                {services.map((s) => {
+                  // Parité desktop (NavLinks) : chaque service pointe vers sa
+                  // page dédiée (présentation + tarifs) ; fallback ancre
+                  // nos-services pour les slugs sans page dédiée (profils).
+                  const href =
+                    dedicatedServiceRoute(routes, s.slug) ??
+                    `${routes.nosServices}#${s.slug}`;
+                  return (
+                    <li key={s.slug}>
+                      <Link href={href} onClick={() => setMobileOpen(false)}>
+                        {s.name}
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>
