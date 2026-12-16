@@ -413,6 +413,11 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
   const [errors, setErrors] = useState<string[]>([]);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [apiError, setApiError] = useState<string | null>(null);
+  // BUG-001 (session fusion) : double-clic sur « Procéder à la Signature »
+  // créait 2 souscriptions + 2 dossiers (le bouton restait actif pendant
+  // l'envoi, qui prend plusieurs secondes). Ce verrou désactive le bouton
+  // dès l'entrée dans handleSubmit jusqu'à la redirection.
+  const [submitting, setSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [smartModal, setSmartModal] = useState<"closed" | "open" | "blocked">("closed");
   const [savedDraft, setSavedDraft] = useState<any | null>(null);
@@ -871,6 +876,10 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
   // ---------- Submit ----------
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // BUG-001 : un seul envoi à la fois (le second clic est ignoré)
+    if (submitting) return;
+    setSubmitting(true);
+    try {
     const errs = validateFinal();
     if (errs.length) {
       const bloc1Msg = "DEBUG BLOCAGE 1 — VALIDATION :\n" +
@@ -1084,6 +1093,11 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
         return;
       }
       setApiError("Erreur réseau lors de la soumission");
+    }
+    } finally {
+      // BUG-001 : libère le verrou quoi qu'il arrive (le succès redirige
+      // via window.location.href — le finally s'exécute avant la navigation)
+      setSubmitting(false);
     }
   };
 
@@ -1868,8 +1882,9 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                           className="btn btn-primary btn-block"
                           style={{ marginTop: 16 }}
                           onClick={handleSubmit}
+                          disabled={submitting}
                         >
-                          Procéder à la Signature →
+                          {submitting ? "Envoi en cours…" : "Procéder à la Signature →"}
                         </button>
                       </section>
                     </div>
