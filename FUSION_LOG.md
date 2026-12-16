@@ -205,3 +205,24 @@ Playwright chromium — captures dans `work/audit-shots/`) :
 
 Verification finale : rebuild production + rerun complet vert (modes new/sub, modale, CTA
 88px navy, 0px overflow sur /, /nos-services, /domiciliation, /espace-client).
+
+## 8. Session 2026-12-17 (2) — interconnexion CTA + tests dual-end-sharking
+
+### 8.1 Interconnexion nos-services / 5 services / 5 souscriptions
+- Menu mobile « Services » : pointait vers l'ancre /nos-services — corrigé en pages
+  dédiées (parité desktop NavLinks, fallback ancre pour slugs sans page dédiée).
+- /nos-services : bouton « Souscrire à ce service » ajouté sur chaque fiche
+  (ServicesExplorer) — souscription directe sans passer par la page dédiée.
+- Formulaires génériques : lien retour « Revoir la présentation du service » ajouté.
+- Audit automatisé (audit_cta_chain.py) : chaînage nos-services → 5 pages services →
+  5 souscriptions, toutes cibles HTTP 200, FR et EN.
+
+### 8.2 Tests dual-end-sharking (session work/ds-session, journal + bugs + report)
+- BUG-101 (Blocker, CORRIGÉ_VÉRIFIÉ) : pattern téléphone `^\\+?[0-9\s]{9,16}$` rejetait
+  le format de son propre placeholder (+237 6XX XX XX XX = 17 car) — limite portée à
+  {8,20} dans les 5 specs.
+- Phase A complète verte : accueil → /domiciliation → CTA ?pack= → 5 étapes →
+  POST /souscription + redirection /souscription/signature-paiement.
+- Phase B : validations required/email/téléphone OK, XSS échappé, brouillon/restauration
+  OK, verrou anti double-soumission OK. BUG-102 (Minor) ouvert : sanitize RCCM/NIU à
+  imposer côté Laravel.
