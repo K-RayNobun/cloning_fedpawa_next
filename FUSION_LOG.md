@@ -226,3 +226,16 @@ Verification finale : rebuild production + rerun complet vert (modes new/sub, mo
 - Phase B : validations required/email/téléphone OK, XSS échappé, brouillon/restauration
   OK, verrou anti double-soumission OK. BUG-102 (Minor) ouvert : sanitize RCCM/NIU à
   imposer côté Laravel.
+
+## §8 — Session 2026-12-17 : phase 2 de la souscription (dual-end-sharking)
+Recette du parcours « fin du FormulaireGenerique → aperçu contrat → paiement
+(Momo + virement) → signature → réception/déblocage espace client », en
+sous-étapes, persona naïf (skill dual-end-sharking v2).
+- SE1 (fin formulaire → aperçu contrat) : 11/11 PASS, 0 bug. Preuves :
+  evidence/it1_* (journal work/ds-phase2).
+- SE2 (paiement Momo via lien e-mail) : 12/12 PASS, 0 bug front. Le paiement
+  Mobile Money intégré au flux est désactivé par design (disabled=true) : le
+  chemin nominal passe par /souscription-nouveau-flux/paiement/[token] ouvert
+  depuis le lien e-mail (facture Dossier #1, 70 000 FCFA). Constat UX mineur
+  consigné (bouton mort + champs actifs dans l'étape intégrée).
+- SE3→SE5 : en cours.
