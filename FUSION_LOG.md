@@ -238,4 +238,4 @@ sous-étapes, persona naïf (skill dual-end-sharking v2).
   chemin nominal passe par /souscription-nouveau-flux/paiement/[token] ouvert
   depuis le lien e-mail (facture Dossier #1, 70 000 FCFA). Constat UX mineur
   consigné (bouton mort + champs actifs dans l'étape intégrée).
-- SE3→SE5 : en cours.
+- SE3 (virement bancaire + validation admin simulée) : 8/8 PASS, 0 bug. Le poll 10 s détecte la validation et le poller bascule automatiquement à la signature.
