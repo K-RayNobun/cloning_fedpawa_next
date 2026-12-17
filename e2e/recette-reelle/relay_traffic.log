@@ -1,0 +1,10 @@
+[2026-12-17 14:32:54] === relais demarre : 127.0.0.1:8000 -> https://www.fedpawa.com ===
+[2026-12-17 14:33:03] GET /api/user -> 401 | {"message":"Unauthenticated."}
+[2026-12-17 14:33:04] GET /api/v1/souscription -> 405 | {     "message": "The GET method is not supported for route api/v1/souscription. Supported methods: POST.",     "exception": "Symfony\\Component\\HttpKernel\\Exception\\MethodNotAllowedHttpException",     "file": "/app/vendor/laravel/framework/src/Illuminate/Routing/AbstractRouteCollection.php",     "line": 130,     "trace": [         {             "file": "/app/vendor/laravel/framework/src/Illumi
+[2026-12-17 14:33:56] GET /api/user -> 401 | {"message":"Unauthenticated."}
+[2026-12-17 14:34:00] GET /api/v1/auth/me -> 200 | {"authenticated":false}
+[2026-12-17 14:34:25] GET /api/v1/auth/me -> 200 | {"authenticated":false}
+[2026-12-17 14:34:27] GET /api/v1/auth/me -> 200 | {"authenticated":false}
+[2026-12-17 14:34:53] GET /api/v1/auth/me -> 200 | {"authenticated":false}
+[2026-12-17 14:34:55] GET /api/v1/auth/me -> 200 | {"authenticated":false}
+[2026-12-17 14:35:00] OPTIONS /api/v1/auth/register -> 204 | 
