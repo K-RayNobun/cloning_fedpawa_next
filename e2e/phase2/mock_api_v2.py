@@ -221,7 +221,7 @@ class H(BaseHTTPRequestHandler):
                                     "email_verified": True})
         if p == "/api/v1/dashboard":
             if STATE.get("subscription_active"):
-                return self._send(200, DASH_SUB)
+                return self._send(200, dash_sub_payload())
             return self._send(200, DASH_NEW)
         if p == "/api/v1/support/tickets":
             return self._send(200, [])
@@ -540,6 +540,30 @@ DASH_NEW = {
     "factures": [], "contrats": [], "courriers": [],
     "kyc": None, "pastSubscriptions": [],
 }
+def dash_sub_payload():
+    """BUG-004 : le dashboard reflète la souscription RÉELLE (pack/prix du draft)
+    au lieu de la fixture hardcodée national-premium/70000."""
+    d = STATE.get("draft") or {}
+    pack = d.get("pack", "national-essential")
+    prix = d.get("prix", 25000)
+    cd = d.get("contrat_data") or {}
+    fact = {"id": 1, "numero": "FAC-2026-017", "montant": prix,
+            "date": "2026-12-17", "statut": "payée"}
+    return {
+        "client": {"id": 1, "nom": cd.get("nomComplet", "Jean Naif"),
+                   "email": cd.get("email", "jean.naif@fedpawa.test"),
+                   "entreprise": cd.get("denomination", cd.get("nom", "Entreprise Naive SARL")),
+                   "telephone": cd.get("telephone", "+237 690 00 00 00")},
+        "subscription": {"id": 9, "pack": pack, "prix": prix,
+                         "date_debut": "2026-12-17", "date_fin": "2027-01-16",
+                         "statut": "actif"},
+        "factures": [fact],
+        "contrats": [{"id": 1, "type": "Domiciliation", "date_signature": "2026-12-17"}],
+        "courriers": [{"id": 1, "date_reception": "2026-12-17", "statut": "à réceptionner"}],
+        "kyc": {"id": 1, "statuts": "en_attente", "date_soumission": "2026-12-17"},
+        "pastSubscriptions": [],
+    }
+
 DASH_SUB = {
     "client": {"id": 1, "nom": "Jean Naif", "email": "jean.naif@fedpawa.test",
                "entreprise": "Entreprise Naive SARL", "telephone": "+237 690 00 00 00"},
