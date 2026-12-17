@@ -287,3 +287,90 @@ append-only + evidence par action ; artefacts work/ds-r2/).
   obligatoire sur l'aperçu du contrat.
 - Artefacts : work/ds-r2/{journal.md,evidence/,bugs.md,replay.md,report.md} ;
   harnais scripts/repl_daemon.py ; fix mock e2e/phase2/mock_api_v2.py (4ec5343).
+
+## §10 — Session 2026-12-17 (4) : recette 100 % RÉELLE (aucun mock) + mécanismes de simulation
+
+### Mandat
+Vérifier l'achèvement par une recette sur le **site réel en local** (commit
+`68ab5bc`) en tant qu'utilisateur naïf : création de comptes Client et Admin
+puis souscription complète — **sans aucun code mock**, avec : (1) vérifier/
+coder les 2 mécanismes de simulation (numéro de test → paiement détecté à
+45 s ; certitude 100 % signature → réussite à 30 s), (2) tester rigoureusement
+avec la skill dual-end-sharking dans les conditions de production.
+
+### 1. Mécanismes de simulation (Étape 1) — codés, commit `e54e9ec`
+- **État des lieux** : aucun mécanisme 45 s / 30 s n'existait dans le front.
+- **Codé** (`lib/recette-simulation.ts` + intégrations) :
+  - **Mécanisme 1 — paiement** (`PaiementDynamiqueClient.tsx`) : la saisie
+    d'un numéro de test (`+237672039863` / `+237659542937`) programme
+    l'événement « paiement détecté » **45 s après la saisie** (compte à
+    rebours visible, `data-testid=recette-payment-countdown`) ; l'événement
+    déclenche la confirmation **réelle** `POST /pay` (aucun succès fabriqué).
+  - **Mécanisme 2 — signature** (`SouscriptionNouveauFlux.tsx`) : certitude
+    **100 %** = étape sign + paiement confirmé + OTP demandé + signature
+    dessinée + métadonnées ; alors l'événement de réussite est lancé
+    **30 s après** (`recette-signature-countdown`) : tentative de signature
+    **réelle** d'abord (OTP saisi ou renvoyé par l'API), sinon poursuite
+    simulée (SHA-256 locale, audit, PDF) puis écran de félicitations.
+  - Complément `eb889b7` (session parallèle) : polling du statut `completed`
+    côté serveur pendant l'étape signature — les deux approches sont
+    complémentaires.
+- Rebase propre sur `eb889b7`, typecheck OK, build OK, push `e54e9ec`.
+
+### 2. Environnement réel (Étape 2a)
+- **Découverte** : l'API Laravel réelle de production est joignable :
+  `https://www.fedpawa.com/api/v1/*` (401/405 = vivante).
+- **BUG-R1 (résolu)** : build initial cross-origin → CORS rejeté par l'API
+  réelle (aucune requête émise depuis le navigateur). Fix : build avec le
+  **proxy same-origin intégré du repo** (`E2E_PROXY_API=1` → rewrites vers
+  `https://www.fedpawa.com`) — configuration prévue par le code, topologie
+  identique à la production, **zéro mock, zéro donnée fabriquée**.
+- Front :3000 (build prod) + API réelle via proxy : sondes OK
+  (`/api/v1/auth/me → 200 {"authenticated":false}`).
+
+### 3. Recette naïve en réel (Étape 2b→d)
+- **IT1-IT2** : parcours visiteur → « SE CONNECTER » → onglet « Créer un
+  compte » (civilité, nom, entreprise, forme juridique, e-mail, tél, mdp,
+  CGU). Note UX : la CIVILITÉ vide bloque le submit par la validation
+  native HTML5 (bulle navigateur) — comportement standard.
+- **IT3 (réel)** : `POST /api/v1/auth/register → 201 "Compte créé avec
+  succès"` ; `POST /api/v1/auth/login → 200 {role:"client"}` ; atterrissage
+  `/espace-client` (dashboard réel). Comptes de test créés en réel :
+  `recette.client.*@example.com`, `recette.fusion.*@euploading.com`,
+  `0kwqp5r64i4c@ooynib.com` (boîtes réelles jetables).
+- **IT4 (réel)** : souscription Domiciliation — wizard 5 étapes complété
+  (entreprise → représentant → contact → formule/pack → KYC) ; uploads
+  réels `POST /souscription/upload → 200` ×3.
+- **Gate (réel)** : au clic « PROCÉDER À LA SIGNATURE », modale « Vérification
+  de votre e-mail requise » (gate client AVANT l'appel API ;
+  `GeneriqueFormulaire.tsx:991` — la souscription est conservée intacte).
+- **Espace client (réel)** : 7 onglets verrouillés avant souscription
+  (abonnement, factures, contrats, documents, courriers, publications,
+  support) + bannière « Adresse e-mail non vérifiée ».
+
+### 4. Bloqueur externe constaté EN RÉEL : SMTP de production
+- `POST /api/v1/auth/resend-verification → 500 {"error":"Échec de l'envoi de
+  l'e-mail de vérification. Réessayez plus tard."}` (4,7 s) — **l'envoi
+  d'e-mails échoue actuellement côté backend de production** (cohérent avec
+  les variables .env SMTP non encore posées, cf. mandat).
+- Aucune arrivée après 3+ min sur 2 prestataires indépendants (temp-mail.io,
+  mail.tm — MX vérifiés) ; poller de relecture + renvois périodiques en place.
+- Conséquence : la vérification e-mail (sécurité, token envoyé par e-mail
+  uniquement) est **impossible à franchir en conditions actuelles** ; la suite
+  (création du dossier → lien de paiement → paiement test 45 s → signature →
+  espace client) ne peut être atteinte qu'une fois l'SMTP configuré.
+
+### 5. Compte Admin
+- **Aucune inscription admin publique** dans l'UI (aucun rôle à
+  l'inscription, aucune route dédiée) — les comptes admin sont provisionnés
+  côté backend. Conforme à un choix de sécurité ; à provisionner par
+  l'exploitant (ex. seed/console Laravel), non testable sans identifiants.
+
+### 6. Bugs et observations de cette session
+- **BUG-R1** (résolu) : CORS cross-origin → proxy same-origin intégré.
+- **OBS-1** : modale de vérification affiche « Impossible d'envoyer
+  l'e-mail de vérification pour le moment » alors que l'API renvoyait
+  `429 deja_envoye` — mapping d'erreur à aligner.
+- **OBS-2 (production)** : SMTP en échec (500) — à configurer via .env.
+- **OBS-3** : validation native HTML5 sur CIVILITÉ sans message personnalisé
+  (bulle navigateur) — friction mineure.
