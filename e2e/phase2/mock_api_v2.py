@@ -228,12 +228,17 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/v1/contract-signing/my-contracts":
             contrats = []
             if STATE.get("subscription_active"):
+                d = STATE.get("draft") or {}
+                cd = d.get("contrat_data") or {}
+                pack = d.get("pack", "national-essential")
+                nom = cd.get("nomComplet") or cd.get("representant") or "Jean Naif"
+                email = d.get("email") or cd.get("email") or "jean.naif@fedpawa.test"
                 contrats = [{
                     "request_id": "req-dom-1",
-                    "title": "Contrat de domiciliation (national-premium)",
+                    "title": f"Contrat de domiciliation ({pack})",  # BUG-005
                     "status": "signed",
-                    "signer_email": "jean.naif@fedpawa.test",
-                    "signer_name": "Jean Naif",
+                    "signer_email": email,
+                    "signer_name": nom,
                     "sender_email": "fedpawa@fedpawa.test",
                     "created_at": "2026-12-17T03:00:00Z",
                     "document_hash": "sha256-demo",
@@ -241,7 +246,9 @@ class H(BaseHTTPRequestHandler):
                 }]
             return self._send(200, {"success": True, "contracts": contrats})
         if p == "/api/v1/factures":
-            f = [{"id": 1, "numero": "FAC-2026-017", "montant": 70000,
+            d = STATE.get("draft") or {}
+            prix = d.get("prix", 70000)
+            f = [{"id": 1, "numero": "FAC-2026-017", "montant": prix,  # BUG-004/005 : prix réel
                   "date": "2026-12-17", "statut": "payée"}] \
                 if STATE.get("subscription_active") else []
             return self._send(200, {"success": True, "factures": f})

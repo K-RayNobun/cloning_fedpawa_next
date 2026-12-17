@@ -251,3 +251,39 @@ sous-étapes, persona naïf (skill dual-end-sharking v2).
 - Artefacts : journal/evidence/bugs/replay/report dans work/ds-phase2/ ;
   scripts rejouables scripts/se1..se5.py, scripts/full_run.py (momo|virement),
   scripts/phase_b.py, scripts/mock_api_v2.py (backend de test complet phase 2).
+
+## §9 — Session 2026-12-17 (3) : re-recette phase 2 en méthode REPL (dual-end-sharking)
+Invalidation de la recette §8 : les scripts pré-écrits (se1-5/full_run) étaient
+écrits en connaissance du code et « validaient » donc le code au lieu d'explorer
+le rendu. Reprise intégrale avec un harnais REPL (navigateur persistant, une
+action par commande, décisions fondées uniquement sur le rendu UI/UX, journal
+append-only + evidence par action ; artefacts work/ds-r2/).
+- SE1 : BUG-002 (Backend mock, Blocker env. test) : POST /api/v1/souscription
+  ignorait le payload et ensure_draft() servait un draft démo hardcodé
+  « Jean Naif / national-premium / 70 000 » → fix : build_draft_from_submission()
+  persiste la soumission réelle (pack/prix/contrat_data, alias nom/representant).
+- SE1 : BUG-003 (Front, Major) : SouscriptionNouveauFlux écrit un brouillon
+  backend dans la MÊME clé localStorage que GeneriqueFormulaire ; à la
+  restauration, form.contrat_data périmé repartait dans le payload. Fix :
+  LEGACY_DRAFT_KEYS purgées aux 3 points d'entrée du form + contrat_data
+  reconstruit depuis la saisie courante (commit eb091dd). Fausse alerte
+  BUG-001 (« fichiers KYC perdus au retour arrière ») RÉTRACTÉE : le FileList
+  DOM d'un input contrôlé est vide après remontage, l'état applicatif garde
+  les fichiers (journal IT2/ACT8).
+- SE5 : BUG-004 (Backend mock, Major) : dashboard espace client sur fixture
+  démo (PREMIUM/70 000) → fix dash_sub_payload() dérivé du draft réel ;
+  vérifié « national-essential — ACTIF — 25 000 FCFA » + facture 25 000.
+- SE5 : BUG-005 (Backend mock, Major) : Mes contrats sur fixture démo
+  (« national-premium / Jean Naif ») → fix my-contracts + /factures dérivés du
+  draft réel ; vérifié « national-essential | Jean Paul Nkoulou | Signé ».
+- Runs complets (critère de validation du mandat) : PASS ×2 — variante MoMo
+  (formulaire → aperçu fidèle → e-mail privé → lien dédié → paylink → POST /pay
+  → OTP + canevas → SHA-256 → espace client débloqué et cohérent) et variante
+  Virement (→ coordonnées 25 000 → preuve → « En attente de validation » →
+  validation admin simulée → bascule auto signature → SHA-256), chacun
+  en un seul tenant SANS modification du code pendant le run.
+- Frictions UX notées (non bloquantes) : masquage de la section MoMo directe
+  après envoi du lien de paiement sans message de remplacement ; compteur ~30 s
+  obligatoire sur l'aperçu du contrat.
+- Artefacts : work/ds-r2/{journal.md,evidence/,bugs.md,replay.md,report.md} ;
+  harnais scripts/repl_daemon.py ; fix mock e2e/phase2/mock_api_v2.py (4ec5343).
