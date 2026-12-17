@@ -76,3 +76,15 @@ fonctionne en production ».
 - [x] IT1-IT3 : création compte client réelle + connexion + espace client.
 - [~] Vérification e-mail : gate réel observé ; attente de livraison.
 - [x] IT4 : formulaire 5 étapes + uploads réels jusqu'au gate.
+
+## IT6 — Conclusions finales (réel)
+- **Sécurité (réel, positif)** : `POST /auth/register` avec `role:"admin"` →
+  201 mais le backend réel **ignore le rôle** : login retourne
+  `role:"client"`. Escalade par inscription impossible.
+- **Admin** : aucune inscription admin publique (provisionnement backend).
+- **SMTP (réel)** : `resend-verification → 500` systématique ; 0 e-mail
+  reçu sur temp-mail.io (ooynib) et mail.tm (euploading) après plusieurs
+  minutes et renvois. Le parcours complet (dossier → lien de paiement →
+  paiement test 45 s → signature → déblocage) reste derrière le gate de
+  vérification jusqu'à configuration SMTP de production (variables .env).
+- Tout ce qui est en amont du gate a été validé **en conditions réelles**.
