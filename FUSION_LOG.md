@@ -241,3 +241,13 @@ sous-étapes, persona naïf (skill dual-end-sharking v2).
 - SE3 (virement bancaire + validation admin simulée) : 8/8 PASS, 0 bug. Le poll 10 s détecte la validation et le poller bascule automatiquement à la signature.
 - SE4 (signature OTP + canevas OpenSign) : 10/10 PASS, 0 bug. Écran de félicitations avec SHA-256 et lien espace client.
 - SE5 (réception service + déblocage onglets espace client) : 9/9 PASS. Avant souscription : 7 onglets verrouillés + modale de blocage ; après signature : 0 verrou, abonnement actif, facture payée, contrat signé, courrier à réceptionner. NB : l'endpoint GET /api/v1/contract-signing/my-contracts du backend réel est requis par l'onglet Mes contrats (confirmé par la recette).
+- Runs complets (critère de validation) : PASS. Variante Momo 10/10 en 127 s,
+  variante Virement 11/11 en 146 s — parcours intégral « fin FormulaireGenerique
+  → aperçu contrat → paiement → signature OTP/canevas → félicitations → espace
+  client débloqué » en un seul tenant, ZERO modification du code.
+- Phase B (maltraitant) : OTP forgé refusé (422 réimposé), token de paiement
+  forgé rejeté (page d'erreur), rejeu /pay documenté (idempotence à confirmer
+  côté Laravel/Campay réel).
+- Artefacts : journal/evidence/bugs/replay/report dans work/ds-phase2/ ;
+  scripts rejouables scripts/se1..se5.py, scripts/full_run.py (momo|virement),
+  scripts/phase_b.py, scripts/mock_api_v2.py (backend de test complet phase 2).
