@@ -1,0 +1,511 @@
+#!/usr/bin/env python3
+"""Mock API Laravel v2 — phase 2 souscription FEDPAWA (port 8000).
+
+Couvre : auth, souscription (formulaire générique), ContractDraft,
+preview PDF, approve, paiement Momo (Campay), paiement virement
+(init/preuve/status + validation admin simulée), OTP + signature,
+email-link/payment-link/resume, dashboard espace client.
+
+État persisté dans /tmp/mock_state.json (survit au redémarrage).
+Actions de contrôle :
+  rm /tmp/mock_state.json            → reset complet
+  echo "valide" > /tmp/mock_admin_action.txt   → valider virement en attente
+  echo "rejete" > /tmp/mock_admin_action.txt   → rejeter virement en attente
+Le code OTP est écrit dans /tmp/mock_otp.txt (simule l'e-mail/SMS OTP).
+"""
+import json, os, re, time, hashlib, random
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+STATE_FILE = "/tmp/mock_state.json"
+OTP_FILE = "/tmp/mock_otp.txt"
+ADMIN_FILE = "/tmp/mock_admin_action.txt"
+
+def load_state():
+    try:
+        return json.load(open(STATE_FILE))
+    except Exception:
+        return {"draft": None, "virement": None, "subscription_active": False,
+                "created_at": time.time()}
+
+def save_state(s):
+    json.dump(s, open(STATE_FILE, "w"))
+
+STATE = load_state()
+
+def reset_state():
+    global STATE
+    STATE = {"draft": None, "virement": None, "subscription_active": False,
+             "created_at": time.time()}
+    save_state(STATE)
+
+# ---------------------------------------------------------------- PDF minimal
+def make_pdf(title="Contrat de domiciliation"):
+    lines = [
+        "CONTRAT DE DOMICILIATION COMMERCIALE",
+        "",
+        "Entre : FEDPAWA (domiciliataire)",
+        "Et : le representant legal du souscripteur,",
+        "",
+        "Article 1 - Objet : mise a disposition d'une adresse",
+        "de domiciliation commerciale et services associes.",
+        "Article 2 - Duree : selon la periodicite souscrite.",
+        "Article 3 - Obligations des parties.",
+        "Article 4 - Dispositions financieres.",
+        "Article 5 - Resolution des differends.",
+        "",
+        "Ce document constitue l'aperçu du contrat avant signature.",
+    ]
+    content = "BT /F1 12 Tf 50 750 Td 16 TL\n"
+    for ln in lines:
+        content += "(%s) Tj T*\n" % ln.replace("(", "[").replace(")", "]")
+    content += "ET"
+    objs = []
+    objs.append("<< /Type /Catalog /Pages 2 0 R >>")
+    objs.append("<< /Type /Pages /Kids [3 0 R] /Count 1 >>")
+    objs.append("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "
+                "/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>")
+    objs.append("<< /Length %d >>\nstream\n%s\nendstream" % (len(content), content))
+    objs.append("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+    out = "%PDF-1.4\n"
+    offsets = []
+    for i, o in enumerate(objs, 1):
+        offsets.append(len(out.encode()))
+        out += "%d 0 obj\n%s\nendobj\n" % (i, o)
+    xref = len(out.encode())
+    out += "xref\n0 %d\n0000000000 65535 f \n" % (len(objs) + 1)
+    for off in offsets:
+        out += "%010d 00000 n \n" % off
+    out += "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF" % (
+        len(objs) + 1, xref)
+    return out.encode("latin-1", "replace")
+
+PDF_BYTES = make_pdf()
+
+def new_otp():
+    otp = "".join(str(random.randint(0, 9)) for _ in range(6))
+    open(OTP_FILE, "w").write(otp)
+    return otp
+
+def hash256():
+    return hashlib.sha256(str(time.time()).encode()).hexdigest()
+
+def default_contrat():
+    return {
+        "nom": "Entreprise Naive SARL", "denomination": "Entreprise Naive SARL",
+        "formeJuridique": "SARL", "rccm": "RC/DLA/2026/B/1234",
+        "niu": "M1234567890123", "secteur": "Commerce général",
+        "description": "Test parcours", "civilite": "M.",
+        "nomComplet": "Jean Naif", "representant": "Jean Naif",
+        "fonction": "Gérant", "nationalite": "Camerounaise",
+        "typePiece": "CNI", "numPiece": "123456789",
+        "email": "jean.naif@fedpawa.test", "telephone": "+237 690 00 00 00",
+        "adresse": "Rue 1.234, Yaoundé", "ville": "Yaoundé", "pays": "Cameroun",
+        "periodicite": "mensuel", "options": [],
+        "chkCgv": True, "chkCadre": True, "chkExactitude": True,
+    }
+
+INFOS_BANCAIRES = {
+    "nom_titulaire": "FEDPAWA SARL",
+    "numero_compte": "10011 00234 56789012345",
+    "iban": None,
+    "bic_swift": None,
+    "nom_banque": "Afriland First Bank",
+    "devise": "XAF",
+}
+
+def draft_payload():
+    d = STATE.get("draft") or {}
+    return {
+        "status": "ok",
+        "statut": d.get("statut", "DRAFT"),
+        "current_step": d.get("current_step", "preview"),
+        "signer_email": d.get("email", "jean.naif@fedpawa.test"),
+        "payer_email": d.get("email", "jean.naif@fedpawa.test"),
+        "payment_email": d.get("payment_email"),
+        "flow_token": d.get("flow_token", "flow-" + str(d.get("id", 1))),
+        "restoration_token": d.get("restoration_token", "rest-token-demo"),
+        "pack": d.get("pack", "national-premium"),
+        "prix": d.get("prix", 70000),
+        "paiement_transaction_id": d.get("paiement_transaction_id"),
+        "contrat_data": d.get("contrat_data", default_contrat()),
+        "hash_brouillon": d.get("hash_brouillon", "hash-demo"),
+        "step": 2,
+        "savedAt": "2026-12-17T03:00:00Z",
+    }
+
+def ensure_draft():
+    """Crée un draft par défaut si aucun n'existe (robustesse tests directs)."""
+    if not STATE.get("draft"):
+        STATE["draft"] = {
+            "id": 1, "statut": "DRAFT", "current_step": "preview",
+            "email": "jean.naif@fedpawa.test", "pack": "national-premium",
+            "prix": 70000, "contrat_data": default_contrat(),
+            "restoration_token": "rest-token-demo", "flow_token": "flow-1",
+        }
+        save_state(STATE)
+
+class H(BaseHTTPRequestHandler):
+    def _send(self, code, obj, ctype="application/json", raw=None):
+        body = raw if raw is not None else json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Access-Control-Allow-Origin",
+                         self.headers.get("Origin") or "http://127.0.0.1:3000")
+        self.send_header("Access-Control-Allow-Credentials", "true")
+        self.send_header("Access-Control-Allow-Headers",
+                         "Authorization, Content-Type, X-Requested-With, Accept")
+        self.send_header("Access-Control-Allow-Methods", "*")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        try:
+            self.wfile.write(body)
+        except Exception:
+            pass
+
+    def _body(self):
+        ln = int(self.headers.get("Content-Length") or 0)
+        return self.rfile.read(ln) if ln else b""
+
+    def do_OPTIONS(self):
+        self._send(200, {})
+
+    # ------------------------------------------------------------------ GET
+    def do_GET(self):
+        p, _, qs = self.path.partition("?")
+        if p == "/api/v1/auth/me":
+            return self._send(200, {"authenticated": True, "role": "client",
+                                    "name": "Jean Naif",
+                                    "email": "jean.naif@fedpawa.test",
+                                    "email_verified": True})
+        if p == "/api/v1/dashboard":
+            if STATE.get("subscription_active"):
+                return self._send(200, DASH_SUB)
+            return self._send(200, DASH_NEW)
+        if p == "/api/v1/support/tickets":
+            return self._send(200, [])
+        if p == "/api/v1/contract-signing/my-contracts":
+            contrats = []
+            if STATE.get("subscription_active"):
+                contrats = [{
+                    "request_id": "req-dom-1",
+                    "title": "Contrat de domiciliation (national-premium)",
+                    "status": "signed",
+                    "signer_email": "jean.naif@fedpawa.test",
+                    "signer_name": "Jean Naif",
+                    "sender_email": "fedpawa@fedpawa.test",
+                    "created_at": "2026-12-17T03:00:00Z",
+                    "document_hash": "sha256-demo",
+                    "signed_pdf_url": "/uploads/contrats/dom-1.pdf",
+                }]
+            return self._send(200, {"success": True, "contracts": contrats})
+        if p == "/api/v1/factures":
+            f = [{"id": 1, "numero": "FAC-2026-017", "montant": 70000,
+                  "date": "2026-12-17", "statut": "payée"}] \
+                if STATE.get("subscription_active") else []
+            return self._send(200, {"success": True, "factures": f})
+        if p == "/api/v1/courriers":
+            c = [{"id": 1, "objet": "Courrier bancaire — BIC",
+                  "expediteur": "Afriland First Bank",
+                  "date_reception": "2026-12-17", "statut": "à réceptionner"}] \
+                if STATE.get("subscription_active") else []
+            return self._send(200, {"success": True, "courriers": c})
+        if p.startswith("/api/v1/mail/thread"):
+            return self._send(200, [])
+        if p.startswith("/api/v1/publications"):
+            return self._send(200, {"data": [], "last_page": 1, "current_page": 1})
+        if p.startswith("/api/v1/notifications"):
+            return self._send(200, {"nonLues": 0})
+        if p == "/api/v1/souscription/draft/restore":
+            ensure_draft()
+            return self._send(200, {"status": "ok",
+                                    "draft_id": STATE["draft"]["id"],
+                                    "current_step": STATE["draft"]["current_step"]})
+        m = re.match(r"^/api/v1/souscription/(\d+)$", p)
+        if m:
+            ensure_draft()
+            d = STATE["draft"]
+            # statut selon virement validé ou momo payé
+            statut = d.get("statut", "DRAFT")
+            return self._send(200, draft_payload())
+        m = re.match(r"^/api/v1/souscription/(\d+)/preview$", p)
+        if m:
+            ensure_draft()
+            return self._send(200, None, ctype="application/pdf", raw=PDF_BYTES)
+        m = re.match(r"^/api/v1/souscription/(\d+)/paiement-virement/status$", p)
+        if m:
+            v = STATE.get("virement") or {}
+            statut = v.get("statut", "en_attente") if v else "aucun"
+            # Simulation validation admin via fichier de contrôle
+            if statut == "en_attente" and os.path.exists(ADMIN_FILE):
+                action = open(ADMIN_FILE).read().strip()
+                if action in ("valide", "rejete"):
+                    v["statut"] = action
+                    if action == "valide":
+                        d = STATE.get("draft") or {}
+                        if d:
+                            d["statut"] = "paid_awaiting_signature"
+                            save_state(STATE)
+                    else:
+                        v["motif_rejet"] = "Preuve illisible"
+                    save_state(STATE)
+                    statut = v["statut"]
+            return self._send(200, {"statut": statut,
+                                    "preuve_path": v.get("preuve_path"),
+                                    "motif_rejet": v.get("motif_rejet")})
+        return self._send(200, {})
+
+    # ----------------------------------------------------------------- PATCH
+    def do_PATCH(self):
+        body = self._body()
+        p = self.path.split("?")[0]
+        m = re.match(r"^/api/v1/souscription/(\d+)/step$", p)
+        if m:
+            ensure_draft()
+            try:
+                body = json.loads(body or b"{}")
+            except Exception:
+                body = {}
+            STATE["draft"]["current_step"] = body.get("current_step", "preview")
+            save_state(STATE)
+            return self._send(200, {"status": "ok",
+                                    "current_step": STATE["draft"]["current_step"]})
+        return self._send(404, {"message": "Not found"})
+
+    _last_body = b""
+
+    def do_POST(self):
+        body = self._body()
+        H._last_body = body
+        p = self.path.split("?")[0]
+        ctype = (self.headers.get("Content-Type") or "")
+
+        if p == "/api/v1/auth/login":
+            return self._send(200, {"token": "test-token-sanctum",
+                                    "role": "client", "email_verified": True,
+                                    "message": "Connecté"})
+        if p == "/api/v1/auth/register":
+            return self._send(200, {"token": "test-token-sanctum",
+                                    "role": "client", "email_verified": True,
+                                    "message": "Inscrit"})
+        if p == "/api/v1/auth/logout" or p == "/api/v1/logout":
+            return self._send(200, {"ok": True})
+        if p == "/api/v1/souscription/upload":
+            return self._send(200, {"ok": True, "path": "/uploads/e2e/test-fichier.pdf"})
+        if p == "/__reset":
+            reset_state()
+            try:
+                os.remove("/tmp/mock_mailbox.txt")
+            except Exception:
+                pass
+            try:
+                os.remove("/tmp/mock_admin_action.txt")
+            except Exception:
+                pass
+            return self._send(200, {"ok": True, "reset": True})
+        if p == "/api/v1/souscription":
+            # soumission finale du FormulaireGenerique
+            try:
+                pl = json.loads(body or b"{}")
+            except Exception:
+                pl = {}
+            return self._send(200, {"ok": True,
+                                    "draft_id": pl.get("id") or 1,
+                                    "message": "Souscription enregistrée"})
+        if p == "/api/v1/souscription/draft":
+            ensure_draft()
+            d = STATE["draft"]
+            d.setdefault("id", 1)
+            if not d.get("restoration_token"):
+                d["restoration_token"] = "rest-" + hash256()[:12]
+            save_state(STATE)
+            return self._send(200, {"ok": True, "status": "draft_created",
+                                    "draft_id": d["id"],
+                                    "restoration_token": d["restoration_token"],
+                                    "message": "Draft créé"})
+
+        # Lien de paiement : consommer le jeton (sans auth, page dédiée)
+        if p == "/api/v1/souscription/payment-link/consume":
+            ensure_draft()
+            try:
+                pl = json.loads(body or b"{}")
+            except Exception:
+                pl = {}
+            attendu = (STATE.get("draft") or {}).get("payment_link_token")
+            if not attendu or pl.get("token") != attendu:
+                return self._send(410, {"error": "Lien invalide ou déjà utilisé."})
+            return self._send(200, {"status": "ok",
+                                    "draft_id": STATE["draft"]["id"],
+                                    "flow_token": STATE["draft"].get("flow_token", "flow-1"),
+                                    "montant": STATE["draft"].get("prix", 70000),
+                                    "message": "Facture chargée"})
+
+        m = re.match(r"^/api/v1/souscription/(\d+)/(.+)$", p)
+        if not m:
+            return self._send(200, {"ok": True})
+        action = m.group(2)
+
+        if action == "approve":
+            ensure_draft()
+            STATE["draft"]["statut"] = STATE["draft"].get("statut") or "DRAFT"
+            STATE["draft"]["hash_brouillon"] = "hash-" + hash256()[:12]
+            save_state(STATE)
+            return self._send(200, {"status": "ok", "statut": "approuve",
+                                    "hash_brouillon": STATE["draft"]["hash_brouillon"],
+                                    "message": "Contrat approuvé"})
+        if action == "payment-email":
+            ensure_draft()
+            try:
+                pl = json.loads(body or b"{}")
+            except Exception:
+                pl = {}
+            STATE["draft"]["payment_email"] = pl.get("email")
+            pay_token = "paylink-" + hash256()[:16]
+            STATE["draft"]["payment_link_token"] = pay_token
+            save_state(STATE)
+            # Simule l'e-mail de lien de paiement (sink local)
+            open("/tmp/mock_mailbox.txt", "a").write(
+                "[%s] Lien de paiement -> " % time.strftime("%H:%M:%S")
+                + "http://127.0.0.1:3000/souscription-nouveau-flux/paiement/"
+                + pay_token + "\n")
+            return self._send(200, {"status": "ok", "email": pl.get("email"),
+                                    "message": "Lien de paiement envoyé"})
+        if action == "payment-link/consume":
+            ensure_draft()
+            try:
+                pl = json.loads(body or b"{}")
+            except Exception:
+                pl = {}
+            attendu = (STATE.get("draft") or {}).get("payment_link_token")
+            if not attendu or pl.get("token") != attendu:
+                return self._send(410, {"error": "Lien invalide ou déjà utilisé."})
+            return self._send(200, {"status": "ok",
+                                    "draft_id": STATE["draft"]["id"],
+                                    "flow_token": STATE["draft"].get("flow_token", "flow-1"),
+                                    "montant": STATE["draft"].get("prix", 70000),
+                                    "message": "Facture chargée"})
+        if action == "pay":
+            # Campay Mobile Money — confirmation synchrone (mode démo test)
+            # NB : le front envoie {phone, operator} (flux intégré) OU
+            # {telephone, operateur} (page paiement/[token]) — on accepte les deux.
+            ensure_draft()
+            try:
+                pl = json.loads(body or b"{}")
+            except Exception:
+                pl = {}
+            phone = pl.get("phone") or pl.get("telephone")
+            operator = pl.get("operator") or pl.get("operateur")
+            if not phone or not operator:
+                return self._send(422, {"message": "Numéro et opérateur requis",
+                                        "errors": {"phone": ["requis"]}})
+            tx = "TX-" + hash256()[:10].upper()
+            d = STATE["draft"]
+            d["paiement_transaction_id"] = tx
+            d["statut"] = "paid_awaiting_signature"
+            save_state(STATE)
+            return self._send(200, {"status": "payment_completed",
+                                    "statut": "paid_awaiting_signature",
+                                    "transaction_id": tx,
+                                    "montant": d.get("prix", 70000),
+                                    "message": "Paiement confirmé"})
+        if action == "paiement-virement/init":
+            ensure_draft()
+            try:
+                pl = json.loads(body or b"{}")
+            except Exception:
+                pl = {}
+            STATE["virement"] = {"id": 42, "statut": "en_attente", "preuve": None}
+            save_state(STATE)
+            return self._send(200, {"status": "ok", "paiement_id": 42,
+                                    "infos_bancaires": INFOS_BANCAIRES,
+                                    "montant": STATE["draft"].get("prix", 70000),
+                                    "message": "Virement initialisé"})
+        if action == "paiement-virement/preuve":
+            # multipart : on enregistre juste la réception
+            v = STATE.get("virement") or {"id": 42, "statut": "en_attente"}
+            v["statut"] = "en_attente"
+            v["preuve_path"] = "/uploads/virements/preuve-demo.pdf"
+            STATE["virement"] = v
+            save_state(STATE)
+            return self._send(200, {"status": "ok", "paiement_id": 42,
+                                    "preuve_path": v["preuve_path"],
+                                    "message": "Preuve reçue, en attente de validation"})
+        if action == "request-otp":
+            ensure_draft()
+            otp = new_otp()
+            return self._send(200, {"status": "ok",
+                                    "email": STATE["draft"].get("email"),
+                                    "ttl_secondes": 86400,
+                                    "message": "Code OTP envoyé à votre adresse (démo: " + otp + ")"})
+        if action == "sign":
+            ensure_draft()
+            try:
+                pl = json.loads(body or b"{}")
+            except Exception:
+                pl = {}
+            otp_attendu = ""
+            try:
+                otp_attendu = open(OTP_FILE).read().strip()
+            except Exception:
+                pass
+            if not pl.get("otp") or pl.get("otp") != otp_attendu:
+                return self._send(422, {"message": "Code OTP invalide ou expiré.",
+                                        "errors": {"otp": ["invalide"]}})
+            if not pl.get("signature_image"):
+                return self._send(422, {"message": "Signature manquante."})
+            d = STATE["draft"]
+            h = "sha256-" + hash256()
+            d["statut"] = "completed"
+            d["hash_sha256"] = h
+            save_state(STATE)
+            # Activation de l'abonnement (événement backend de réception)
+            STATE["subscription_active"] = True
+            save_state(STATE)
+            return self._send(200, {"status": "signed_completed",
+                                    "statut": "completed",
+                                    "hash_sha256": h,
+                                    "message": "Contrat signé, dossier activé"})
+        if action == "email-link":
+            ensure_draft()
+            try:
+                pl = json.loads(body or b"{}")
+            except Exception:
+                pl = {}
+            if pl.get("email"):
+                STATE["draft"]["email"] = pl["email"]
+                save_state(STATE)
+            return self._send(200, {"status": "ok",
+                                    "flow_token": "flow-" + hash256()[:8],
+                                    "draft_id": STATE["draft"]["id"],
+                                    "signature_link": "/souscription/signature-paiement?token=rest-demo",
+                                    "message": "Lien de signature envoyé"})
+        if action == "payment-link":
+            return self._send(200, {"status": "ok",
+                                    "payment_link": "/souscription-nouveau-flux/paiement/demo",
+                                    "message": "Lien de paiement envoyé"})
+        if action == "resume":
+            return self._send(200, {"status": "ok", "transaction_id": "TX-RESUME",
+                                    "montant": 70000, "message": "Reprise générée"})
+        return self._send(200, {"ok": True})
+
+DASH_NEW = {
+    "client": {"id": 1, "nom": "Jean Naif", "email": "jean.naif@fedpawa.test"},
+    "subscription": None,
+    "factures": [], "contrats": [], "courriers": [],
+    "kyc": None, "pastSubscriptions": [],
+}
+DASH_SUB = {
+    "client": {"id": 1, "nom": "Jean Naif", "email": "jean.naif@fedpawa.test",
+               "entreprise": "Entreprise Naive SARL", "telephone": "+237 690 00 00 00"},
+    "subscription": {"id": 9, "pack": "national-premium", "prix": 70000,
+                     "date_debut": "2026-12-17", "date_fin": "2027-01-16",
+                     "statut": "actif"},
+    "factures": [{"id": 1, "numero": "FAC-2026-017", "montant": 70000,
+                  "date": "2026-12-17", "statut": "payée"}],
+    "contrats": [{"id": 1, "type": "Domiciliation", "date_signature": "2026-12-17"}],
+    "courriers": [{"id": 1, "date_reception": "2026-12-17", "statut": "à réceptionner"}],
+    "kyc": {"id": 1, "statuts": "en_attente", "date_soumission": "2026-12-17"},
+    "pastSubscriptions": [],
+}
+
+if __name__ == "__main__":
+    HTTPServer(("127.0.0.1", 8000), H).serve_forever()
