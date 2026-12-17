@@ -133,6 +133,48 @@ def draft_payload():
         "savedAt": "2026-12-17T03:00:00Z",
     }
 
+PRIX_PACKS = {
+    "national-essential": 25000, "national-business": 45000,
+    "national-premium": 70000,
+    "international-essential": 40000, "international-business": 70000,
+    "international-premium": 100000,
+}
+
+def build_draft_from_submission(pl):
+    """Construit le draft depuis le payload réellement soumis par le front.
+    (correctif BUG-002 : l'aperçu doit refléter la saisie du client)"""
+    fd = pl.get("formData") if isinstance(pl, dict) else None
+    if not isinstance(fd, dict):
+        fd = {k: v for k, v in (pl or {}).items()
+              if isinstance(v, (str, bool, list, int, float))}
+    cd = dict(default_contrat())
+    for k, v in fd.items():
+        if v is not None:
+            cd[k] = v
+    # Alias : le front envoie denomination/nomComplet, l'aperçu lit nom/representant
+    if fd.get("denomination") and not fd.get("nom"):
+        cd["nom"] = fd["denomination"]
+    if fd.get("nomComplet") and not fd.get("representant"):
+        cd["representant"] = fd["nomComplet"]
+    pack = fd.get("pack") or fd.get("packCode") or fd.get("pack_code") \
+        or "national-essential"
+    if pack not in PRIX_PACKS:
+        pack = "national-essential"
+    per = (fd.get("periodicite") or "mensuel").lower()
+    STATE["draft"] = {
+        "id": 1,
+        "statut": "DRAFT",
+        "current_step": "preview",
+        "email": fd.get("email") or cd.get("email"),
+        "pack": pack,
+        "prix": PRIX_PACKS[pack],
+        "periodicite": per,
+        "contrat_data": cd,
+        "restoration_token": "rest-" + hash256()[:12],
+        "flow_token": "flow-1",
+    }
+    save_state(STATE)
+
 def ensure_draft():
     """Crée un draft par défaut si aucun n'existe (robustesse tests directs)."""
     if not STATE.get("draft"):
@@ -308,8 +350,13 @@ class H(BaseHTTPRequestHandler):
                 pl = json.loads(body or b"{}")
             except Exception:
                 pl = {}
+            try:  # trace du payload réel (audit)
+                open("/tmp/mock_post_souscription.json", "wb").write(body or b"")
+            except Exception:
+                pass
+            build_draft_from_submission(pl)
             return self._send(200, {"ok": True,
-                                    "draft_id": pl.get("id") or 1,
+                                    "draft_id": STATE["draft"]["id"],
                                     "message": "Souscription enregistrée"})
         if p == "/api/v1/souscription/draft":
             ensure_draft()
