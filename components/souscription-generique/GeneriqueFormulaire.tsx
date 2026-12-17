@@ -178,8 +178,20 @@ type StepSpec = {
 // Helpers
 // ---------------------------------------------------------------------------
 
+// BUG-003 : clés écrites par SouscriptionNouveauFlux dans la même clé localStorage
+// que le brouillon du formulaire — jamais admises dans le state du formulaire.
+const LEGACY_DRAFT_KEYS = [
+  "contrat_data", "signer_email", "payer_email", "payment_email",
+  "flow_token", "statut", "current_step", "hash_brouillon",
+  "paiement_transaction_id", "restoration_token",
+] as const;
+
 function emptyState(spec: FormSpec): Record<string, any> {
   const state: Record<string, any> = { options: [], files: {} };
+  // BUG-003 : les clés héritées d'un draft backend (SouscriptionNouveauFlux écrit
+  // dans la même clé localStorage) ne doivent JAMAIS entrer dans le form,
+  // sinon le payload de soumission embarque un contrat_data périmé.
+  LEGACY_DRAFT_KEYS.forEach((k) => delete state[k]);
   spec.steps.forEach((step) => {
     step.fields?.forEach((f) => {
       state[f.name] = f.default ?? "";
@@ -526,6 +538,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
       // le modal de reprise pour ne pas bloquer les interactions (bouton Suivant).
       skipNextSave.current = true;
       const merged: any = { ...emptyState(spec), ...d, options: [], files: {} };
+      LEGACY_DRAFT_KEYS.forEach((k) => delete merged[k]); // BUG-003
       setForm(merged);
       // FIX (fusion gemini) : le pack choisi sur la page tarif (?pack=...) doit
       // gagner sur le pack du brouillon restauré — sinon l'utilisateur qui a
@@ -625,6 +638,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
     if (d) {
       // Fusionner le brouillon avec l'état vide pour garantir des champs propres
       const merged: any = { ...emptyState(spec), ...d, options: [], files: {} };
+      LEGACY_DRAFT_KEYS.forEach((k) => delete merged[k]); // BUG-003
       setForm(merged);
       const nextStep =
         typeof d.step === "number" && d.step >= 1 && d.step <= TOTAL_STEPS ? d.step : 1;
@@ -941,10 +955,14 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
       }
 
       const payload: any = { ...form };
-      if (currentPack) payload.planLabel = currentPack.label;
-      payload.prix = totalPrice;
       delete payload.files;
       delete payload.options;
+      if (currentPack) payload.planLabel = currentPack.label;
+      payload.prix = totalPrice;
+      // BUG-003 : purger les clés héritées d'un draft backend puis reconstruire
+      // contrat_data depuis la saisie COURANTE du formulaire.
+      LEGACY_DRAFT_KEYS.forEach((k) => delete payload[k]);
+      payload.contrat_data = { ...payload };
       Object.assign(payload, uploadedFiles);
 
       // Normaliser le téléphone avant envoi
