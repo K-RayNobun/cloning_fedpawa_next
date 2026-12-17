@@ -239,3 +239,4 @@ sous-étapes, persona naïf (skill dual-end-sharking v2).
   depuis le lien e-mail (facture Dossier #1, 70 000 FCFA). Constat UX mineur
   consigné (bouton mort + champs actifs dans l'étape intégrée).
 - SE3 (virement bancaire + validation admin simulée) : 8/8 PASS, 0 bug. Le poll 10 s détecte la validation et le poller bascule automatiquement à la signature.
+- SE4 (signature OTP + canevas OpenSign) : 10/10 PASS, 0 bug. Écran de félicitations avec SHA-256 et lien espace client.
