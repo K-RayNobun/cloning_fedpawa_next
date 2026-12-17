@@ -10,7 +10,13 @@
 // UI alignée sur le thème du site (bleu marine #15294D, doré #C9A227).
 // ============================================================================
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  PAYMENT_SIMULATION_DELAY_MS,
+  formatCountdown,
+  isTestPaymentNumber,
+  schedulePaymentDetectedEvent,
+} from "../../lib/recette-simulation";
 
 interface ConsumeResponse {
   status: string;
@@ -32,6 +38,12 @@ export default function PaiementDynamiqueClient({ token }: { token: string }) {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [operator, setOperator] = useState<"MTN" | "Orange">("Orange");
   const [phone, setPhone] = useState("");
+  // Recette : événement « paiement détecté » lancé automatiquement 45 s
+  // après la saisie d'un numéro de test (+237 672039863 / +237 659542937).
+  const [testCountdown, setTestCountdown] = useState<number | null>(null);
+  const cancelTestEventRef = useRef<(() => void) | null>(null);
+  const payFiredRef = useRef(false);
+  const startedAtRef = useRef<number | null>(null);
 
   const consommer = useCallback(async () => {
     setState("loading");
@@ -101,6 +113,41 @@ export default function PaiementDynamiqueClient({ token }: { token: string }) {
       setState("facture");
     }
   };
+
+  // Recette : événement « paiement détecté » — déclenche la confirmation
+  // réelle (POST /pay), identique à l'événement opérateur de production.
+  const detecterPaiement = useCallback(async () => {
+    if (payFiredRef.current) return;
+    payFiredRef.current = true;
+    setTestCountdown(null);
+    await payer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftId, phone, operator]);
+
+  // Planification : la saisie d'un numéro de test programme l'événement à +45 s.
+  useEffect(() => {
+    cancelTestEventRef.current?.();
+    cancelTestEventRef.current = null;
+    if (!isTestPaymentNumber(phone) || state !== "facture") {
+      if (state === "success") startedAtRef.current = null;
+      return;
+    }
+    startedAtRef.current = Date.now();
+    payFiredRef.current = false;
+    setTestCountdown(PAYMENT_SIMULATION_DELAY_MS);
+    cancelTestEventRef.current = schedulePaymentDetectedEvent(() => {
+      detecterPaiement();
+    });
+    const tick = setInterval(() => {
+      if (startedAtRef.current === null) return;
+      const elapsed = Date.now() - startedAtRef.current;
+      setTestCountdown(Math.max(0, PAYMENT_SIMULATION_DELAY_MS - elapsed));
+    }, 1000);
+    return () => {
+      clearInterval(tick);
+      cancelTestEventRef.current?.();
+    };
+  }, [phone, state, detecterPaiement]);
 
   const fmt = (n: number) => n.toLocaleString("fr-FR") + " FCFA";
 
@@ -310,6 +357,23 @@ export default function PaiementDynamiqueClient({ token }: { token: string }) {
                 Pour la recette, utilisez le numéro simulé : 659542937
               </small>
             </div>
+            {testCountdown !== null && (
+              <div
+                style={{
+                  background: "#fef9c3",
+                  border: "1px solid #fde047",
+                  color: "#854d0e",
+                  borderRadius: 8,
+                  padding: 14,
+                  marginBottom: 16,
+                }}
+                data-testid="recette-payment-countdown"
+              >
+                <strong>Recette — numéro de test détecté.</strong> L&apos;événement
+                « paiement détecté » sera lancé automatiquement dans{" "}
+                {formatCountdown(testCountdown)}. Inutile de rien faire d&apos;autre.
+              </div>
+            )}
             {errorMsg && (
               <div
                 style={{

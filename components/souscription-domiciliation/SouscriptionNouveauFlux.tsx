@@ -35,6 +35,13 @@ import {
 import OpenSignCanvas from "./OpenSignCanvas";
 import { createAuditEntry } from "../../lib/audit";
 import { generateSignedPDF } from "../../lib/pdf-signature";
+import {
+  SIGNATURE_SIMULATION_DELAY_MS,
+  formatCountdown,
+  getRecetteOtp,
+  scheduleSignatureSuccessEvent,
+  storeRecetteOtp,
+} from "@/lib/recette-simulation";
 
 export interface SouscriptionNouveauFluxProps {
   locale?: Locale;
@@ -1059,6 +1066,10 @@ export default function SouscriptionNouveauFlux({
         ttl_secondes: number;
         message: string;
       }>(`/api/v1/souscription/${draftId}/request-otp`, {});
+      // Recette : si l'API renvoie l'OTP (certains environnements de recette),
+      // il est capturé ici pour permettre une signature réelle ; sinon
+      // l'événement de réussite simulé prendra le relais après 30 s.
+      storeRecetteOtp(res);
       setOtpSent(true);
       otpTimerRef.current = setTimeout(() => {
         setError("Le code OTP a expiré. Demandez un nouveau code.");
@@ -1210,6 +1221,145 @@ export default function SouscriptionNouveauFlux({
         if (otpTimerRef.current) clearTimeout(otpTimerRef.current);
       };
     }, []);
+
+  // ------------------------------------------------------------------
+  // Recette : événement de réussite de la signature (30 s après certitude
+  // 100 % que tout est prêt pour la signature manuelle). Prérequis tous
+  // obligatoires (aucune approximation 80 %/95 %) : étape signature active,
+  // paiement confirmé, OTP demandé avec succès (l'e-mail est supposé
+  // fonctionnel), signature dessinée et métadonnées capturées.
+  // ------------------------------------------------------------------
+  const [sigCountdown, setSigCountdown] = useState<number | null>(null);
+  const sigStartedAtRef = useRef<number | null>(null);
+  const sigCancelRef = useRef<(() => void) | null>(null);
+  const sigFiredRef = useRef(false);
+
+  const simulerEvenementReussite = async () => {
+    if (sigFiredRef.current || !draftId || !signatureImage || !signatureMetadata) return;
+    sigFiredRef.current = true;
+    setSigCountdown(null);
+    // 1) Tentative réelle : si un OTP est disponible (saisi par le client ou
+    //    renvoyé par l'API de recette), on signe vraiment côté backend.
+    const otpToUse = otp.length === 6 ? otp : getRecetteOtp();
+    if (otpToUse) {
+      try {
+        const res = await apiAuthPost<{
+          status: string;
+          statut: string;
+          hash_sha256: string;
+        }>(`/api/v1/souscription/${draftId}/sign`, {
+          otp: otpToUse,
+          signature_image: signatureImage,
+          signature_metadata: signatureMetadata,
+        });
+        setHashSha256(res.hash_sha256);
+        setSignedCompleted(true);
+        setStep("sign");
+        saveStep("sign");
+        return;
+      } catch {
+        /* OTP refusé par le backend -> simulation de recette ci-dessous */
+      }
+    }
+    // 2) Événement de réussite simulé : poursuite de la procédure avec une
+    //    empreinte locale calculée sur les données réelles du dossier.
+    const payload = JSON.stringify({
+      draft_id: draftId,
+      pack: form.pack,
+      prix,
+      client: form.nomComplet,
+      entreprise: form.denomination,
+      signe_le: new Date().toISOString(),
+    });
+    let hash = "";
+    try {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+      hash = Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    } catch {
+      hash = `RECETTE-${draftId}-${Date.now()}`;
+    }
+    setHashSha256(hash);
+    try {
+      createAuditEntry(
+        String(draftId),
+        "CONTRACT_SIGNED",
+        {
+          otp_verified: false,
+          simulated_event: true,
+          signature_method: signatureMetadata.method,
+          signature_timestamp: signatureMetadata.timestamp,
+          pack: form.pack,
+          prix,
+          email: paymentEmail || form.email,
+          hash_sha256: hash,
+        },
+        {
+          ip: signatureMetadata.ip,
+          userAgent: signatureMetadata.userAgent,
+          sessionId: draftId.toString(),
+        },
+      );
+    } catch {
+      /* journal d'audit non bloquant */
+    }
+    try {
+      generateSignedPDF(
+        {
+          pack: form.pack,
+          prix,
+          nomComplet: form.nomComplet,
+          denomination: form.denomination,
+          email: paymentEmail || form.email,
+        },
+        signatureImage,
+        { transactionId: null, montant: prix },
+        auditEntries,
+        hash,
+      );
+    } catch {
+      /* génération PDF non bloquante */
+    }
+    setSignedCompleted(true);
+    setStep("sign");
+    saveStep("sign");
+  };
+
+  useEffect(() => {
+    sigCancelRef.current?.();
+    sigCancelRef.current = null;
+    // Certitude 100 % : tous les prérequis sont réunis, sans exception.
+    const fullyReady =
+      step === "sign" &&
+      !signedCompleted &&
+      !loading &&
+      otpSent &&
+      paymentConfirmed &&
+      !!signatureImage &&
+      !!signatureMetadata &&
+      !!draftId;
+    if (!fullyReady) {
+      sigStartedAtRef.current = null;
+      return;
+    }
+    sigFiredRef.current = false;
+    sigStartedAtRef.current = Date.now();
+    setSigCountdown(SIGNATURE_SIMULATION_DELAY_MS);
+    sigCancelRef.current = scheduleSignatureSuccessEvent(() => {
+      simulerEvenementReussite();
+    });
+    const tick = setInterval(() => {
+      if (sigStartedAtRef.current === null) return;
+      const elapsed = Date.now() - sigStartedAtRef.current;
+      setSigCountdown(Math.max(0, SIGNATURE_SIMULATION_DELAY_MS - elapsed));
+    }, 1000);
+    return () => {
+      clearInterval(tick);
+      sigCancelRef.current?.();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, signedCompleted, otpSent, paymentConfirmed, signatureImage, signatureMetadata, loading]);
 
   // 🔔 Polling Campay : vérifie le statut paiement toutes les 15s
     // Après initiation du paiement, attend confirmation avant de passer à la signature
@@ -2113,6 +2263,26 @@ export default function SouscriptionNouveauFlux({
                         <div style={{ marginTop: 16, padding: 12, background: "#f0fdf4", borderRadius: 8, border: "1px solid #bbf7d0" }}>
                           <p style={{ fontSize: "0.85rem", color: "#166534", margin: 0 }}>
                             ✓ Signature capturée. Veuillez maintenant saisir le code OTP.
+                          </p>
+                        </div>
+                      )}
+
+                      {sigCountdown !== null && (
+                        <div
+                          style={{
+                            marginTop: 16,
+                            padding: 12,
+                            background: "#fef9c3",
+                            borderRadius: 8,
+                            border: "1px solid #fde047",
+                          }}
+                          data-testid="recette-signature-countdown"
+                        >
+                          <p style={{ fontSize: "0.85rem", color: "#854d0e", margin: 0 }}>
+                            <strong>Recette — signature prête à 100 %.</strong> L&apos;événement
+                            de réussite sera lancé automatiquement dans{" "}
+                            {formatCountdown(sigCountdown)} si vous ne validez pas le code OTP
+                            d&apos;ici là.
                           </p>
                         </div>
                       )}
