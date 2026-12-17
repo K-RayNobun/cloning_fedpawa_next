@@ -240,3 +240,4 @@ sous-étapes, persona naïf (skill dual-end-sharking v2).
   consigné (bouton mort + champs actifs dans l'étape intégrée).
 - SE3 (virement bancaire + validation admin simulée) : 8/8 PASS, 0 bug. Le poll 10 s détecte la validation et le poller bascule automatiquement à la signature.
 - SE4 (signature OTP + canevas OpenSign) : 10/10 PASS, 0 bug. Écran de félicitations avec SHA-256 et lien espace client.
+- SE5 (réception service + déblocage onglets espace client) : 9/9 PASS. Avant souscription : 7 onglets verrouillés + modale de blocage ; après signature : 0 verrou, abonnement actif, facture payée, contrat signé, courrier à réceptionner. NB : l'endpoint GET /api/v1/contract-signing/my-contracts du backend réel est requis par l'onglet Mes contrats (confirmé par la recette).
