@@ -1255,6 +1255,32 @@ export default function SouscriptionNouveauFlux({
       };
     }, [paymentInitiated, paymentConfirmed, draftId]);
 
+  // 🔔 Polling de l'étape signature : détecte l'événement de réussite simulé
+  // (« signature manuelle prête à 100 % » → événement de réussite lancé 30 s
+  // après côté serveur, le dossier passe en « completed » sans action
+  // utilisateur supplémentaire). Affiche l'écran de félicitations dès que le
+  // statut « completed » est observé. Inoffensif pour le chemin réel : si
+  // l'utilisateur signe normalement (OTP + canvas), signedCompleted est déjà
+  // posé par handleSign et le polling s'arrête.
+    useEffect(() => {
+      if (step !== 'sign' || !otpSent || signedCompleted || !draftId) return;
+      const SIGN_POLL_INTERVAL_MS = 10_000;
+      const interval = setInterval(async () => {
+        try {
+          const data = await apiAuthGet<{
+            status: string;
+            statut: string;
+          }>(`/api/v1/souscription/${draftId}`);
+          if (data.statut === 'completed' || data.status === 'completed') {
+            setSignedCompleted(true);
+          }
+        } catch {
+          // Erreur réseau transitoire : le prochain tick retentera.
+        }
+      }, SIGN_POLL_INTERVAL_MS);
+      return () => clearInterval(interval);
+    }, [step, otpSent, signedCompleted, draftId]);
+
   // ============================================================================
   // Rendu JSX
   // ============================================================================
