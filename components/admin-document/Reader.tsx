@@ -10,13 +10,19 @@
 import { useSearchParams } from "next/navigation";
 import AdminDocument from "@/components/admin-document/Component";
 import { useAuthGuard } from "@/components/dashboard/useAuthGuard";
+import { GuardChecking, GuardError } from "@/components/dashboard/GuardScreens";
 import type { Locale } from "@/lib/i18n";
 
 export default function AdminDocumentReader({ locale }: { locale: Locale }) {
   const guard = useAuthGuard("admin", locale);
   const searchParams = useSearchParams();
 
-  if (guard.status === "checking" || guard.status === "denied") {
+  // DURCI : rendu uniquement sur « allowed » — pendant la vérification
+  // on affiche l'écran de contrôle, sur « error » la carte réessayable.
+  // Le document (données, lien) n'est jamais rendu sans rôle confirmé.
+  if (guard.status === "checking") return <GuardChecking locale={locale} />;
+  if (guard.status === "error") return <GuardError locale={locale} />;
+  if (guard.status === "denied") {
     // Garde en cours / redirection : rendu vide (parité auth-guard.js).
     return null;
   }
