@@ -1,11 +1,16 @@
 // Admin Mails FR — boîte de réception admin (CONTRAT-MAIL.md §3) :
 // liste paginée antichronologique, filtre non-lus, recherche, badge
 // de non-lus, détail (corps HTML assaini + pièces jointes), marquer
-// comme lu. Protégé par le même garde admin que /admin/publications.
+// comme lu.
+// BUG-002 (recette vague 2, 2026-12) : cette page rendait <AdminMails>
+// DIRECTEMENT, sans le garde admin — un client ou un anonyme tapant
+// l'URL voyait la boîte mail. L'EN mirror utilisait déjà AdminMailsGuarded.
+// Corrigé : même garde que publications/dashboard (rôle confirmé par
+// GET /api/v1/auth/me, écran de vérification pendant le contrôle).
 
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/seo";
-import AdminMails from "@/components/admin-mails/Component";
+import AdminMailsGuarded from "@/components/admin-mails/Guarded";
 
 const title = "Boîte de réception Admin | FEDPAWA CORPORATE SOLUTIONS";
 const description =
@@ -25,5 +30,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminMailsPage() {
-  return <AdminMails locale="fr" />;
+  return <AdminMailsGuarded locale="fr" />;
 }
