@@ -374,3 +374,94 @@ avec la skill dual-end-sharking dans les conditions de production.
 - **OBS-2 (production)** : SMTP en échec (500) — à configurer via .env.
 - **OBS-3** : validation native HTML5 sur CIVILITÉ sans message personnalisé
   (bulle navigateur) — friction mineure.
+
+## §11 — Session 2026-12-18 : refonte UX formulaires + flux paiement (mandat "petits détails")
+
+### Mandat
+Corrections UI/UX après retour client : (1) incohérences d'informations services ;
+(2) mise en forme des formulaires de souscription (stepper mobile+desktop, champs
+conditionnels, boutons de navigation, upload de fichiers) ; (3) aperçu contrat à
+70 % + boutons alignés ; (4) refonte de l'étape 2 (2a e-mail privé même URL → lien
+dynamique → page dédiée style /paiement-conseil-fiscal → états succès/attente/échec
+→ retour avec "paiement vérifié" → redirection 5 s → signature → félicitations
+animées) ; (5) loaders sur boutons + messages d'erreur explicites ; (6) champ
+"siège social" manquant ; (7) préremplissage depuis la session ; (8) en-tête de
+contrat logo + titre. 6-10 commits + test REPL naïf avant livraison.
+
+### Commits (feat/fusion)
+- `5480a1b` socle CSS `styles/souscription-form.css` (importé via theme-order) :
+  stepper redessiné (desktop pastilles reliées + libellés toujours visibles,
+  mobile barre compacte "Étape x/N" + libellé courant), dropzones stylées thème,
+  rangée de navigation `.gen-nav-row` visuellement séparée (hors du <form>),
+  bannières d'état `.st-banner` (success/pending/error), aperçu contrat 70 %
+  + grille boutons à position fixe, en-tête de marque contrat, spinners `.btn-spinner`.
+  **Cause racine des complaints stepper/dropzone** : les styles `.progress-step`,
+  `.gen-step-mobile`, `.dropzone` n'existaient QUE dans des CSS hors bundle
+  (complex.css archive, souscription-common.css jamais importé) — stepper et
+  dropzones étaient rendus non stylés en production.
+- `de3f3f1` champ "Précisez la forme juridique" conditionnel : le champ `formeAutre`
+  de la spec n'avait PAS de `dependsOn` → rendu toujours visible par la boucle
+  générique + doublon JSX conditionnel. Fix : `dependsOn`+`requiredIf` dans
+  specs/domiciliation.json, bloc JSX dédié supprimé.
+- `baff1f9` (front) + `d2ff0e9` (API) préremplissage réel : /me ne renvoyait ni
+  `fullName` ni téléphone — mapping `meKeyFor` corrigé (`name`, `telephone`),
+  API `AuthController::me` renvoie désormais `telephone` du client (champs
+  laissés modifiables). SouscriptionNouveauFlux aligné.
+- `49182e9` (front) + `c815131` (API) aperçu contrat : shell 70 % (~490 px),
+  en-tête de marque logo FC + "FEDPAWA CORPORATE SOLUTIONS SARL — Convention de
+  Domiciliation" (bannière front ET en-tête du PDF blade), boutons télécharger/
+  poursuivre en grille 2 colonnes égales (position fixe), champ `siegeSocial`
+  ajouté (form étape 1 + détails contrat + PDF `[DOMICILIE_SIEGE]`).
+- `05b206b` flux paiement : étape 2a refondue (UNIQUE composant e-mail privé,
+  même URL que l'aperçu, bannières statut envoyé/échec avec conduite à tenir,
+  loader), formulaire MoMo désactivé (2b) SUPPRIMÉ ; `PaiementDynamiqueClient`
+  entièrement redessiné selon /paiement-conseil-fiscal (CSS extrait dans
+  `styles/paiement-dynamique.css`, FactureDisplay, opérateurs MTN/Orange,
+  stepper facture→paiement) ; états : loading / invalid (échec + conduite à
+  tenir) / facture / paying (attente simulée 45 s visible) / success (redirection
+  auto 2,5 s) / **paid** (dossier déjà payé → message final SEUL, ni facture ni
+  formulaire : intégrité protégée). API : `consume` enrichi (pack, client_nom,
+  entreprise, `deja_paye`).
+- `d19627c` écran de félicitations animé (coche SVG tracée + confettis CSS,
+  substitute lottie sans dépendance, `prefers-reduced-motion` respecté).
+- `3b9d746` loaders spinner sur OTP / valider-et-signer / virement / CTA final ;
+  messages d'erreur explicites (5xx → "service momentanément indisponible" +
+  support, réseau → vérifier connexion, 4xx → message métier du serveur).
+- `6ec0190` contenus : prix min domiciliation 35 000 → 25 000 (meta + JSON-LD,
+  aligné grille D6), `priceLabel` dupliqué de contrats.json dédupliqué, pack
+  affiché dynamiquement sur /paiement-conseil-fiscal (`?pack=` au lieu du
+  "Starter" codé en dur).
+- (final) PaiementDynamiqueClient : erreur réseau brute ("Failed to fetch")
+  jamais affichée à l'utilisateur.
+
+### Incohérences de contenus restantes (fichier joint du client NON REÇU — upload vide)
+Audit des prix/contenus effectué (13 écarts cartographiés) ; corrigés les fixes
+sûrs côté front (ci-dessus). Restent des décisions produit BLOQUÉES sur les
+données manquantes du fichier attendu :
+1. Création d'entreprise : spec 100 000 FCFA vs FAQ 150 000 vs backend **aucun pack** (422/prix 0).
+2. Contrats : meta "dès 100 000" vs facturation 50 000 vs carte "150 000-500 000".
+3. OAPI : cartes 50 000-900 000 vs backend 200 000 uniforme.
+4. Domiciliation : features des packs internationaux divergent entre specs JSON et plans.ts/marketing.
+→ Attendre le fichier du client pour arbitrer et aligner front+backend.
+
+### Test REPL naïf (dual-end-sharking, front réel :3000)
+Environnement : front production build + `next start` :3000 ; **API Laravel non
+exécutable dans le bac à sable (PHP non installable, pas de root)** — le stub
+Playwright de `/api/v1/auth/me` (session client factice) est une aide du harnais
+pour atteindre les écrans, documentée comme telle ; toutes les interactions et
+rendus observés sont réels.
+- IT1 (desktop 1366) : 5 pastilles reliées + libellés ✓ ; nav row hors `<form>`
+  ✓ ; **formeAutre caché par défaut, visible uniquement si forme="Autre"** ✓ ;
+  préremplissage nomComplet/email/téléphone depuis la session ✓ ; 0 erreur console.
+- IT2 : erreurs champs vides explicites champ par champ ✓ ; navigation 1→5 ✓ ;
+  cartes gamme (2) puis select pack (options nationales filtrées) ✓ ;
+  dropzones KYC stylées (dashed 2px, radius 14) ✓ ; étape 5 active avec ✓ sur
+  les étapes complétées.
+- IT3 (mobile 390) : barre mobile "ÉTAPE 1/5 + libellé + progression" ✓ ;
+  pastilles masquées ✓ ; nav empilée (column-reverse) ✓.
+- IT4 : page paiement token invalide → bannière d'échec claire + conduite à
+  tenir, sans message technique brut ✓.
+- Artefacts : work/audit-ui/evidence/ (captures + journaux console).
+- Limite (STOP-C) : étapes backend (soumission dossier, e-mail, paiement réel,
+  signature) non testables localement — à rejouer dès que l'API est déployée
+  avec le commit API d2ff0e9/c815131.

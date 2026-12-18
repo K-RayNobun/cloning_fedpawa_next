@@ -205,7 +205,9 @@ export default function PaiementDynamiqueClient({ token }: { token: string }) {
               </svg>
               <div>
                 <strong>Lien de paiement invalide ou expiré.</strong>
-                {errorMsg ? ` ${errorMsg}` : null}
+                {/* Détail technique affiché seulement s'il est actionnable
+                    (message métier du serveur) — jamais d'erreur réseau brute. */}
+                {errorMsg && !/fetch|network|connexion/i.test(errorMsg) ? ` ${errorMsg}` : null}
               </div>
             </div>
             <p style={{ color: "var(--color-text-muted)", fontSize: "0.92rem", lineHeight: 1.6 }}>
