@@ -4363,3 +4363,170 @@ pre, code, .lien-pdf, .url-longue { overflow-wrap: anywhere; word-break: break-w
 @media (min-width: 993px) {
   .mobile-nav { width: min(360px, 90vw); }
 }
+
+/* ==========================================================================
+   PAGES « SOLUTIONS MÉTIERS » — /solutions/[slug] (mandat 2026-12)
+   Long-form sectoriel inspiré d'OSI : hero orienté métier + tarifs réels,
+   défis, mapping des 5 services, section animée unique, avantages,
+   témoignages illustratifs, FAQ, CTA.
+   ========================================================================== */
+
+.sector-page { background: var(--color-bg-main); color: var(--color-text-main); }
+
+.sector-hero {
+  background:
+    radial-gradient(1200px 500px at 15% -10%, rgba(212, 175, 55, 0.08), transparent 60%),
+    linear-gradient(180deg, var(--color-bg-alt), var(--color-bg-main));
+  padding: clamp(64px, 9vw, 110px) 0 clamp(48px, 7vw, 80px);
+  border-bottom: 1px solid var(--color-border);
+}
+.sector-hero h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 3.6vw, 2.6rem);
+  line-height: 1.18;
+  color: var(--color-heading);
+  max-width: 21ch;
+  margin-bottom: 18px;
+}
+.sector-hero-lead {
+  max-width: 62ch;
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: var(--color-text-muted);
+}
+.sector-price-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 26px; }
+.sector-price-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-gold, #D4AF37);
+  background: rgba(212, 175, 55, 0.08);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 999px;
+  padding: 6px 14px;
+}
+.sector-hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.sector-hero-actions-center { justify-content: center; }
+.sector-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 20px;
+  max-width: 720px;
+  margin-top: 38px;
+  padding-top: 26px;
+  border-top: 1px solid var(--color-border);
+}
+.sector-stat { display: flex; flex-direction: column; gap: 4px; }
+.sector-stat > span { font-size: 0.78rem; color: var(--color-text-muted); }
+.sector-stat .counter,
+.sector-stat [class*="counter"] { font-family: var(--font-serif); font-size: 1.9rem; font-weight: 800; color: var(--color-gold, #D4AF37); }
+
+.sector-section { padding: clamp(48px, 7vw, 84px) 0; }
+.sector-section-alt { background: var(--color-bg-alt); }
+.sector-h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+  color: var(--color-heading);
+  margin-bottom: 14px;
+}
+.sector-anim-intro { max-width: 64ch; color: var(--color-text-muted); line-height: 1.7; margin-bottom: 30px; }
+
+.sector-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+.sector-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.sector-grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+
+.sector-card {
+  background: var(--color-bg-main);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 22px;
+  transition: var(--transition-fast);
+}
+.sector-card:hover { transform: translateY(-3px); border-color: rgba(212, 175, 55, 0.45); box-shadow: 0 14px 34px rgba(7, 14, 29, 0.16); }
+.sector-card h3 { font-size: 0.98rem; color: var(--color-heading); margin: 12px 0 8px; }
+.sector-card p { font-size: 0.86rem; line-height: 1.65; color: var(--color-text-muted); }
+.sector-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--color-primary-soft);
+  color: var(--color-gold, #D4AF37);
+}
+.sector-card-link { text-decoration: none; display: block; }
+.sector-card-more { display: inline-block; margin-top: 12px; font-size: 0.8rem; font-weight: 700; color: var(--color-gold, #D4AF37); }
+
+.sector-service-card {
+  background: var(--color-bg-main);
+  border: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-gold, #D4AF37);
+  border-radius: 12px;
+  padding: 18px;
+}
+.sector-service-card h3 { font-size: 0.9rem; color: var(--color-heading); margin: 10px 0 6px; }
+.sector-service-card p { font-size: 0.8rem; line-height: 1.6; color: var(--color-text-muted); }
+.sector-service-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(212, 175, 55, 0.1);
+  color: var(--color-gold, #D4AF37);
+}
+
+.sector-avantage { display: flex; gap: 12px; align-items: flex-start; }
+.sector-avantage-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: rgba(46, 204, 113, 0.12);
+  color: #2ecc71;
+  margin-top: 2px;
+}
+.sector-avantage h3 { font-size: 0.92rem; color: var(--color-heading); margin-bottom: 6px; }
+.sector-avantage p { font-size: 0.84rem; line-height: 1.65; color: var(--color-text-muted); }
+
+.sector-counter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; }
+.sector-counter { text-align: center; padding: 26px 12px; background: var(--color-bg-main); border: 1px solid var(--color-border); border-radius: 14px; }
+.sector-counter span { display: block; margin-top: 6px; font-size: 0.8rem; color: var(--color-text-muted); }
+.sector-counter > :first-child { font-family: var(--font-serif); font-size: 2.1rem; font-weight: 800; color: var(--color-gold, #D4AF37); }
+
+.sector-temoignages { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.sector-temoignage {
+  margin: 0;
+  background: var(--color-bg-main);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-gold, #D4AF37);
+  border-radius: 12px;
+  padding: 20px;
+}
+.sector-temoignage svg { color: var(--color-gold, #D4AF37); opacity: 0.5; }
+.sector-temoignage blockquote { margin: 10px 0; font-size: 0.88rem; line-height: 1.7; color: var(--color-text-main); }
+.sector-temoignage figcaption strong { display: block; font-size: 0.82rem; color: var(--color-heading); }
+.sector-temoignage figcaption span { font-size: 0.74rem; color: var(--color-text-muted); }
+.sector-note { margin-top: 14px; font-size: 0.72rem; color: var(--color-text-muted); font-style: italic; }
+
+.sector-faq { max-width: 860px; }
+
+.sector-cta {
+  background: linear-gradient(135deg, var(--color-primary), #0d1f3f);
+  text-align: center;
+  padding: clamp(56px, 8vw, 90px) 0;
+}
+.sector-cta h2 { font-family: var(--font-serif); color: #F2EFE6; font-size: clamp(1.4rem, 3vw, 2rem); margin-bottom: 12px; }
+.sector-cta p { color: rgba(242, 239, 230, 0.8); max-width: 62ch; margin: 0 auto 26px; line-height: 1.7; }
+
+@media (max-width: 700px) {
+  .sector-hero h1 { max-width: none; }
+  .sector-hero-stats { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+}

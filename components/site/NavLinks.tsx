@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
 import { getUi } from "@/content/site";
 import { getServices } from "@/content/services";
 import { profiles } from "@/content/profiles";
-import { getSectors, getSolutionsI18n, solutionHref } from "@/content/solutions";
+import { getSectors, getSolutionsI18n, solutionHref } from "@/content/solutions-metiers/index";
 import { routesFor, dedicatedServiceRoute, dedicatedServiceRoutes, type RouteMap } from "@/lib/routes";
 import { Icon } from "./icons";
 

@@ -18,7 +18,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { getUi } from "@/content/site";
 import { getServices } from "@/content/services";
-import { getSectors, getSolutionsI18n, solutionHref } from "@/content/solutions";
+import { getSectors, getSolutionsI18n, solutionHref } from "@/content/solutions-metiers/index";
 import { mirrorHref, routesFor, dedicatedServiceRoute, type RouteMap } from "@/lib/routes";
 import { getToken, logout, fetchMe, type UserRole } from "@/lib/auth";
 import { Icon } from "./icons";
