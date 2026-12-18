@@ -224,12 +224,17 @@ function fmtFCFA(n: number): string {
 }
 
 function meKeyFor(fieldName: string): string {
+  // Clés réellement renvoyées par GET /api/v1/auth/me (AuthController::me) :
+  // name, email, telephone (+ kyc_status, email_verified). Les autres clés
+  // (civilite, nationalité, adresse…) ne sont pas encore exposées par /me :
+  // le préremplissage se limite aux champs disponibles.
   const map: Record<string, string> = {
-    nomComplet: "fullName",
+    nomComplet: "name",
+    nom: "name",
     civilite: "civilite",
     nationalite: "nationality",
     email: "email",
-    telephone: "phone",
+    telephone: "telephone",
     adresse: "address",
     ville: "city",
     rccm: "rccm",
