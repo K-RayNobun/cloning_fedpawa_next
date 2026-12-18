@@ -1141,52 +1141,43 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
   return (
     <>
       {/* STEPPER — affiché sur tous les formulaires */}
-      <div className="progress-wrapper" id="genStepper">
-        <div className="container">
-          <div className="gen-step-mobile" id="genStepMobile">
-            <div className="gen-step-mobile-bar">
+      <div className="gen-form-stepper" id="genStepper">
+        <div className="gfs-inner">
+          {/* Mobile : compteur + libellé courant + barre de progression */}
+          <div className="gfs-mobile" id="genStepMobile">
+            <div className="gfs-mobile-head">
+              <span className="gfs-mobile-count">
+                {t.stepCounter || "Étape"} {step}/{TOTAL_STEPS}
+              </span>
+              <span className="gfs-mobile-label">{stepLabels[step - 1]}</span>
+            </div>
+            <div className="gfs-mobile-bar">
               <div
-                className="gen-step-mobile-fill"
+                className="gfs-mobile-fill"
                 id="genStepFill"
                 style={{ width: `${((step - 1) / Math.max(TOTAL_STEPS - 1, 1)) * 100}%` }}
               />
             </div>
           </div>
-          {/* Compteur d'étape : "Étape 3 sur 6" */}
-          <div className="step-counter" style={{ marginBottom: 10, fontSize: "0.85rem", color: "var(--color-text-muted)", fontWeight: 600, textAlign: "center" }}>
-            {t.stepCounter || "Étape"} {step} {t.stepOf || "sur"} {TOTAL_STEPS}
-          </div>
-          <div className="progress-container">
-            <div className="progress-line">
-              <div
-                className="progress-line-fill"
-                id="progressFill"
-                style={{ width: `${((step - 1) / Math.max(TOTAL_STEPS - 1, 1)) * 100}%` }}
-              />
-            </div>
+          {/* Desktop : pastilles numérotées reliées, libellés toujours visibles */}
+          <ol className="gfs-steps">
             {stepLabels.map((label, i) => {
               const n = i + 1;
               const isActive = n === step;
+              const isDone = n < step;
               return (
-                <div
+                <li
                   key={n}
-                  className={
-                    "progress-step" +
-                    (isActive ? " active" : n < step ? " completed" : "") +
-                    (isActive ? " active-step" : "")
-                  }
+                  className={"gfs-step" + (isActive ? " is-active" : "") + (isDone ? " is-done" : "")}
                   data-step={n}
-                  onClick={() => n < step && goToStep(n)}
-                  style={{
-                    cursor: n < step ? "pointer" : "default",
-                  }}
+                  onClick={() => isDone && goToStep(n)}
                 >
-                  <div className="progress-dot">{n}</div>
-                  {isActive && <span className="progress-label">{label}</span>}
-                </div>
+                  <span className="gfs-dot">{isDone ? "✓" : n}</span>
+                  <span className="gfs-label">{label}</span>
+                </li>
               );
             })}
-          </div>
+          </ol>
         </div>
       </div>
 
@@ -1587,18 +1578,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                         </div>
                       )}
 
-                      <div className="btn-group">
-                        {stepDef.id > 1 && (
-                          <button type="button" className="btn btn-outline" onClick={() => domPrev()}>
-                            {t.btnBack || "← Précédent"}
-                          </button>
-                        )}
-                        {stepDef.id === step && stepDef.id < TOTAL_STEPS ? (
-                          <button type="button" className="btn btn-primary" onClick={domNext}>
-                            {t.btnContinue || "Suivant →"}
-                          </button>
-                        ) : null}
-                      </div>
+                      {/* Navigation : déplacée hors du formulaire (rangée dédiée après les champs) */}
 
                       {/* Dernière étape : PAS de facture ni de bouton payer avec prix — CTA "Procéder à la Signature" à la place */}
                       {step === TOTAL_STEPS && spec.invoiceDetail && (false as boolean) && (
@@ -1932,6 +1912,31 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                     </div>
                   )}
                 </form>
+
+                {/* Rangée de navigation — visuellement distincte du formulaire
+                    (fond différent + filet doré) ; en dehors du <form> pour
+                    qu'aucun bouton ne soumette les champs par accident. */}
+                {!showSuccess && step < TOTAL_STEPS && (
+                  <div className="gen-nav-row">
+                    <span className="gen-nav-hint">
+                      <svg viewBox="0 0 24 24" width={14} height={14} fill="none" stroke="currentColor" strokeWidth="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 16v-4M12 8h.01" />
+                      </svg>
+                      {t.stepCounter || "Étape"} {step} {t.stepOf || "sur"} {TOTAL_STEPS} — {stepLabels[step - 1]}
+                    </span>
+                    <span className="gen-nav-actions">
+                      {step > 1 && (
+                        <button type="button" className="btn btn-outline" onClick={() => domPrev()}>
+                          {t.btnBack || "← Précédent"}
+                        </button>
+                      )}
+                      <button type="button" className="btn btn-primary" onClick={domNext}>
+                        {t.btnContinue || "Suivant →"}
+                      </button>
+                    </span>
+                  </div>
+                )}
               </>
             )}
           </div>

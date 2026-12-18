@@ -1,0 +1,446 @@
+/* ==========================================================================
+   souscription-form.css — habillage dédié des formulaires de souscription
+   (stepper, dropzones, rangée de navigation, bannières d'état, aperçu contrat)
+   Introduit en Décembre 2026 pour corriger : stepper/dropzone non stylés
+   (styles morts restés hors du bundle), boutons de navigation confondus avec
+   les champs, aperçu contrat trop grand, boutons contrat désalignés.
+   Non-layered : gagne la cascade comme les autres couches theme-order.
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ */
+/* 1. STEPPER                                                          */
+/* ------------------------------------------------------------------ */
+
+.gen-form-stepper {
+  padding: 28px 0 8px;
+  background: transparent;
+}
+
+.gen-form-stepper .gfs-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* --- Version mobile : barre de progression compacte ----------------- */
+.gfs-mobile {
+  display: block;
+}
+
+.gfs-mobile-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.gfs-mobile-count {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.gfs-mobile-label {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-heading);
+  text-align: right;
+  line-height: 1.3;
+}
+
+.gfs-mobile-bar {
+  height: 6px;
+  border-radius: 4px;
+  background: var(--color-bg-section);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.gfs-mobile-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary-hover), var(--color-primary));
+  border-radius: 4px;
+  transition: width 0.35s ease;
+}
+
+/* --- Version desktop : pastilles reliées --------------------------- */
+.gfs-steps {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gfs-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 4px;
+  text-align: center;
+}
+
+/* connecteur horizontal entre pastilles */
+.gfs-step:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  top: 19px;
+  right: 50%;
+  width: calc(100% - 44px);
+  max-width: none;
+  height: 2px;
+  background: var(--color-border);
+  z-index: 0;
+}
+
+.gfs-step.is-done:not(:first-child)::before,
+.gfs-step.is-active:not(:first-child)::before {
+  background: linear-gradient(90deg, var(--color-primary) 60%, var(--color-border));
+}
+
+.gfs-dot {
+  position: relative;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  background: var(--color-bg-section);
+  border: 2px solid var(--color-border);
+  transition: var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.gfs-step.is-active .gfs-dot {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-btn);
+  transform: scale(1.08);
+}
+
+.gfs-step.is-done .gfs-dot {
+  color: var(--color-on-primary);
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+
+.gfs-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-text-muted);
+  max-width: 130px;
+}
+
+.gfs-step.is-active .gfs-label {
+  color: var(--color-heading);
+}
+
+.gfs-step.is-done .gfs-label {
+  color: var(--color-primary-light);
+}
+
+.gfs-step.is-done {
+  cursor: pointer;
+}
+
+.gfs-step.is-done:hover .gfs-dot {
+  box-shadow: var(--shadow-gold);
+}
+
+@media (min-width: 768px) {
+  .gfs-mobile { display: none; }
+  .gfs-steps { display: flex; }
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. DROPZONE (téléversement de documents)                            */
+/* ------------------------------------------------------------------ */
+
+.dropzone {
+  border: 2px dashed var(--color-border-strong);
+  border-radius: 14px;
+  background: var(--color-bg-section);
+  padding: 28px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  position: relative;
+}
+
+.dropzone:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.dropzone.drag-over {
+  border-color: var(--color-primary);
+  border-style: solid;
+  background: var(--color-primary-soft);
+  box-shadow: var(--shadow-gold);
+  transform: translateY(-2px);
+}
+
+.dropzone.has-file {
+  border-style: solid;
+  border-color: var(--color-success);
+  background: rgba(61, 190, 126, 0.08);
+}
+
+.dropzone-icon {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 10px;
+  color: var(--color-primary);
+}
+
+.dropzone.has-file .dropzone-icon {
+  color: var(--color-success);
+}
+
+.dropzone h5 {
+  font-family: var(--font-heading);
+  font-size: 1.02rem;
+  color: var(--color-heading);
+  margin-bottom: 4px;
+}
+
+.dropzone h5 em.req { color: var(--color-primary); font-style: normal; }
+
+.dropzone p {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  margin: 0 0 4px;
+  line-height: 1.45;
+}
+
+.dz-filename {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropzone:not(.has-file) .dz-filename { display: none; }
+
+/* ------------------------------------------------------------------ */
+/* 3. RANGÉE DE NAVIGATION (visuellement distincte des champs)         */
+/* ------------------------------------------------------------------ */
+
+.gen-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 18px 24px;
+  border-top: 2px solid var(--color-primary-soft);
+  background: var(--color-bg-alt);
+  border-radius: 0 0 16px 16px;
+}
+
+.gen-nav-row .gen-nav-hint {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gen-nav-row .gen-nav-actions {
+  display: flex;
+  gap: 12px;
+  margin-left: auto;
+}
+
+@media (max-width: 560px) {
+  .gen-nav-row {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding: 16px;
+  }
+  .gen-nav-row .gen-nav-actions {
+    flex-direction: column;
+  }
+  .gen-nav-row .gen-nav-actions .btn { width: 100%; }
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. BANNIÈRES D'ÉTAT (paiement / signature)                          */
+/* ------------------------------------------------------------------ */
+
+.st-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  margin-bottom: 16px;
+  border: 1px solid transparent;
+}
+
+.st-banner strong { display: block; margin-bottom: 2px; }
+
+.st-banner .st-icon { flex-shrink: 0; margin-top: 2px; }
+
+.st-banner.st-success {
+  background: rgba(61, 190, 126, 0.1);
+  border-color: rgba(61, 190, 126, 0.45);
+  color: var(--color-success);
+}
+.st-banner.st-success strong { color: var(--color-success); }
+
+.st-banner.st-pending {
+  background: rgba(224, 182, 92, 0.1);
+  border-color: rgba(224, 182, 92, 0.45);
+  color: var(--color-warning);
+}
+.st-banner.st-pending strong { color: var(--color-warning); }
+
+.st-banner.st-error {
+  background: rgba(224, 101, 85, 0.1);
+  border-color: rgba(224, 101, 85, 0.45);
+  color: var(--color-danger);
+}
+.st-banner.st-error strong { color: var(--color-danger); }
+
+/* ------------------------------------------------------------------ */
+/* 5. APERÇU CONTRAT (réduit à ~70 %) + boutons à position fixe        */
+/* ------------------------------------------------------------------ */
+
+.contract-preview-shell {
+  max-width: 490px;   /* ≈ 70 % de l'ancienne largeur (700px de tunnel-card) */
+  margin: 0 auto;
+  width: 100%;
+}
+
+.contract-preview-shell .contract-frame {
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  height: 420px;
+}
+
+.contract-preview-shell .contract-frame iframe { width: 100%; height: 100%; border: 0; }
+
+/* deux actions (télécharger / poursuivre) : grille 2 colonnes égales,
+   texte sur 2 lignes max — la position de l'un ne dépend plus de l'autre */
+.contract-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.contract-actions .btn {
+  min-height: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.3;
+  padding: 10px 16px;
+  white-space: normal;
+}
+
+@media (max-width: 640px) {
+  .contract-actions { grid-template-columns: 1fr; }
+  .contract-preview-shell .contract-frame { height: 340px; }
+}
+
+/* en-tête de marque au-dessus de l'aperçu du contrat */
+.contract-brand-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-bg-section);
+  margin-bottom: 14px;
+}
+
+.contract-brand-head .cbh-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--color-heading);
+  line-height: 1.2;
+}
+
+.contract-brand-head .cbh-logo .cbh-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.contract-brand-head .cbh-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  text-align: right;
+}
+
+@media (max-width: 560px) {
+  .contract-brand-head { flex-direction: column; text-align: center; }
+  .contract-brand-head .cbh-title { text-align: center; }
+}
+
+/* boutons d'action génériques : état de chargement réutilisable */
+.btn.is-loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.btn .btn-spinner {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin-right: 8px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: gen-spin 0.7s linear infinite;
+  vertical-align: -2px;
+}
+
+@keyframes gen-spin { to { transform: rotate(360deg); } }
