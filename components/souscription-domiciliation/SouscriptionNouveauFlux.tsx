@@ -56,6 +56,7 @@ type Step = "preview" | "payment" | "sign" | "formulaire";
 interface SouscriptionState {
   statutStructure: "existante" | "creation";
   denomination: string;
+  siegeSocial: string;
   formeJuridique: string;
   formeAutre: string;
   rccm: string;
@@ -110,6 +111,7 @@ const TOTAL_STEPS = 4;
 const INITIAL: SouscriptionState = {
   statutStructure: "existante",
   denomination: "",
+  siegeSocial: "",
   formeJuridique: "",
   formeAutre: "",
   rccm: "",
@@ -380,6 +382,7 @@ export default function SouscriptionNouveauFlux({
           setForm({
             statutStructure: (d.statutStructure as "existante" | "creation") ?? "existante",
             denomination: (d.contrat_data?.nom || d.contrat_data?.denomination || "") as string,
+            siegeSocial: (d.contrat_data?.siegeSocial || d.contrat_data?.siege || "") as string,
             formeJuridique: (d.contrat_data?.formeJuridique || "") as string,
             formeAutre: (d.contrat_data?.formeAutre || "") as string,
             rccm: (d.contrat_data?.rccm || "") as string,
@@ -1596,120 +1599,117 @@ export default function SouscriptionNouveauFlux({
                         signer. Vous pouvez le télécharger.
                       </p>
 
-                      <div
-                        style={{
-                          background: "#f8fafc",
-                          borderRadius: 8,
-                          border: "1px solid #e2e8f0",
-                          padding: 24,
-                          marginBottom: 24,
-                        }}
-                      >
-                        <div style={{ marginBottom: 20 }}>
-                          <h3 style={{ fontSize: '1rem', marginBottom: 12, color: '#15294D' }}>Aperçu du document</h3>
-                          {previewUrl ? (
-                            <iframe
-                              src={previewUrl}
-                              style={{ width: '100%', height: '400px', border: 'none', borderRadius: '4px' }}
-                              title="Aperçu du contrat"
-                            />
-                          ) : (
-                            <div style={{ width: '100%', height: '400px', border: '1px dashed #e2e8f0', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>
-                              Chargement de l'aperçu du contrat...
-                            </div>
-                          )}
-                        </div>
-                        <h3
-                          style={{
-                            fontSize: "1rem",
-                            marginBottom: 12,
-                            color: "#15294D",
-                          }}
-                        >
-                          Détails du contrat
-                        </h3>
-                        <p
-                          style={{
-                            fontSize: "0.85rem",
-                            color: "#64748b",
-                            marginBottom: 6,
-                          }}
-                        >
-                          <strong>Forfait :</strong> {packLabel}
-                        </p>
-                        <p
-                          style={{
-                            fontSize: "0.85rem",
-                            color: "#64748b",
-                            marginBottom: 6,
-                          }}
-                        >
-                          <strong>Montant :</strong> {fmtFCFA(total)}
-                        </p>
-                        <p
-                          style={{
-                            fontSize: "0.85rem",
-                            color: "#64748b",
-                            marginBottom: 6,
-                          }}
-                        >
-                          <strong>Client :</strong>{" "}
-                          {form.nomComplet || "—"}
-                        </p>
-                        <p
-                          style={{
-                            fontSize: "0.85rem",
-                            color: "#64748b",
-                            marginBottom: 6,
-                          }}
-                        >
-                          <strong>Entreprise :</strong>{" "}
-                          {form.denomination || "—"}
-                        </p>
-                        <p
-                          style={{
-                            fontSize: "0.85rem",
-                            color: "#64748b",
-                            marginBottom: 6,
-                          }}
-                        >
-                          <strong>RCCM :</strong> {form.rccm || "—"} &nbsp;
-                          |&nbsp; <strong>NIU :</strong> {form.niu || "—"}
-                        </p>
-                        <p
-                          style={{
-                            fontSize: "0.85rem",
-                            color: "#64748b",
-                            marginBottom: 0,
-                          }}
-                        >
-                          <strong>Adresse :</strong>{' '}{[form.adresse, form.ville].filter(Boolean).join(', ')},{" "}
-                          {form.pays}
-                        </p>
+                      {/* En-tête de marque du contrat : logo à gauche, titre à droite */}
+                      <div className="contract-brand-head">
+                        <span className="cbh-logo">
+                          <span className="cbh-mark">FC</span>
+                          FEDPAWA<br />CORPORATE SOLUTIONS
+                        </span>
+                        <span className="cbh-title">
+                          FEDPAWA CORPORATE SOLUTIONS SARL<br />Convention de Domiciliation
+                        </span>
                       </div>
 
-                      <div className="flex gap-3 justify-center">
+                      {/* Aperçu réduit à ~70 % de la largeur initiale */}
+                      <div className="contract-preview-shell">
+                        <div
+                          style={{
+                            background: "var(--color-bg-section)",
+                            borderRadius: 12,
+                            border: "1px solid var(--color-border)",
+                            padding: 20,
+                            marginBottom: 20,
+                          }}
+                        >
+                          <div style={{ marginBottom: 16 }}>
+                            <h3 style={{ fontSize: "0.95rem", marginBottom: 10, color: "var(--color-heading)" }}>
+                              Aperçu du document
+                            </h3>
+                            <div className="contract-frame">
+                              {previewUrl ? (
+                                <iframe
+                                  src={previewUrl}
+                                  style={{ width: "100%", height: "100%", border: "none" }}
+                                  title="Aperçu du contrat"
+                                />
+                              ) : (
+                                <div
+                                  style={{
+                                    width: "100%",
+                                    height: "100%",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    color: "var(--color-text-muted)",
+                                    background: "var(--color-bg-input)",
+                                    fontSize: "0.9rem",
+                                  }}
+                                >
+                                  Chargement de l'aperçu du contrat…
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          <h3 style={{ fontSize: "0.95rem", marginBottom: 10, color: "var(--color-heading)" }}>
+                            Détails du contrat
+                          </h3>
+                          <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: 6 }}>
+                            <strong>Forfait :</strong> {packLabel}
+                          </p>
+                          <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: 6 }}>
+                            <strong>Montant :</strong> {fmtFCFA(total)}
+                          </p>
+                          <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: 6 }}>
+                            <strong>Client :</strong> {form.nomComplet || "—"}
+                          </p>
+                          <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: 6 }}>
+                            <strong>Entreprise :</strong> {form.denomination || "—"}
+                          </p>
+                          <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: 6 }}>
+                            <strong>Siège social :</strong>{" "}
+                            {form.siegeSocial || [form.adresse, form.ville].filter(Boolean).join(", ") || "—"}
+                          </p>
+                          <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: 6 }}>
+                            <strong>RCCM :</strong> {form.rccm || "—"} &nbsp;|&nbsp;{" "}
+                            <strong>NIU :</strong> {form.niu || "—"}
+                          </p>
+                          <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: 0 }}>
+                            <strong>Adresse :</strong>{" "}
+                            {[form.adresse, form.ville].filter(Boolean).join(", ")}
+                            {form.pays ? `, ${form.pays}` : ""}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Deux actions : grille à colonnes égales — la position de
+                          chaque bouton est fixe, indépendante de son libellé. */}
+                      <div className="contract-actions">
                         <button
                           type="button"
                           onClick={handleDownloadPreview}
                           disabled={loading}
-                          className="btn btn-outline"
+                          className={"btn btn-outline" + (loading ? " is-loading" : "")}
                         >
-                          {loading
-                            ? "Téléchargement..."
-                            : "Télécharger le contrat (non signé)"}
+                          {loading && <span className="btn-spinner" />}
+                          {loading ? "Téléchargement…" : "Télécharger le contrat (non signé)"}
                         </button>
                         <button
                           type="button"
                           onClick={handleConfirmPreview}
                           disabled={loading || !canProceed}
-                          className={`btn btn-primary ${!canProceed ? 'opacity-50 cursor-not-allowed' : ''}`}
+                          className={
+                            "btn btn-primary" +
+                            (loading ? " is-loading" : "") +
+                            (!canProceed ? " opacity-50 cursor-not-allowed" : "")
+                          }
                         >
+                          {loading && <span className="btn-spinner" />}
                           {loading
-                            ? "Traitement..."
+                            ? "Traitement…"
                             : !canProceed
-                              ? `Veuillez patienter... (${Math.ceil(timeRemaining / 1000)}s)`
-                              : "Poursuivre vers le paiement"}</button>
+                              ? `Veuillez patienter… (${Math.ceil(timeRemaining / 1000)}s)`
+                              : "Poursuivre vers le paiement"}
+                        </button>
                       </div>
                     </section>
                   </div>
