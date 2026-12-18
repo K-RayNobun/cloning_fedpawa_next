@@ -24,6 +24,7 @@ import {
   PUBLICATIONS_PAR_PAGE,
   type AdminPublication,
   type PublicationMedia,
+  type PublicationPayload,
   type PublicationStatut,
   type PublicationType,
   type PublicationsPage,
@@ -118,6 +119,8 @@ export default function AdminPublications({
   const [recherche, setRecherche] = useState("");
   const [editing, setEditing] = useState<AdminPublication | null | "new">(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  /** publie_le tel que lu à l'ouverture — permet de n'envoyer la date QUE si l'admin la modifie. */
+  const [publieLeInitial, setPublieLeInitial] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [uploadFile, setUploadFile] = useState<File | null>(null);
@@ -144,13 +147,15 @@ export default function AdminPublications({
 
   const startEdit = (pub: AdminPublication) => {
     setEditing(pub);
+    const local = toLocalInput(pub.publie_le);
     setForm({
       titre: pub.titre ?? "",
       chapeau: pub.chapeau ?? "",
       contenu: pub.contenu ?? "",
       type: pub.type,
-      publie_le: toLocalInput(pub.publie_le),
+      publie_le: local,
     });
+    setPublieLeInitial(local);
     setMessage("");
     setUploadFile(null);
   };
@@ -161,14 +166,21 @@ export default function AdminPublications({
     if (!editing) return;
     setBusy(true);
     setMessage("");
-    const payload = {
+    // CORRECTIF (mandat 2026-12) : éditer une publication DÉJÀ PUBLIÉE
+    // (correction de faute, changement d'image) ne doit PAS re-déclencher la
+    // validation « date future ». On n'envoie publie_le QUE si l'admin a
+    // réellement modifié la date de programmation ; sinon le statut et la
+    // date existants sont conservés côté serveur.
+    const dateModifiee = form.publie_le !== publieLeInitial;
+    const payload: PublicationPayload = {
       titre: form.titre,
       chapeau: form.chapeau || null,
       contenu: form.contenu || null,
       type: form.type,
-      // programme : publie_le futur → statut "programme" côté API.
-      publie_le: toISO(form.publie_le),
     };
+    if (dateModifiee) {
+      payload.publie_le = toISO(form.publie_le);
+    }
     const req =
       editing === "new"
         ? adminCreatePublication(payload)
@@ -333,39 +345,42 @@ export default function AdminPublications({
             </label>
             <label className="apub-wide">
               <span>{t.fieldContenu}</span>
-              <div style={{ border: "1px solid var(--color-border)", borderRadius: 4, minHeight: 200, display: "flex", alignItems: "flex-start" }}>
-                <div style={{ padding: 8, borderRight: "1px solid var(--color-border)", display: "flex", flexDirection: "column", gap: 4 }}>
-                  <button
-                    type="button"
-                    onClick={() => document.execCommand("bold", false, undefined)}
-                    title="Gras"
-                    style={{ padding: 4, border: "1px solid var(--color-border)", background: "var(--color-bg-main)", cursor: "pointer", fontSize: "0.8rem" }}
-                  >
-                    B
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => document.execCommand("italic", false, undefined)}
-                    title="Italique"
-                    style={{ padding: 4, border: "1px solid var(--color-border)", background: "var(--color-bg-main)", cursor: "pointer", fontSize: "0.8rem" }}
-                  >
-                    I
-                  </button>
+              <div dir="ltr" style={{ border: "1px solid var(--color-border)", borderRadius: 8, minHeight: 200, display: "flex", alignItems: "stretch", overflow: "hidden", background: "var(--color-bg-main)" }}>
+                <div style={{ padding: 6, borderRight: "1px solid var(--color-border)", display: "flex", flexWrap: "wrap", gap: 4, maxWidth: 120, alignSelf: "flex-start" }}>
+                  {[
+                    { cmd: "bold", label: "B", titre: "Gras", poids: 700 },
+                    { cmd: "italic", label: "I", titre: "Italique", poids: 400, style: "italic" },
+                    { cmd: "underline", label: "U", titre: "Souligné", poids: 400, deco: "underline" },
+                    { cmd: "insertUnorderedList", label: "• Liste", titre: "Liste à puces" },
+                    { cmd: "insertOrderedList", label: "1. Liste", titre: "Liste numérotée" },
+                  ].map((btn) => (
+                    <button
+                      key={btn.cmd}
+                      type="button"
+                      onClick={() => document.execCommand(btn.cmd, false, undefined)}
+                      title={btn.titre}
+                      style={{ padding: "4px 8px", border: "1px solid var(--color-border)", borderRadius: 4, background: "var(--color-bg-main)", cursor: "pointer", fontSize: "0.78rem", fontWeight: btn.poids as never, fontStyle: (btn.style as never) ?? "normal", textDecoration: (btn.deco as never) ?? "none" }}
+                    >
+                      {btn.label}
+                    </button>
+                  ))}
                   <button
                     type="button"
                     onClick={() => {
-                      const url = window.prompt("Lien URL :");
-                      if (url) document.execCommand("createLink", false, url);
+                      const url = window.prompt("Lien URL :", "https://");
+                      if (url && url !== "https://") document.execCommand("createLink", false, url);
                     }}
                     title="Lien"
-                    style={{ padding: 4, border: "1px solid var(--color-border)", background: "var(--color-bg-main)", cursor: "pointer", fontSize: "0.8rem" }}
+                    style={{ padding: "4px 8px", border: "1px solid var(--color-border)", borderRadius: 4, background: "var(--color-bg-main)", cursor: "pointer", fontSize: "0.78rem" }}
                   >
                     🔗
                   </button>
                 </div>
                 <div
                   contentEditable
-                  style={{ flex: 1, padding: 8, outline: "none", fontFamily: "inherit", fontSize: "0.9rem" }}
+                  dir="ltr"
+                  style={{ flex: 1, padding: 12, outline: "none", fontFamily: "inherit", fontSize: "0.9rem", lineHeight: 1.6, textAlign: "left" }}
+                  data-placeholder="Rédigez le contenu de la publication…"
                   dangerouslySetInnerHTML={{ __html: form.contenu ?? "" }}
                   onInput={(e) => setForm({ ...form, contenu: (e.target as HTMLDivElement).innerHTML })}
                 />
@@ -514,6 +529,16 @@ export default function AdminPublications({
                     >
                       {t.edit}
                     </button>
+                    {pub.statut === "publie" && (
+                      <Link
+                        href={`${routes.publications}?publication=${pub.id}`}
+                        target="_blank"
+                        className="btn btn-outline apub-btn-sm"
+                        title="Voir la publication sur le site"
+                      >
+                        ↗
+                      </Link>
+                    )}
                     {pub.statut !== "publie" && (
                       <button
                         type="button"
