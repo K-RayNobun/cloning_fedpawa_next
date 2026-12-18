@@ -4,46 +4,61 @@
 // FEDPAWA — Page de paiement dynamique (sous-étape 2.b du flux nominal)
 // Route : /souscription-nouveau-flux/paiement/[token]
 // Le client arrive ici via le lien reçu par e-mail (jeton à usage unique,
-// 30 minutes). La page consomme le jeton (sans auth), affiche la facture du
-// dossier puis le formulaire de paiement Mobile Money (MTN / Orange Money).
-// Après confirmation : message de succès + redirection vers la signature.
-// UI alignée sur le thème du site (bleu marine #15294D, doré #C9A227).
+// 30 minutes). Design fidèle à /paiement-conseil-fiscal (référence validée) :
+// facture (FactureDisplay) → formulaire Mobile Money → écran de statut.
+//
+// États gérés (couleurs de statut) :
+//  - loading    : chargement de la facture
+//  - invalid    : lien invalide/expiré (message d'échec + conduite à tenir)
+//  - facture    : facture + bouton « Procéder au paiement »
+//  - paying     : formulaire Mobile Money (MTN / Orange)
+//  - success    : paiement vient d'être confirmé → redirection auto signature
+//  - paid       : dossier DÉJÀ payé → message final SEUL (ni facture ni
+//                 formulaire : aucune modification d'intégrité possible)
 // ============================================================================
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { FactureDisplay } from "@/components/souscription-domiciliation/FactureDisplay";
 import {
-  PAYMENT_SIMULATION_DELAY_MS,
-  formatCountdown,
   isTestPaymentNumber,
   schedulePaymentDetectedEvent,
-} from "../../lib/recette-simulation";
+  PAYMENT_SIMULATION_DELAY_MS,
+} from "@/lib/recette-simulation";
 
 interface ConsumeResponse {
   status: string;
   draft_id: number;
   flow_token: string;
   montant: number;
+  pack?: string;
+  client_nom?: string;
+  entreprise?: string;
+  deja_paye?: boolean;
   message: string;
 }
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const REDIRECT_SIGNATURE = "/souscription/signature-paiement?service=domiciliation";
 
 export default function PaiementDynamiqueClient({ token }: { token: string }) {
   const [state, setState] = useState<
-    "loading" | "facture" | "paying" | "success" | "error"
+    "loading" | "invalid" | "facture" | "paying" | "success" | "paid"
   >("loading");
   const [montant, setMontant] = useState<number | null>(null);
+  const [pack, setPack] = useState<string>("");
+  const [clientNom, setClientNom] = useState<string>("");
+  const [entreprise, setEntreprise] = useState<string>("");
   const [draftId, setDraftId] = useState<number | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [operator, setOperator] = useState<"MTN" | "Orange">("Orange");
   const [phone, setPhone] = useState("");
-  // Recette : événement « paiement détecté » lancé automatiquement 45 s
-  // après la saisie d'un numéro de test (+237 672039863 / +237 659542937).
+  const [paying, setPaying] = useState(false);
   const [testCountdown, setTestCountdown] = useState<number | null>(null);
+  const startedAtRef = useRef<number | null>(null);
   const cancelTestEventRef = useRef<(() => void) | null>(null);
   const payFiredRef = useRef(false);
-  const startedAtRef = useRef<number | null>(null);
 
   const consommer = useCallback(async () => {
     setState("loading");
@@ -63,11 +78,19 @@ export default function PaiementDynamiqueClient({ token }: { token: string }) {
       }
       const data = body as ConsumeResponse;
       setMontant(Number(data.montant) || 0);
+      setPack(String(data.pack || ""));
+      setClientNom(String(data.client_nom || ""));
+      setEntreprise(String(data.entreprise || ""));
       setDraftId(Number(data.draft_id));
-      setState("facture");
+      // Dossier déjà payé : message final SEUL (integrité du dossier protégée).
+      if (data.deja_paye) {
+        setState("paid");
+      } else {
+        setState("facture");
+      }
     } catch (e: unknown) {
       setErrorMsg(e instanceof Error ? e.message : "Lien de paiement invalide.");
-      setState("error");
+      setState("invalid");
     }
   }, [token]);
 
@@ -77,7 +100,7 @@ export default function PaiementDynamiqueClient({ token }: { token: string }) {
 
   const payer = async () => {
     if (!draftId) return;
-    setState("paying");
+    setPaying(true);
     setErrorMsg(null);
     try {
       const res = await fetch(`${API_BASE}/api/v1/souscription/${draftId}/pay`, {
@@ -106,16 +129,15 @@ export default function PaiementDynamiqueClient({ token }: { token: string }) {
       setState("success");
       // Redirection vers la signature électronique après 2,5 s
       setTimeout(() => {
-        window.location.href = "/souscription/signature-paiement?service=domiciliation";
+        window.location.href = REDIRECT_SIGNATURE;
       }, 2500);
     } catch (e: unknown) {
       setErrorMsg(e instanceof Error ? e.message : "Le paiement a échoué.");
-      setState("facture");
+      setPaying(false);
     }
   };
 
-  // Recette : événement « paiement détecté » — déclenche la confirmation
-  // réelle (POST /pay), identique à l'événement opérateur de production.
+  // ----- Événement de recette simulé : numéro de test → paiement détecté à +45 s
   const detecterPaiement = useCallback(async () => {
     if (payFiredRef.current) return;
     payFiredRef.current = true;
@@ -124,7 +146,6 @@ export default function PaiementDynamiqueClient({ token }: { token: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftId, phone, operator]);
 
-  // Planification : la saisie d'un numéro de test programme l'événement à +45 s.
   useEffect(() => {
     cancelTestEventRef.current?.();
     cancelTestEventRef.current = null;
@@ -151,257 +172,257 @@ export default function PaiementDynamiqueClient({ token }: { token: string }) {
 
   const fmt = (n: number) => n.toLocaleString("fr-FR") + " FCFA";
 
-  const card: React.CSSProperties = {
-    background: "#ffffff",
-    border: "1px solid #e2e8f0",
-    borderRadius: 10,
-    padding: 28,
-    marginBottom: 20,
-  };
-  const btnPrimary: React.CSSProperties = {
-    background: "#15294D",
-    color: "#fff",
-    border: "none",
-    padding: "14px 28px",
-    borderRadius: 8,
-    fontSize: "1rem",
-    fontWeight: 700,
-    cursor: state === "paying" ? "wait" : "pointer",
-    width: "100%",
-    opacity: state === "paying" ? 0.7 : 1,
-  };
-
-  if (state === "loading") {
-    return (
-      <div style={{ textAlign: "center", padding: "80px 20px", minHeight: "70vh" }}>
-        <p style={{ color: "#64748b" }}>Chargement de votre facture…</p>
-      </div>
-    );
-  }
-
-  if (state === "error") {
-    return (
-      <div style={{ textAlign: "center", padding: "60px 20px", minHeight: "70vh" }}>
-        <div style={{ maxWidth: 480, margin: "0 auto" }}>
-          <div
-            style={{
-              background: "#fef2f2",
-              border: "1px solid #fecaca",
-              color: "#b91c1c",
-              borderRadius: 8,
-              padding: 20,
-              marginBottom: 16,
-            }}
-          >
-            <strong>Erreur.</strong> {errorMsg}
-          </div>
-          <p style={{ color: "#6b7280", fontSize: "0.9rem" }}>
-            Le lien de paiement est à usage unique et valable 30 minutes.
-            Demandez un nouveau lien depuis votre espace client si nécessaire.
-          </p>
-        </div>
-      </div>
-    );
-  }
+  const packLabel = pack
+    ? pack.replace("national-", "Nationale — ").replace("international-", "Internationale — ").replace("-", " ")
+    : "Domiciliation d'entreprise";
 
   return (
-    <div style={{ padding: "40px 20px", minHeight: "80vh", background: "#f4f5f7" }}>
-      <div style={{ maxWidth: 640, margin: "0 auto" }}>
-        <h1
-          style={{
-            fontFamily: "var(--font-serif, serif)",
-            color: "#15294D",
-            fontSize: "1.6rem",
-            marginBottom: 6,
-          }}
-        >
-          Paiement de votre souscription
-        </h1>
-        <p style={{ color: "#64748b", marginBottom: 24 }}>
-          Domiciliation d&apos;entreprise — FEDPAWA Corporate Solutions
-        </p>
+    <div className="paiement-page">
+      <div className="paiement-container" style={{ maxWidth: 760 }}>
 
-        {/* Facture */}
-        <div style={card}>
-          <h2 style={{ color: "#15294D", fontSize: "1.1rem", marginBottom: 16 }}>
-            Facture
-          </h2>
-          <table style={{ width: "100%", fontSize: "0.95rem", borderCollapse: "collapse" }}>
-            <tbody>
-              <tr>
-                <td style={{ padding: "8px 0", color: "#64748b" }}>Dossier</td>
-                <td style={{ padding: "8px 0", textAlign: "right", fontWeight: 600 }}>
-                  #{draftId}
-                </td>
-              </tr>
-              <tr>
-                <td style={{ padding: "8px 0", color: "#64748b" }}>Service</td>
-                <td style={{ padding: "8px 0", textAlign: "right", fontWeight: 600 }}>
-                  Domiciliation d&apos;entreprise
-                </td>
-              </tr>
-              <tr>
-                <td style={{ padding: "8px 0", color: "#64748b" }}>Statut</td>
-                <td style={{ padding: "8px 0", textAlign: "right" }}>
-                  <span
-                    style={{
-                      background: "#fef9c3",
-                      color: "#854d0e",
-                      borderRadius: 999,
-                      padding: "2px 10px",
-                      fontSize: "0.8rem",
-                    }}
-                  >
-                    En attente de paiement
-                  </span>
-                </td>
-              </tr>
-              <tr>
-                <td
-                  style={{
-                    padding: "12px 0",
-                    borderTop: "1px solid #e2e8f0",
-                    fontWeight: 700,
-                    color: "#15294D",
-                  }}
-                >
-                  Total à payer
-                </td>
-                <td
-                  style={{
-                    padding: "12px 0",
-                    borderTop: "1px solid #e2e8f0",
-                    textAlign: "right",
-                    fontWeight: 800,
-                    fontSize: "1.2rem",
-                    color: "#C9A227",
-                  }}
-                >
-                  {fmt(montant ?? 0)}
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div className="paiement-section-header">
+          <div className="paiement-section-eyebrow">Souscription · Paiement</div>
+          <h1 className="paiement-section-title">Paiement — <em>Domiciliation d&apos;Entreprise</em></h1>
+          <p className="paiement-section-sub">
+            {entreprise || "Votre dossier de domiciliation"} — lien de paiement sécurisé à usage unique (30 minutes).
+          </p>
         </div>
 
-        {/* Message de succès */}
-        {state === "success" && (
-          <div
-            style={{
-              background: "#f0fdf4",
-              border: "1px solid #bbf7d0",
-              color: "#166534",
-              borderRadius: 8,
-              padding: 20,
-              marginBottom: 20,
-            }}
-          >
-            <strong>✅ Paiement confirmé.</strong> {successMsg} Redirection vers la
-            signature électronique…
+        {state === "loading" && (
+          <div className="paiement-invoice-card" style={{ textAlign: "center", padding: 40 }}>
+            <span className="btn-spinner" style={{ marginRight: 10 }} />
+            Chargement de votre facture…
           </div>
         )}
 
-        {/* Formulaire de paiement */}
-        {state !== "success" && (
-          <div style={card}>
-            <h2 style={{ color: "#15294D", fontSize: "1.1rem", marginBottom: 16 }}>
-              Paiement Mobile Money
-            </h2>
-            <div style={{ display: "flex", gap: 12, marginBottom: 16 }}>
-              {(["MTN", "Orange"] as const).map((op) => (
-                <button
-                  key={op}
-                  type="button"
-                  onClick={() => setOperator(op)}
-                  style={{
-                    flex: 1,
-                    padding: "14px 10px",
-                    borderRadius: 8,
-                    border:
-                      operator === op
-                        ? "2px solid #15294D"
-                        : "1px solid #cbd5e1",
-                    background: operator === op ? "#eef2ff" : "#ffffff",
-                    fontWeight: 700,
-                    color: "#15294D",
-                    cursor: "pointer",
-                  }}
-                >
-                  {op === "MTN" ? "MTN Mobile Money" : "Orange Money"}
-                </button>
-              ))}
-            </div>
-            <div style={{ marginBottom: 16 }}>
-              <label
-                htmlFor="pay-phone"
-                style={{ display: "block", fontWeight: 600, marginBottom: 6, color: "#15294D" }}
-              >
-                Numéro de téléphone <span style={{ color: "#b91c1c" }}>*</span>
-              </label>
-              <input
-                id="pay-phone"
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+237 6XX XXX XXX"
-                style={{
-                  width: "100%",
-                  padding: "12px 14px",
-                  border: "1px solid #cbd5e1",
-                  borderRadius: 6,
-                  fontSize: "1rem",
-                  boxSizing: "border-box",
-                }}
-              />
-              <small style={{ color: "#64748b", display: "block", marginTop: 4 }}>
-                Pour la recette, utilisez le numéro simulé : 659542937
-              </small>
-            </div>
-            {testCountdown !== null && (
-              <div
-                style={{
-                  background: "#fef9c3",
-                  border: "1px solid #fde047",
-                  color: "#854d0e",
-                  borderRadius: 8,
-                  padding: 14,
-                  marginBottom: 16,
-                }}
-                data-testid="recette-payment-countdown"
-              >
-                <strong>Recette — numéro de test détecté.</strong> L&apos;événement
-                « paiement détecté » sera lancé automatiquement dans{" "}
-                {formatCountdown(testCountdown)}. Inutile de rien faire d&apos;autre.
+        {/* Lien invalide ou expiré : échec explicite + conduite à tenir */}
+        {state === "invalid" && (
+          <div className="paiement-invoice-card">
+            <div className="st-banner st-error" role="alert">
+              <svg className="st-icon" viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M15 9l-6 6M9 9l6 6" />
+              </svg>
+              <div>
+                <strong>Lien de paiement invalide ou expiré.</strong>
+                {errorMsg ? ` ${errorMsg}` : null}
               </div>
-            )}
-            {errorMsg && (
-              <div
-                style={{
-                  background: "#fef2f2",
-                  border: "1px solid #fecaca",
-                  color: "#b91c1c",
-                  borderRadius: 8,
-                  padding: 14,
-                  marginBottom: 16,
-                }}
-              >
-                {errorMsg}
-              </div>
-            )}
-            <button
-              type="button"
-              onClick={payer}
-              disabled={state === "paying" || !phone.trim()}
-              style={btnPrimary}
-            >
-              {state === "paying"
-                ? "Paiement en cours…"
-                : `Payer ${fmt(montant ?? 0)} — ${operator === "MTN" ? "MTN MoMo" : "Orange Money"}`}
-            </button>
-            <p style={{ color: "#9ca3af", fontSize: "0.8rem", marginTop: 12 }}>
-              Paiement sécurisé. La confirmation peut prendre quelques instants
-              selon votre opérateur.
+            </div>
+            <p style={{ color: "var(--color-text-muted)", fontSize: "0.92rem", lineHeight: 1.6 }}>
+              Ce lien est à usage unique et valable 30 minutes. Pour continuer :
+              revenez sur votre page de souscription à l&apos;étape « Paiement »,
+              saisissez à nouveau votre e-mail privé, puis ouvrez le nouveau lien
+              reçu. Si le problème persiste, contactez notre support.
             </p>
+          </div>
+        )}
+
+        {/* Dossier DÉJÀ payé : message final SEUL — aucune facture, aucun formulaire */}
+        {state === "paid" && (
+          <div className="paiement-success-card" id="succes-container">
+            <div className="paiement-success-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <h2 className="paiement-success-title">Paiement effectué et vérifié</h2>
+            <p className="paiement-success-text">
+              Ce dossier a déjà été réglé. Aucun nouveau paiement n&apos;est
+              nécessaire ni possible sur ce lien : l&apos;intégrité de votre
+              dossier est garantie.
+            </p>
+            <p className="paiement-success-text" style={{ marginTop: 8 }}>
+              Revenez à votre page de souscription : l&apos;étape de signature
+              électronique est prête.
+            </p>
+            <Link href={REDIRECT_SIGNATURE} className="paiement-btn-reset" style={{ marginTop: 16, display: "inline-block", textDecoration: "none" }}>
+              Poursuivre vers la signature
+            </Link>
+          </div>
+        )}
+
+        {/* Facture — étape 1 */}
+        {state === "facture" && (
+          <>
+            <p className="paiement-intro amount-line">
+              Paiement de <strong id="montant-affiche">{fmt(montant ?? 0)}</strong> pour le pack <strong>{packLabel}</strong>.
+            </p>
+            <p className="paiement-intro">
+              Vérifiez votre facture ci-dessous, puis passez au paiement.
+            </p>
+            <div className="paiement-invoice-card">
+              <FactureDisplay
+                numero={`FAC-DOS-${draftId ?? "—"}`}
+                dateStr={new Date().toLocaleDateString("fr-FR")}
+                service="Domiciliation d'Entreprise"
+                gamme={packLabel}
+                periodicite="Mensuel"
+                montant={montant ?? 0}
+                clientNom={clientNom || undefined}
+                entreprise="FEDPAWA CORPORATE SOLUTIONS SARL"
+              />
+              <div style={{ marginTop: 24, textAlign: "right" }}>
+                <button
+                  type="button"
+                  className="paiement-btn-pay"
+                  onClick={() => setState("paying")}
+                >
+                  Procéder au paiement
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* Formulaire de paiement — étape 2 */}
+        {state === "paying" && (
+          <>
+            <p className="paiement-intro amount-line">
+              Paiement de <strong>{fmt(montant ?? 0)}</strong> pour le pack <strong>{packLabel}</strong>.
+            </p>
+            <p className="paiement-intro">
+              Sélectionnez votre opérateur, entrez votre numéro et validez.
+            </p>
+            <div className="paiement-payment-card">
+              <div className="paiement-operators">
+                {(["MTN", "Orange"] as const).map((op) => (
+                  <button
+                    key={op}
+                    type="button"
+                    onClick={() => setOperator(op)}
+                    className={`paiement-operator-btn ${operator === op ? "active" : ""}`}
+                    data-op={op === "MTN" ? "mtn" : "orange"}
+                  >
+                    <span className="op-logo">
+                      <img
+                        src={`/images/operators/${op === "MTN" ? "mtn" : "orange"}.svg`}
+                        alt={op === "MTN" ? "MTN MoMo" : "Orange Money"}
+                        width={32}
+                        height={32}
+                        onError={(e) => {
+                          const img = e.target as HTMLImageElement;
+                          if (img) img.style.display = "none";
+                        }}
+                      />
+                    </span>
+                    <span className="op-name">{op === "MTN" ? "MTN Mobile Money" : "Orange Money"}</span>
+                    <span className="op-check">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <form onSubmit={(e) => { e.preventDefault(); payer(); }} noValidate>
+                <div className="paiement-form-group">
+                  <label className="paiement-form-label" htmlFor="pay-phone">
+                    Numéro de téléphone <span className="req">*</span>
+                  </label>
+                  <div className="paiement-input-wrap">
+                    <input
+                      id="pay-phone"
+                      type="tel"
+                      className="paiement-form-control"
+                      placeholder="+237 6XX XXX XXX"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                    />
+                  </div>
+                  <small style={{ color: "var(--color-text-muted)", display: "block", marginTop: 6 }}>
+                    Pour la recette, utilisez le numéro simulé : 659542937
+                  </small>
+                </div>
+
+                <div className="paiement-amount-row">
+                  <span className="paiement-amount-row-label">Montant</span>
+                  <span className="paiement-amount-row-value">{fmt(montant ?? 0)}</span>
+                </div>
+
+                {testCountdown !== null && (
+                  <div className="st-banner st-pending" style={{ marginBottom: 16 }}>
+                    <svg className="st-icon" viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth="2">
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M12 6v6l4 2" />
+                    </svg>
+                    <div>
+                      <strong>Événement de paiement simulé en attente.</strong>
+                      Confirmation automatique dans {Math.ceil(testCountdown / 1000)} s…
+                    </div>
+                  </div>
+                )}
+
+                {errorMsg && (
+                  <div className="st-banner st-error" role="alert" style={{ marginBottom: 16 }}>
+                    <svg className="st-icon" viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth="2">
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M15 9l-6 6M9 9l6 6" />
+                    </svg>
+                    <div>
+                      <strong>Paiement non abouti.</strong>
+                      {` ${errorMsg}`}
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  className={"paiement-btn-pay" + (paying ? " is-loading" : "")}
+                  disabled={paying}
+                >
+                  {paying && <span className="btn-spinner" />}
+                  {paying ? "Paiement en cours…" : `Payer ${fmt(montant ?? 0)}`}
+                </button>
+
+                <p className="paiement-demande-retrait">
+                  Vous recevez une <strong>demande de retrait</strong> sur ce numéro à valider.
+                  Si vous ne confirmez pas, le paiement reste <strong>en attente</strong> et le
+                  dossier n&apos;avance pas.
+                </p>
+
+                <div className="paiement-secure-line">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                  Paiement chiffré · SSL/TLS
+                </div>
+              </form>
+
+              <div style={{ marginTop: 18, textAlign: "left" }}>
+                <button
+                  type="button"
+                  className="paiement-btn-back"
+                  onClick={() => { setState("facture"); setErrorMsg(null); }}
+                >
+                  ◀ Retour à la facture
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* Paiement confirmé à l'instant : écran final + redirection auto */}
+        {state === "success" && (
+          <div className="paiement-success-card" id="succes-container">
+            <div className="paiement-success-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <h2 className="paiement-success-title">Paiement effectué et vérifié</h2>
+            <p className="paiement-success-text">
+              {successMsg || "Votre paiement a bien été reçu."} Vous allez être
+              redirigé automatiquement vers l&apos;étape de signature électronique…
+            </p>
+            <div className="paiement-transaction-id" style={{ marginTop: 12 }}>
+              <span className="label">Montant réglé</span>
+              <span className="value">{fmt(montant ?? 0)}</span>
+            </div>
+            <Link href={REDIRECT_SIGNATURE} className="paiement-btn-reset" style={{ marginTop: 16, display: "inline-block", textDecoration: "none" }}>
+              Continuer maintenant
+            </Link>
           </div>
         )}
       </div>

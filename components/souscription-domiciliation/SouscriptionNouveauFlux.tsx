@@ -1723,61 +1723,74 @@ export default function SouscriptionNouveauFlux({
                         <span className="form-section-num">2</span> Paiement
                       </h2>
 
-                      {/* Si le paiement est déjà confirmé, afficher un message et rediriger vers la signature après 3s */}
+                      {/* Si le paiement est déjà confirmé : message de validation
+                          puis redirection automatique vers la signature (5 s) */}
                       {paymentConfirmed && (
-                        <div
-                          style={{
-                            background: "#f8fafc",
-                            borderRadius: 8,
-                            border: "1px solid #e2e8f0",
-                            padding: 24,
-                            marginBottom: 24,
-                          }}
-                        >
-                          <div className="alert alert-success" role="alert">
-                            ✅ Paiement confirmé. Redirection vers la signature électronique…
+                        <>
+                          <div className="st-banner st-success" role="alert">
+                            <svg className="st-icon" viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth="2">
+                              <circle cx="12" cy="12" r="10" />
+                              <path d="M8 12l3 3 5-6" />
+                            </svg>
+                            <div>
+                              <strong>Paiement effectué et vérifié.</strong>
+                              Nous procédons maintenant à la signature électronique
+                              de votre contrat. Redirection automatique dans
+                              quelques secondes…
+                            </div>
                           </div>
-                        </div>
+                          <div className="st-banner st-pending">
+                            <span className="btn-spinner" style={{ marginTop: 2 }} />
+                            <div>Préparation de l&apos;étape 3 — Signature…</div>
+                          </div>
+                        </>
                       )}
 
-                      {/* Sous-étape 2.a : Saisie email pour recevoir le lien de paiement */}
+                      {/* Sous-étape 2.a : Saisie email pour recevoir le lien de paiement.
+                          UNIQUE composant de cette étape (même URL que l'aperçu) :
+                          l'email saisi → le backend génère un lien de paiement dédié. */}
                       {!paymentConfirmed && (
                         <>
                           <p className="section-intro">
-                            Pour recevoir le lien de paiement, indiquez votre adresse e-mail privée.
-                            <strong>Montant à payer : {fmtFCFA(total)}</strong>
+                            Pour recevoir le lien de paiement, indiquez votre adresse
+                            e-mail privée. <strong>Montant à payer : {fmtFCFA(total)}</strong>
                           </p>
 
                           <div
                             style={{
-                              background: "#f8fafc",
-                              borderRadius: 8,
-                              border: "1px solid #e2e8f0",
+                              background: "var(--color-bg-section)",
+                              borderRadius: 12,
+                              border: "1px solid var(--color-border)",
                               padding: 24,
-                              marginBottom: 24,
+                              marginBottom: 20,
                             }}
                           >
                             <div className="payment-form-group">
-                              <label>Adresse e-mail privée <span className="req">*</span></label>
+                              <label style={{ display: "block", fontWeight: 600, marginBottom: 8, color: "var(--color-heading)" }}>
+                                Adresse e-mail privée <span className="req" style={{ color: "var(--color-primary)" }}>*</span>
+                              </label>
                               <input
                                 type="email"
                                 placeholder="votre.email@exemple.com"
                                 value={paymentEmail}
                                 onChange={(e) => setPaymentEmail(e.target.value)}
                                 required
-                                className="w-full"
                                 style={{
                                   width: "100%",
-                                  padding: "10px 12px",
-                                  border: "1px solid #cbd5e1",
-                                  borderRadius: 6,
-                                  background: "#ffffff",
-                                  color: "#1e293b",
+                                  padding: "12px 14px",
+                                  border: "1px solid var(--color-border-strong)",
+                                  borderRadius: 8,
+                                  background: "var(--color-bg-input)",
+                                  color: "var(--color-heading)",
                                   fontSize: "0.95rem",
                                   outline: "none",
                                   boxSizing: "border-box",
                                 }}
                               />
+                              <small style={{ display: "block", marginTop: 6, color: "var(--color-text-muted)", fontSize: "0.82rem" }}>
+                                Le lien de paiement sera envoyé à cette adresse. Il est
+                                valable 30 minutes et à usage unique.
+                              </small>
                             </div>
                             <button
                               onClick={(e) => {
@@ -1785,102 +1798,45 @@ export default function SouscriptionNouveauFlux({
                                 handleSendPaymentEmail(e);
                               }}
                               disabled={emailPaymentState === "sending"}
-                              className="btn btn-primary w-full"
+                              className={"btn btn-primary w-full" + (emailPaymentState === "sending" ? " is-loading" : "")}
+                              style={{ marginTop: 14 }}
                             >
+                              {emailPaymentState === "sending" && <span className="btn-spinner" />}
                               {emailPaymentState === "sending"
                                 ? "Envoi en cours…"
-                                : "C'est mon e-mail privé"}
+                                : "Recevoir mon lien de paiement par e-mail"}
                             </button>
+
+                            {/* Statut d'envoi : succès / échec, avec conduite à tenir */}
                             {emailPaymentErrorMsg && (
-                              <div className="alert alert-error" role="alert">
-                                {emailPaymentErrorMsg}
+                              <div className="st-banner st-error" role="alert" style={{ marginTop: 14 }}>
+                                <svg className="st-icon" viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth="2">
+                                  <circle cx="12" cy="12" r="10" />
+                                  <path d="M15 9l-6 6M9 9l6 6" />
+                                </svg>
+                                <div>
+                                  <strong>L&apos;e-mail n&apos;a pas pu être envoyé.</strong>
+                                  {` ${emailPaymentErrorMsg}`} Vérifiez l&apos;adresse saisie puis réessayez ;
+                                  si le problème persiste, contactez notre support.
+                                </div>
                               </div>
                             )}
                             {emailPaymentSuccessMsg && emailPaymentState === "sent" && (
-                              <div className="alert alert-success" role="alert">
-                                ✅ Lien envoyé
+                              <div className="st-banner st-success" role="status" style={{ marginTop: 14 }}>
+                                <svg className="st-icon" viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth="2">
+                                  <circle cx="12" cy="12" r="10" />
+                                  <path d="M8 12l3 3 5-6" />
+                                </svg>
+                                <div>
+                                  <strong>E-mail envoyé.</strong>
+                                  {` ${emailPaymentSuccessMsg}`} Ouvrez le lien reçu sur ce
+                                  messagerie pour payer votre dossier. Pensez à vérifier
+                                  votre dossier « spam ».
+                                </div>
                               </div>
                             )}
                           </div>
                         </>
-                      )}
-
-                      {/* Sous-étape 2.b : Formulaire de paiement Campay intégré (UI de paiement-conseil-fiscal) */}
-                      {!paymentConfirmed && emailPaymentState !== "sent" && (
-                        <div
-                          style={{
-                            background: "#f8fafc",
-                            borderRadius: 8,
-                            border: "1px solid #e2e8f0",
-                            padding: 24,
-                            marginBottom: 24,
-                          }}
-                        >
-                          <div className="bg-amber-50 border border-amber-200 rounded p-3 mb-4">
-                            <p className="text-sm text-amber-800">
-                              <strong>Paiement indisponible ici.</strong> Utilisez le lien de paiement envoyé par e-mail.
-                            </p>
-                          </div>
-                          <h3 style={{ fontSize: "1rem", marginBottom: 16, color: "#15294D" }}>
-                            Paiement Mobile Money
-                          </h3>
-                          <div className="operators-grid">
-                            <button
-                              type="button"
-                              onClick={() => setOperator("MTN")}
-                              className={`operator-btn ${operator === "MTN" ? "active" : ""}`}
-                            >
-                              <span className="op-name">MTN Mobile Money</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setOperator("Orange")}
-                              className={`operator-btn ${operator === "Orange" ? "active" : ""}`}
-                            >
-                              <span className="op-name">Orange Money</span>
-                            </button>
-                          </div>
-                          <form onSubmit={handleProcessPayment} className="space-y-4" noValidate>
-                            <div className="form-group">
-                              <label className="form-label">
-                                Numéro de téléphone <span className="req">*</span>
-                              </label>
-                              <input
-                                type="tel"
-                                value={phone}
-                                onChange={(e) => setPhone(e.target.value)}
-                                placeholder="+237 6XX XXX XXX"
-                                required
-                                className="w-full border border-gray-300 rounded px-3 py-2"
-                              />
-                              <small className="text-xs text-gray-500">
-                                Pour le test, utilisez le numéro simulé : 659542937
-                              </small>
-                            </div>
-                            <div className="amount-row">
-                              <span className="amount-row-label">Montant</span>
-                              <span className="amount-row-value">{fmtFCFA(total)}</span>
-                            </div>
-                            <div className="bg-amber-50 border border-amber-200 rounded p-3 mb-4">
-                              <p className="text-sm text-amber-800">
-                                <strong>Paiement indisponible ici.</strong> Utilisez le lien de paiement envoyé par e-mail.
-                              </p>
-                            </div>
-                            <button
-                              type="submit"
-                              disabled={true}
-                              className="btn-pay opacity-50 cursor-not-allowed"
-                            >
-                              {`Payer ${fmtFCFA(total)} (via lien dédié)`}
-                            </button>
-                          </form>
-                          {directPaymentErrorMsg && (
-                            <div className="error-msg">{directPaymentErrorMsg}</div>
-                          )}
-                          {directPaymentSuccessMsg && (
-                            <div className="success-msg">{directPaymentSuccessMsg}</div>
-                          )}
-                        </div>
                       )}
 
                       {/* Sous-étape 2.c : Paiement par virement bancaire (hors ligne,
