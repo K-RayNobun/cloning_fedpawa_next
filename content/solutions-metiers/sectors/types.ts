@@ -17,7 +17,9 @@ export type SectorAnim =
   | "beforeAfter"
   | "compare"
   | "counter"
-  | "carousel";
+  | "carousel"
+  | "checklist"
+  | "milestones";
 
 export interface SectorContent {
   slug: string;
@@ -33,14 +35,18 @@ export interface SectorContent {
   animSection: {
     titre: string;
     intro: string;
-    // timeline : [titre, texte][] ; stepper : {titre, texte}[] ;
+    // timeline : [titre, texte][] ; stepper : {titre, texte}[] ou [titre, texte][] ;
     // beforeAfter : before/after ; compare : {icon,label,sans,avec}[] ;
-    // counter : {value, suffix?, prefix?, label}[]
+    // counter : {value, suffix?, prefix?, label}[] ;
+    // checklist : checklistItems {titre,texte}[] ;
+    // milestones : milestones {titre,texte,badge}[]
     steps?: unknown[];
-    before?: string;
-    after?: string;
+    before?: { title: string; items: string[] };
+    after?: { title: string; items: string[] };
     rows?: unknown[];
     counters?: { value: number; suffix?: string; prefix?: string; label: string }[];
+    checklistItems?: { titre: string; texte: string }[];
+    milestones?: { titre: string; texte: string; badge: string }[];
   };
   avantages: { titre: string; texte: string }[];
   temoignages: { badge: string; texte: string; auteur: string; contexte: string }[];

@@ -17,6 +17,8 @@ import CompareToggle from "@/components/CompareToggle";
 import TestimonialsCarousel from "@/components/TestimonialsCarousel";
 import Accordion from "@/components/Accordion";
 import Reveal from "@/components/Reveal";
+import SectorChecklist from "@/components/solutions/SectorChecklist";
+import SectorMilestones from "@/components/solutions/SectorMilestones";
 import { fmtTarifFCFA, TARIF_CREATION, TARIF_FISCALITE, TARIF_OAPI, TARIF_CONTRATS } from "@/lib/tarifs";
 import type { SectorContent } from "@/content/solutions-metiers/sectors/types";
 
@@ -79,6 +81,10 @@ export default function SectorSolution({
   const ctaSouscription = locale === "en" ? "Start your subscription" : "Démarrer ma souscription";
   const ctaContact = locale === "en" ? "Talk to an advisor" : "Parler à un conseiller";
   const defisTitle = locale === "en" ? "The challenges of your industry" : "Les défis de votre métier";
+  // ProcessStepper attend des tuples [titre, texte] : normalise les objets {titre,texte}.
+  const stepperSteps = ((t.animSection.steps ?? []) as unknown[]).map((s) =>
+    Array.isArray(s) ? (s as [string, string]) : [(s as { titre: string }).titre, (s as { texte: string }).texte] as [string, string]
+  );
   const servicesTitle = locale === "en" ? "How FEDPAWA impacts your day-to-day" : "Comment FEDPAWA impacte votre quotidien";
   const avantagesTitle = locale === "en" ? "What you get, concretely" : "Ce que vous obtenez, concrètement";
   const temoignagesTitle = locale === "en" ? "Professionals like you" : "Des professionnels comme vous";
@@ -174,7 +180,7 @@ export default function SectorSolution({
           <div className="container">
             <h2 className="sector-h2">{t.animSection.titre}</h2>
             <p className="sector-anim-intro">{t.animSection.intro}</p>
-            <ProcessStepper steps={t.animSection.steps} />
+            <ProcessStepper steps={stepperSteps} />
           </div>
         </Reveal>
       )}
@@ -197,6 +203,24 @@ export default function SectorSolution({
             <h2 className="sector-h2">{t.animSection.titre}</h2>
             <p className="sector-anim-intro">{t.animSection.intro}</p>
             <CompareToggle rows={t.animSection.rows as never} locale={locale} />
+          </div>
+        </Reveal>
+      )}
+      {t.anim === "checklist" && (
+        <Reveal as="section" className="sector-section" variant="up">
+          <div className="container">
+            <h2 className="sector-h2">{t.animSection.titre}</h2>
+            <p className="sector-anim-intro">{t.animSection.intro}</p>
+            <SectorChecklist title={t.animSection.titre} items={t.animSection.checklistItems ?? []} />
+          </div>
+        </Reveal>
+      )}
+      {t.anim === "milestones" && (
+        <Reveal as="section" className="sector-section" variant="up">
+          <div className="container">
+            <h2 className="sector-h2">{t.animSection.titre}</h2>
+            <p className="sector-anim-intro">{t.animSection.intro}</p>
+            <SectorMilestones milestones={t.animSection.milestones ?? []} />
           </div>
         </Reveal>
       )}

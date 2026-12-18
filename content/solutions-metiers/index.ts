@@ -4,6 +4,13 @@
 // ==========================================================
 
 import { juristesFR, juristesEN } from "./sectors/juristes";
+import { mentalHealthFR, mentalHealthEN } from "./sectors/mental-health";
+import { associationsFR, associationsEN } from "./sectors/associations";
+import { consultantsFR, consultantsEN } from "./sectors/consultants";
+import { commerantsFR, commerantsEN } from "./sectors/commercants";
+import { startupsFR, startupsEN } from "./sectors/startups";
+import { marchesPublicsFR, marchesPublicsEN } from "./sectors/marches-publics";
+import { remoteFR, remoteEN } from "./sectors/remote";
 import type { SectorContent } from "./sectors/types";
 
 // Ré-export de l'annuaire des secteurs (content/solutions.ts) pour un
@@ -17,7 +24,14 @@ export interface SectorBundle {
 }
 
 export const SECTOR_CONTENT: Record<string, SectorBundle> = {
+  "mental-health": { fr: mentalHealthFR, en: mentalHealthEN },
   juristes: { fr: juristesFR, en: juristesEN },
+  associations: { fr: associationsFR, en: associationsEN },
+  consultants: { fr: consultantsFR, en: consultantsEN },
+  commerants: { fr: commerantsFR, en: commerantsEN },
+  startups: { fr: startupsFR, en: startupsEN },
+  "marches-publics": { fr: marchesPublicsFR, en: marchesPublicsEN },
+  remote: { fr: remoteFR, en: remoteEN },
 };
 
 export function getSectorContent(slug: string, locale: "fr" | "en" = "fr"): SectorContent | null {
