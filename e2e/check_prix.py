@@ -22,11 +22,12 @@ import re
 import sys
 from pathlib import Path
 
-# Grille D6 (arbitrage mission, 2026-12) : vérité business.
+# Grille D6 (tarifs réels PROJECT FEDPAWA.docx, 2026-12) : vérité business.
+# Source unique front : lib/tarifs.ts — miroir backend : config/tarifs.php.
 GRILLE_D6 = {
-    "national-essential": 25000,
-    "national-business": 45000,
-    "national-premium": 70000,
+    "national-essential": 20000,
+    "national-business": 35000,
+    "national-premium": 50000,
     "international-essential": 50000,
     "international-business": 110000,
     "international-premium": 175000,

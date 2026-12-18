@@ -363,7 +363,7 @@
         {
           "id": "national-essential",
           "label": "Pack ESSENTIAL",
-          "priceFCFA": 25000,
+          "priceFCFA": 20000,
           "badge": "Nationale",
           "usd": null,
           "features": {
@@ -380,7 +380,7 @@
         {
           "id": "national-business",
           "label": "Pack BUSINESS",
-          "priceFCFA": 45000,
+          "priceFCFA": 35000,
           "badge": "Nationale",
           "usd": null,
           "features": {
@@ -398,7 +398,7 @@
         {
           "id": "national-premium",
           "label": "Pack PREMIUM",
-          "priceFCFA": 70000,
+          "priceFCFA": 50000,
           "badge": "Populaire",
           "usd": null,
           "features": {
@@ -478,7 +478,7 @@
     "national-essential": {
       "id": "national-essential",
       "label": "Pack ESSENTIAL",
-      "priceFCFA": 25000,
+      "priceFCFA": 20000,
       "badge": "Nationale",
       "usd": null,
       "features": {
@@ -495,7 +495,7 @@
     "national-business": {
       "id": "national-business",
       "label": "Pack BUSINESS",
-      "priceFCFA": 45000,
+      "priceFCFA": 35000,
       "badge": "Nationale",
       "usd": null,
       "features": {
@@ -513,7 +513,7 @@
     "national-premium": {
       "id": "national-premium",
       "label": "Pack PREMIUM",
-      "priceFCFA": 70000,
+      "priceFCFA": 50000,
       "badge": "Populaire",
       "usd": null,
       "features": {

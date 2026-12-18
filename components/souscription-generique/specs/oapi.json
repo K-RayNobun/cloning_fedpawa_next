@@ -3,7 +3,7 @@
   "serviceName": "Protection OAPI",
   "endpoint": "/api/v1/souscription/oapi",
   "priceFixedFCFA": 200000,
-  "priceLabel": "Protect Brand & Tech — De 200 000 à 900 000 FCFA / dossier",
+  "priceLabel": "Protect Brand & Tech — de 200 000 à 900 000 FCFA / dossier (taxes OAPI au coût réel)",
   "contract": true,
   "hideStepper": false,
   "totalSteps": 6,
@@ -15,10 +15,48 @@
       "title": "Type d'actif",
       "description": "Sélectionnez le type de propriété intellectuelle à protéger.",
       "fields": [
-        { "name": "typeActif", "label": "Type d'actif", "type": "select", "placeholder": "Sélectionner le type d'actif", "required": true, "errorRequired": "Le type d'actif est requis", "options": [ "Marque", "Logo", "Logiciel", "Dessin et Modèle", "Brevet" ] },
-        { "name": "nomActif", "label": "Nom de la marque/logo", "type": "text", "placeholder": "Ex: FEDPAWA App", "required": true, "errorRequired": "Le nom de la marque/logo est requis" },
-        { "name": "classeNice", "label": "Classe de Nice", "type": "text", "placeholder": "Ex: 35, 42", "required": true, "pattern": "^[0-9]+(\\s*,\\s*[0-9]+)*$", "errorRequired": "La classe de Nice est requise", "errorPattern": "Format de classe de Nice invalide (ex: 35, 42)" },
-        { "name": "descriptionProduits", "label": "Description des produits/services", "type": "textarea", "placeholder": "Décrivez les produits ou services concernés.", "required": true, "errorRequired": "La description des produits/services est requise", "rows": 4 }
+        {
+          "name": "typeActif",
+          "label": "Type d'actif",
+          "type": "select",
+          "placeholder": "Sélectionner le type d'actif",
+          "required": true,
+          "errorRequired": "Le type d'actif est requis",
+          "options": [
+            "Marque",
+            "Logo",
+            "Logiciel",
+            "Dessin et Modèle",
+            "Brevet"
+          ]
+        },
+        {
+          "name": "nomActif",
+          "label": "Nom de la marque/logo",
+          "type": "text",
+          "placeholder": "Ex: FEDPAWA App",
+          "required": true,
+          "errorRequired": "Le nom de la marque/logo est requis"
+        },
+        {
+          "name": "classeNice",
+          "label": "Classe de Nice",
+          "type": "text",
+          "placeholder": "Ex: 35, 42",
+          "required": true,
+          "pattern": "^[0-9]+(\\s*,\\s*[0-9]+)*$",
+          "errorRequired": "La classe de Nice est requise",
+          "errorPattern": "Format de classe de Nice invalide (ex: 35, 42)"
+        },
+        {
+          "name": "descriptionProduits",
+          "label": "Description des produits/services",
+          "type": "textarea",
+          "placeholder": "Décrivez les produits ou services concernés.",
+          "required": true,
+          "errorRequired": "La description des produits/services est requise",
+          "rows": 4
+        }
       ]
     },
     {
@@ -26,7 +64,14 @@
       "title": "Détails de l'actif",
       "description": "Précisez la date de première utilisation.",
       "fields": [
-        { "name": "datePremiereUtilisation", "label": "Date de première utilisation", "type": "date", "placeholder": "", "required": true, "errorRequired": "La date de première utilisation est requise" }
+        {
+          "name": "datePremiereUtilisation",
+          "label": "Date de première utilisation",
+          "type": "date",
+          "placeholder": "",
+          "required": true,
+          "errorRequired": "La date de première utilisation est requise"
+        }
       ]
     },
     {
@@ -34,12 +79,70 @@
       "title": "Représentant légal",
       "description": "Désignez le représentant légal du demandeur.",
       "fields": [
-        { "name": "civilite", "label": "Civilité", "type": "select", "placeholder": "Sélectionner", "required": true, "errorRequired": "La civilité est requise", "options": [ "Monsieur", "Madame" ] },
-        { "name": "nomComplet", "label": "Nom complet", "type": "text", "placeholder": "Exemple : Jean Dupont", "required": true, "errorRequired": "Le nom complet est requis" },
-        { "name": "fonction", "label": "Fonction / Qualité", "type": "select", "placeholder": "Sélectionner", "required": true, "errorRequired": "La fonction est requise", "options": [ "Gérant / Co-gérant", "Président / Director", "Directeur Général", "Fondateur / Promoteur", "Mandataire / Fondé de pouvoir" ] },
-        { "name": "nationalite", "label": "Nationalité", "type": "text", "placeholder": "Exemple : Camerounaise", "required": true, "errorRequired": "La nationalité est requise" },
-        { "name": "typePiece", "label": "Type de pièce d'identité", "type": "select", "placeholder": "Sélectionner le type", "required": true, "errorRequired": "Le type de pièce est requis", "options": [ "Carte Nationale d'Identité (CNI)", "Passeport", "Carte de Séjour / Titre de Résidence" ] },
-        { "name": "numPiece", "label": "Numéro de pièce d'identité", "type": "text", "placeholder": "Numéro de la pièce", "required": true, "errorRequired": "Le numéro de pièce est requis" }
+        {
+          "name": "civilite",
+          "label": "Civilité",
+          "type": "select",
+          "placeholder": "Sélectionner",
+          "required": true,
+          "errorRequired": "La civilité est requise",
+          "options": [
+            "Monsieur",
+            "Madame"
+          ]
+        },
+        {
+          "name": "nomComplet",
+          "label": "Nom complet",
+          "type": "text",
+          "placeholder": "Exemple : Jean Dupont",
+          "required": true,
+          "errorRequired": "Le nom complet est requis"
+        },
+        {
+          "name": "fonction",
+          "label": "Fonction / Qualité",
+          "type": "select",
+          "placeholder": "Sélectionner",
+          "required": true,
+          "errorRequired": "La fonction est requise",
+          "options": [
+            "Gérant / Co-gérant",
+            "Président / Director",
+            "Directeur Général",
+            "Fondateur / Promoteur",
+            "Mandataire / Fondé de pouvoir"
+          ]
+        },
+        {
+          "name": "nationalite",
+          "label": "Nationalité",
+          "type": "text",
+          "placeholder": "Exemple : Camerounaise",
+          "required": true,
+          "errorRequired": "La nationalité est requise"
+        },
+        {
+          "name": "typePiece",
+          "label": "Type de pièce d'identité",
+          "type": "select",
+          "placeholder": "Sélectionner le type",
+          "required": true,
+          "errorRequired": "Le type de pièce est requis",
+          "options": [
+            "Carte Nationale d'Identité (CNI)",
+            "Passeport",
+            "Carte de Séjour / Titre de Résidence"
+          ]
+        },
+        {
+          "name": "numPiece",
+          "label": "Numéro de pièce d'identité",
+          "type": "text",
+          "placeholder": "Numéro de la pièce",
+          "required": true,
+          "errorRequired": "Le numéro de pièce est requis"
+        }
       ]
     },
     {
@@ -47,11 +150,59 @@
       "title": "Coordonnées & notification",
       "description": "Fournissez vos coordonnées pour le suivi de votre dossier.",
       "fields": [
-        { "name": "email", "label": "Adresse e-mail", "type": "email", "placeholder": "vous@entreprise.com", "required": true, "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", "errorRequired": "L'email est requis", "errorPattern": "Email invalide" },
-        { "name": "telephone", "label": "Téléphone principal", "type": "tel", "placeholder": "+237 6XX XX XX XX", "required": true, "pattern": "^\\+?[0-9\\s]{8,20}", "errorRequired": "Le téléphone est requis", "errorPattern": "Téléphone invalide" },
-        { "name": "adresse", "label": "Adresse de résidence / Siège actuel", "type": "text", "placeholder": "Exemple : Immeuble X, Quartier Y, Douala", "required": true, "errorRequired": "L'adresse est requise" },
-        { "name": "ville", "label": "Ville", "type": "text", "placeholder": "Douala", "required": true, "errorRequired": "La ville est requise" },
-        { "name": "pays", "label": "Pays", "type": "select", "placeholder": "", "required": true, "errorRequired": "Le pays est requis", "options": [ "Cameroun", "France", "Belgique", "Suisse", "Canada", "Autre" ], "default": "Cameroun" }
+        {
+          "name": "email",
+          "label": "Adresse e-mail",
+          "type": "email",
+          "placeholder": "vous@entreprise.com",
+          "required": true,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "errorRequired": "L'email est requis",
+          "errorPattern": "Email invalide"
+        },
+        {
+          "name": "telephone",
+          "label": "Téléphone principal",
+          "type": "tel",
+          "placeholder": "+237 6XX XX XX XX",
+          "required": true,
+          "pattern": "^\\+?[0-9\\s]{8,20}",
+          "errorRequired": "Le téléphone est requis",
+          "errorPattern": "Téléphone invalide"
+        },
+        {
+          "name": "adresse",
+          "label": "Adresse de résidence / Siège actuel",
+          "type": "text",
+          "placeholder": "Exemple : Immeuble X, Quartier Y, Douala",
+          "required": true,
+          "errorRequired": "L'adresse est requise"
+        },
+        {
+          "name": "ville",
+          "label": "Ville",
+          "type": "text",
+          "placeholder": "Douala",
+          "required": true,
+          "errorRequired": "La ville est requise"
+        },
+        {
+          "name": "pays",
+          "label": "Pays",
+          "type": "select",
+          "placeholder": "",
+          "required": true,
+          "errorRequired": "Le pays est requis",
+          "options": [
+            "Cameroun",
+            "France",
+            "Belgique",
+            "Suisse",
+            "Canada",
+            "Autre"
+          ],
+          "default": "Cameroun"
+        }
       ]
     },
     {
@@ -59,12 +210,42 @@
       "title": "Choix de la formule",
       "description": "Sélectionnez la formule de protection adaptée.",
       "fields": [
-        { "name": "formule", "label": "Formule", "type": "select", "placeholder": "Sélectionner la formule", "required": true, "errorRequired": "La formule est requise", "options": [ "Protect Brand & Tech — De 200 000 à 900 000 FCFA / dossier" ] },
-        { "name": "periodicite", "label": "Périodicité", "type": "select", "placeholder": "Sélectionner la périodicité", "required": true, "errorRequired": "La périodicité est requise", "options": [ "Mensuel (Paiement chaque mois)", "Semestriel (6 mois)", "Annuel (12 mois — Bénéficiez de remises exclusives)" ] }
+        {
+          "name": "formule",
+          "label": "Formule",
+          "type": "select",
+          "placeholder": "Sélectionner la formule",
+          "required": true,
+          "errorRequired": "La formule est requise",
+          "options": [
+            "Protect Brand & Tech — De 200 000 à 900 000 FCFA / dossier"
+          ]
+        },
+        {
+          "name": "periodicite",
+          "label": "Périodicité",
+          "type": "select",
+          "placeholder": "Sélectionner la périodicité",
+          "required": true,
+          "errorRequired": "La périodicité est requise",
+          "options": [
+            "Mensuel (Paiement chaque mois)",
+            "Semestriel (6 mois)",
+            "Annuel (12 mois — Bénéficiez de remises exclusives)"
+          ]
+        }
       ],
       "options": [
-        { "id": "recherche-anterieure", "label": "Recherche d'antériorité (marque, logo, nom commercial)", "desc": "Vérification d'antériorité auprès de la base OAPI avant dépôt" },
-        { "id": "suivi-procedure", "label": "Suivi de procédure et renouvellement", "desc": "Suivi complet de votre dossier jusqu'à l'obtention du titre et gestion des renouvellements" }
+        {
+          "id": "recherche-anterieure",
+          "label": "Recherche d'antériorité (marque, logo, nom commercial)",
+          "desc": "Vérification d'antériorité auprès de la base OAPI avant dépôt"
+        },
+        {
+          "id": "suivi-procedure",
+          "label": "Suivi de procédure et renouvellement",
+          "desc": "Suivi complet de votre dossier jusqu'à l'obtention du titre et gestion des renouvellements"
+        }
       ]
     },
     {
@@ -72,20 +253,55 @@
       "title": "Documents & Validation",
       "description": "Téléchargez les documents requis et validez les conditions sur cette même étape finale.",
       "files": [
-        { "id": "identite", "title": "Pièce d'identité (CNI ou Passeport)", "hint": "Téléchargez votre pièce d'identité", "accept": "image/*,application/pdf", "required": true },
-        { "id": "fichierLogo", "title": "Fichier du logo", "hint": "Déposez le visuel de votre marque ou logo", "accept": "image/*,application/pdf", "required": true }
+        {
+          "id": "identite",
+          "title": "Pièce d'identité (CNI ou Passeport)",
+          "hint": "Téléchargez votre pièce d'identité",
+          "accept": "image/*,application/pdf",
+          "required": true
+        },
+        {
+          "id": "fichierLogo",
+          "title": "Fichier du logo",
+          "hint": "Déposez le visuel de votre marque ou logo",
+          "accept": "image/*,application/pdf",
+          "required": true
+        }
       ],
       "checkboxes": [
-        { "name": "chkCgv", "label": "J'accepte les Conditions Générales de Vente", "required": true, "errorRequired": "Vous devez accepter les CGV" },
-        { "name": "chkCadre", "label": "J'accepte le cadre contractuel", "required": true, "errorRequired": "Vous devez accepter le cadre contractuel" },
-        { "name": "chkExactitude", "label": "Je certifie l'exactitude des informations", "required": true, "errorRequired": "Vous devez certifier l'exactitude des informations" }
+        {
+          "name": "chkCgv",
+          "label": "J'accepte les Conditions Générales de Vente",
+          "required": true,
+          "errorRequired": "Vous devez accepter les CGV"
+        },
+        {
+          "name": "chkCadre",
+          "label": "J'accepte le cadre contractuel",
+          "required": true,
+          "errorRequired": "Vous devez accepter le cadre contractuel"
+        },
+        {
+          "name": "chkExactitude",
+          "label": "Je certifie l'exactitude des informations",
+          "required": true,
+          "errorRequired": "Vous devez certifier l'exactitude des informations"
+        }
       ]
     }
   ],
   "localStorageKey": "souscription_oapi_draft_v1",
   "successMessage": "Votre dossier de protection OAPI a bien été transmis à nos équipes.",
   "successLink": "Aller à mon Espace Client",
-  "autoFillFromMe": [ "nomComplet", "civilite", "nationalite", "email", "telephone", "adresse", "ville" ],
+  "autoFillFromMe": [
+    "nomComplet",
+    "civilite",
+    "nationalite",
+    "email",
+    "telephone",
+    "adresse",
+    "ville"
+  ],
   "payButton": "Payer {amount} FCFA (Mobile Money)",
   "invoice": {
     "label": "Facture proforma",
@@ -113,5 +329,6 @@
     "totalLabel": "Total",
     "footer": "Total à payer :",
     "footerEnd": " FCFA"
-  }
+  },
+  "packCode": "oapi-standard"
 }

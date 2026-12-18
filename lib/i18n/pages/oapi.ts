@@ -97,7 +97,7 @@ export const oapiFr: PageDict = {
   pricingIntro:
     "Un accompagnement d'experts combiné à une transparence totale sur les taxes officielles.",
   plan1Title: "Recherche d'Antériorité",
-  plan1Price: "50 000 - 100 000 FCFA HT",
+  plan1Price: "Au coût réel (sur devis)",
   plan1PriceSuffix: " / dossier",
   plan1Feature1: "Recherche dans la base OAPI",
   plan1Feature2: "Analyse des similitudes",
@@ -211,7 +211,7 @@ export const oapiEn: PageDict = {
   pricingIntro:
     "Expert guidance combined with complete transparency on official fees.",
   plan1Title: "Prior Art Search",
-  plan1Price: "50 000 - 100 000 FCFA HT",
+  plan1Price: "At actual cost (on quote)",
   plan1PriceSuffix: " / file",
   plan1Feature1: "Recherche dans la base OAPI",
   plan1Feature2: "Analyse des similitudes",

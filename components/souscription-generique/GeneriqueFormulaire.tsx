@@ -223,6 +223,16 @@ function fmtFCFA(n: number): string {
   return n.toLocaleString("fr-FR") + " FCFA";
 }
 
+/** Prix affiché : « Sur devis » quand le montant est 0 (forfaits sur devis). */
+function fmtPrix(n: number): string {
+  return n > 0 ? fmtFCFA(n) : "Sur devis";
+}
+
+/** Prix mensuel affiché : « 35 000 FCFA / mois » ou « Sur devis ». */
+function fmtPrixMois(n: number): string {
+  return n > 0 ? fmtFCFA(n) + " / mois" : "Sur devis";
+}
+
 function meKeyFor(fieldName: string): string {
   // Clés réellement renvoyées par GET /api/v1/auth/me (AuthController::me) :
   // name, email, telephone (+ kyc_status, email_verified). Les autres clés
@@ -962,6 +972,10 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
       const payload: any = { ...form };
       delete payload.files;
       delete payload.options;
+      // Code pack backend pour les services à prix fixe (création, contrats) :
+      // sans pack explicite, le backend retombait sur son défaut 'oapi-standard'
+      // et facturait le mauvais montant (source unique des tarifs désynchronisée).
+      if (!payload.pack && (spec as any).packCode) payload.pack = (spec as any).packCode;
       if (currentPack) payload.planLabel = currentPack.label;
       payload.prix = totalPrice;
       // BUG-003 : purger les clés héritées d'un draft backend puis reconstruire
@@ -1463,7 +1477,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                                 {(spec.gammes?.find((g) => g.id === form.gamme)?.packs || [])
                                   .map((p) => (
                                     <option key={p.id} value={p.id}>
-                                      {p.label} ({fmtFCFA(p.priceFCFA)} / mois)
+                                      {p.label} ({fmtPrixMois(p.priceFCFA)})
                                     </option>
                                   ))}
                               </select>
@@ -1484,7 +1498,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                                     )}
                                   </div>
                                   <div className="pack-detail-price" id={"step-" + stepDef.id + "-pack-price"}>
-                                    {fmtFCFA(currentPack.priceFCFA)} / mois
+                                    {fmtPrixMois(currentPack.priceFCFA)}
                                   </div>
                                 </div>
                                 <ul className="pack-detail-features" id={"step-" + stepDef.id + "-pack-features"}>
@@ -1685,13 +1699,13 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                                   {currentPack ? currentPack.label + " — " + spec.invoiceDetail.serviceLine : spec.invoiceDetail.serviceLine}{form.periodicite ? ` (${form.periodicite})` : ""}
                                 </td>
                                 <td style={{ textAlign: "right", padding: 10, borderBottom: "1px solid var(--color-border)" }}>
-                                  {fmtFCFA(totalPrice)}
+                                  {fmtPrix(totalPrice)}
                                 </td>
                               </tr>
                               <tr style={{ background: "var(--color-bg-alt)", fontWeight: 700 }}>
                                 <td style={{ padding: "12px 10px" }}>{spec.invoiceDetail.totalLabel || "Total"}</td>
                                 <td style={{ textAlign: "right", padding: "12px 10px" }}>
-                                  {fmtFCFA(totalPrice)}
+                                  {fmtPrix(totalPrice)}
                                 </td>
                               </tr>
                             </tbody>
@@ -1856,13 +1870,13 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                                     {currentPack ? currentPack.label + " — " + spec.invoiceDetail.serviceLine : spec.invoiceDetail.serviceLine}{form.periodicite ? ` (${form.periodicite})` : ""}
                                   </td>
                                   <td style={{ textAlign: "right", padding: 10, borderBottom: "1px solid var(--color-border)" }}>
-                                    {fmtFCFA(totalPrice)}
+                                    {fmtPrix(totalPrice)}
                                   </td>
                                 </tr>
                                 <tr style={{ background: "var(--color-bg-alt)", fontWeight: 700 }}>
                                   <td style={{ padding: "12px 10px" }}>{spec.invoiceDetail.totalLabel || "Total"}</td>
                                   <td style={{ textAlign: "right", padding: "12px 10px" }}>
-                                    {fmtFCFA(totalPrice)}
+                                    {fmtPrix(totalPrice)}
                                   </td>
                                 </tr>
                               </tbody>
@@ -1889,7 +1903,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                             </div>
                             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem", marginBottom: 8 }}>
                               <span>Montant :</span>
-                              <span>{fmtFCFA(totalPrice)}</span>
+                              <span>{fmtPrix(totalPrice)}</span>
                             </div>
                           </div>
                         )}
@@ -1954,7 +1968,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                 {currentPack && (
                   <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid #eee" }}>
                     <span>{currentPack.label}</span>
-                    <span>{fmtFCFA(currentPack.priceFCFA)}</span>
+                    <span>{fmtPrix(currentPack.priceFCFA)}</span>
                   </div>
                 )}
                 {!currentPack && spec.invoice && (
@@ -1969,7 +1983,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", fontWeight: 700 }}>
                   <span>Total</span>
-                  <span>{fmtFCFA(totalPrice)}</span>
+                  <span>{fmtPrix(totalPrice)}</span>
                 </div>
                 {form.options && form.options.length > 0 && (
                   <div style={{ padding: "6px 0" }}>
@@ -1980,7 +1994,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
               <div className="summary-divider" />
               <div style={{ padding: "6px 0", fontWeight: 700 }}>
                 <span>Total à payer</span>
-                <span style={{ float: "right" }}>{fmtFCFA(totalPrice)}</span>
+                <span style={{ float: "right" }}>{fmtPrix(totalPrice)}</span>
               </div>
               <div className="summary-secure-badge" style={{ marginTop: 10 }}>
                 <svg

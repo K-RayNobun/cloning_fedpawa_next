@@ -3,7 +3,7 @@
   "serviceName": "Conseil Juridique et Fiscal",
   "endpoint": "/api/v1/souscription/conseil-fiscal",
   "priceFixedFCFA": 35000,
-  "priceLabel": "Forfait Régime Simplifié",
+  "priceLabel": "Forfait Régime Simplifié — à partir de 35 000 FCFA / mois",
   "contract": true,
   "hideStepper": false,
   "totalSteps": 6,
@@ -15,10 +15,55 @@
       "title": "Situation de l'entreprise",
       "description": "Définissez le régime fiscal et l'activité de votre entreprise.",
       "fields": [
-        { "name": "regimeFiscal", "label": "Régime fiscal", "type": "select", "placeholder": "Sélectionner le régime fiscal", "required": true, "errorRequired": "Le régime fiscal est requis", "options": [ "Régime Simplifié", "Régime du Réel / Corporate" ] },
-        { "name": "caEstime", "label": "Chiffre d'affaires estimé (FCFA)", "type": "number", "placeholder": "Exemple : 15 000 000", "required": true, "errorRequired": "Le chiffre d'affaires estimé est requis" },
-        { "name": "secteur", "label": "Secteur d'activité principal", "type": "select", "placeholder": "Sélectionner le secteur", "required": true, "errorRequired": "Le secteur est requis", "options": [ "Commerce et distribution", "Services aux entreprises / Conseil", "Bâtiment et travaux publics (BTP)", "Agroalimentaire & Agriculture", "Technologie, Numérique & E-commerce", "Santé, Pharmacie & Bien-être", "Éducation, Formation & Coaching", "Transport, Logistique & Import-Export", "Finance, Assurance & Immobilier", "Autre" ] },
-        { "name": "description", "label": "Description synthétique des activités", "type": "textarea", "placeholder": "Décrivez brièvement l'objet social de votre entreprise.", "required": true, "errorRequired": "La description est requise", "rows": 4 }
+        {
+          "name": "regimeFiscal",
+          "label": "Régime fiscal",
+          "type": "select",
+          "placeholder": "Sélectionner le régime fiscal",
+          "required": true,
+          "errorRequired": "Le régime fiscal est requis",
+          "options": [
+            "Régime Simplifié",
+            "Régime du Réel / Corporate"
+          ]
+        },
+        {
+          "name": "caEstime",
+          "label": "Chiffre d'affaires estimé (FCFA)",
+          "type": "number",
+          "placeholder": "Exemple : 15 000 000",
+          "required": true,
+          "errorRequired": "Le chiffre d'affaires estimé est requis"
+        },
+        {
+          "name": "secteur",
+          "label": "Secteur d'activité principal",
+          "type": "select",
+          "placeholder": "Sélectionner le secteur",
+          "required": true,
+          "errorRequired": "Le secteur est requis",
+          "options": [
+            "Commerce et distribution",
+            "Services aux entreprises / Conseil",
+            "Bâtiment et travaux publics (BTP)",
+            "Agroalimentaire & Agriculture",
+            "Technologie, Numérique & E-commerce",
+            "Santé, Pharmacie & Bien-être",
+            "Éducation, Formation & Coaching",
+            "Transport, Logistique & Import-Export",
+            "Finance, Assurance & Immobilier",
+            "Autre"
+          ]
+        },
+        {
+          "name": "description",
+          "label": "Description synthétique des activités",
+          "type": "textarea",
+          "placeholder": "Décrivez brièvement l'objet social de votre entreprise.",
+          "required": true,
+          "errorRequired": "La description est requise",
+          "rows": 4
+        }
       ]
     },
     {
@@ -26,8 +71,22 @@
       "title": "Activité",
       "description": "Précisez la taille de votre entreprise et vos obligations déclaratives.",
       "fields": [
-        { "name": "nbSalaries", "label": "Nombre de salariés", "type": "number", "placeholder": "Exemple : 5", "required": true, "errorRequired": "Le nombre de salariés est requis" },
-        { "name": "nbDeclarationsMensuelles", "label": "Nombre de déclarations mensuelles", "type": "number", "placeholder": "Exemple : 12", "required": true, "errorRequired": "Le nombre de déclarations mensuelles est requis" }
+        {
+          "name": "nbSalaries",
+          "label": "Nombre de salariés",
+          "type": "number",
+          "placeholder": "Exemple : 5",
+          "required": true,
+          "errorRequired": "Le nombre de salariés est requis"
+        },
+        {
+          "name": "nbDeclarationsMensuelles",
+          "label": "Nombre de déclarations mensuelles",
+          "type": "number",
+          "placeholder": "Exemple : 12",
+          "required": true,
+          "errorRequired": "Le nombre de déclarations mensuelles est requis"
+        }
       ]
     },
     {
@@ -35,12 +94,69 @@
       "title": "Représentant Légal",
       "description": "Désignez le ou les représentants légaux de votre entreprise.",
       "fields": [
-        { "name": "civilite", "label": "Civilité", "type": "select", "placeholder": "Sélectionner", "required": true, "errorRequired": "La civilité est requise", "options": [ "Monsieur", "Madame" ] },
-        { "name": "nomComplet", "label": "Nom complet (Nom et Prénoms)", "type": "text", "placeholder": "Exemple : Jean Dupont", "required": true, "errorRequired": "Le nom complet est requis" },
-        { "name": "fonction", "label": "Fonction / Qualité", "type": "select", "placeholder": "Sélectionner", "required": true, "errorRequired": "La fonction est requise", "options": [ "Gérant / Co-gérant", "Président / Director", "Directeur Général", "Fondateur / Promoteur", "Mandataire / Fondé de pouvoir" ] },
-        { "name": "nationalite", "label": "Nationalité", "type": "text", "placeholder": "Exemple : Camerounaise", "required": false },
-        { "name": "typePiece", "label": "Type de pièce d'identité", "type": "select", "placeholder": "Sélectionner le type", "required": true, "errorRequired": "Le type de pièce est requis", "options": [ "Carte Nationale d'Identité (CNI)", "Passeport", "Carte de Séjour / Titre de Résidence" ] },
-        { "name": "numPiece", "label": "Numéro de la pièce d'identité", "type": "text", "placeholder": "Numéro de la pièce d'identité", "required": true, "errorRequired": "Le numéro de pièce est requis" }
+        {
+          "name": "civilite",
+          "label": "Civilité",
+          "type": "select",
+          "placeholder": "Sélectionner",
+          "required": true,
+          "errorRequired": "La civilité est requise",
+          "options": [
+            "Monsieur",
+            "Madame"
+          ]
+        },
+        {
+          "name": "nomComplet",
+          "label": "Nom complet (Nom et Prénoms)",
+          "type": "text",
+          "placeholder": "Exemple : Jean Dupont",
+          "required": true,
+          "errorRequired": "Le nom complet est requis"
+        },
+        {
+          "name": "fonction",
+          "label": "Fonction / Qualité",
+          "type": "select",
+          "placeholder": "Sélectionner",
+          "required": true,
+          "errorRequired": "La fonction est requise",
+          "options": [
+            "Gérant / Co-gérant",
+            "Président / Director",
+            "Directeur Général",
+            "Fondateur / Promoteur",
+            "Mandataire / Fondé de pouvoir"
+          ]
+        },
+        {
+          "name": "nationalite",
+          "label": "Nationalité",
+          "type": "text",
+          "placeholder": "Exemple : Camerounaise",
+          "required": false
+        },
+        {
+          "name": "typePiece",
+          "label": "Type de pièce d'identité",
+          "type": "select",
+          "placeholder": "Sélectionner le type",
+          "required": true,
+          "errorRequired": "Le type de pièce est requis",
+          "options": [
+            "Carte Nationale d'Identité (CNI)",
+            "Passeport",
+            "Carte de Séjour / Titre de Résidence"
+          ]
+        },
+        {
+          "name": "numPiece",
+          "label": "Numéro de la pièce d'identité",
+          "type": "text",
+          "placeholder": "Numéro de la pièce d'identité",
+          "required": true,
+          "errorRequired": "Le numéro de pièce est requis"
+        }
       ]
     },
     {
@@ -48,11 +164,59 @@
       "title": "Coordonnées & Notification",
       "description": "Fournissez vos coordonnées pour le suivi de votre dossier.",
       "fields": [
-        { "name": "email", "label": "Adresse e-mail professionnelle", "type": "email", "placeholder": "vous@entreprise.com", "required": true, "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", "errorRequired": "L'email est requis", "errorPattern": "Email invalide" },
-        { "name": "telephone", "label": "Téléphone principal (WhatsApp)", "type": "tel", "placeholder": "+237 6XX XX XX XX", "required": true, "pattern": "^\\+?[0-9\\s]{8,20}", "errorRequired": "Le téléphone est requis", "errorPattern": "Téléphone invalide" },
-        { "name": "adresse", "label": "Adresse de résidence / Siège actuel", "type": "text", "placeholder": "Exemple : Immeuble X, Quartier Y, Douala", "required": true, "errorRequired": "L'adresse est requise" },
-        { "name": "ville", "label": "Ville", "type": "text", "placeholder": "Douala", "required": true, "errorRequired": "La ville est requise" },
-        { "name": "pays", "label": "Pays", "type": "select", "placeholder": "", "required": true, "errorRequired": "Le pays est requis", "options": [ "Cameroun", "France", "Belgique", "Suisse", "Canada", "Autre" ], "default": "Cameroun" }
+        {
+          "name": "email",
+          "label": "Adresse e-mail professionnelle",
+          "type": "email",
+          "placeholder": "vous@entreprise.com",
+          "required": true,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "errorRequired": "L'email est requis",
+          "errorPattern": "Email invalide"
+        },
+        {
+          "name": "telephone",
+          "label": "Téléphone principal (WhatsApp)",
+          "type": "tel",
+          "placeholder": "+237 6XX XX XX XX",
+          "required": true,
+          "pattern": "^\\+?[0-9\\s]{8,20}",
+          "errorRequired": "Le téléphone est requis",
+          "errorPattern": "Téléphone invalide"
+        },
+        {
+          "name": "adresse",
+          "label": "Adresse de résidence / Siège actuel",
+          "type": "text",
+          "placeholder": "Exemple : Immeuble X, Quartier Y, Douala",
+          "required": true,
+          "errorRequired": "L'adresse est requise"
+        },
+        {
+          "name": "ville",
+          "label": "Ville",
+          "type": "text",
+          "placeholder": "Douala",
+          "required": true,
+          "errorRequired": "La ville est requise"
+        },
+        {
+          "name": "pays",
+          "label": "Pays",
+          "type": "select",
+          "placeholder": "",
+          "required": true,
+          "errorRequired": "Le pays est requis",
+          "options": [
+            "Cameroun",
+            "France",
+            "Belgique",
+            "Suisse",
+            "Canada",
+            "Autre"
+          ],
+          "default": "Cameroun"
+        }
       ]
     },
     {
@@ -60,14 +224,49 @@
       "title": "Choix de la gamme et du pack",
       "description": "Sélectionnez la gamme adaptée à votre régime fiscal, puis le pack et la périodicité.",
       "fields": [
-        { "name": "gamme", "label": "Gamme", "type": "select", "placeholder": "Sélectionner la gamme", "required": true, "errorRequired": "La gamme est requise" },
-        { "name": "periodicite", "label": "Périodicité", "type": "select", "placeholder": "Sélectionner la périodicité", "required": true, "errorRequired": "La périodicité est requise", "options": [ "mensuel", "semestriel", "annuel" ] },
-        { "name": "pack", "label": "Pack", "type": "select", "placeholder": "Sélectionner le pack", "required": true, "errorRequired": "Le pack est requis" }
+        {
+          "name": "gamme",
+          "label": "Gamme",
+          "type": "select",
+          "placeholder": "Sélectionner la gamme",
+          "required": true,
+          "errorRequired": "La gamme est requise"
+        },
+        {
+          "name": "periodicite",
+          "label": "Périodicité",
+          "type": "select",
+          "placeholder": "Sélectionner la périodicité",
+          "required": true,
+          "errorRequired": "La périodicité est requise",
+          "options": [
+            "mensuel",
+            "semestriel",
+            "annuel"
+          ]
+        },
+        {
+          "name": "pack",
+          "label": "Pack",
+          "type": "select",
+          "placeholder": "Sélectionner le pack",
+          "required": true,
+          "errorRequired": "Le pack est requis"
+        }
       ],
       "options": [
-        { "id": "heures-supplementaires", "label": "Heures de bureau supplémentaires" },
-        { "id": "ligne-telephonique", "label": "Attribution de ligne téléphonique / Standard dédié" },
-        { "id": "salle-reunion", "label": "Réservation de salle de réunion / Conférence" }
+        {
+          "id": "heures-supplementaires",
+          "label": "Heures de bureau supplémentaires"
+        },
+        {
+          "id": "ligne-telephonique",
+          "label": "Attribution de ligne téléphonique / Standard dédié"
+        },
+        {
+          "id": "salle-reunion",
+          "label": "Réservation de salle de réunion / Conférence"
+        }
       ]
     },
     {
@@ -75,31 +274,85 @@
       "title": "Documents & Validation",
       "description": "Téléchargez les documents requis et validez les conditions sur cette même étape finale.",
       "files": [
-        { "id": "identite", "title": "Pièce d'identité (CNI ou Passeport)", "hint": "Téléchargez votre pièce d'identité", "accept": "image/*,application/pdf", "required": true },
-        { "id": "statuts", "title": "Statuts de l'entreprise", "hint": "Téléchargez les statuts", "accept": "application/pdf", "required": true }
+        {
+          "id": "identite",
+          "title": "Pièce d'identité (CNI ou Passeport)",
+          "hint": "Téléchargez votre pièce d'identité",
+          "accept": "image/*,application/pdf",
+          "required": true
+        },
+        {
+          "id": "statuts",
+          "title": "Statuts de l'entreprise",
+          "hint": "Téléchargez les statuts",
+          "accept": "application/pdf",
+          "required": true
+        }
       ],
       "checkboxes": [
-        { "name": "chkCgv", "label": "J'accepte expressément les Conditions Générales de Vente et la Politique de Confidentialité de FEDPAWA CORPORATE SOLUTIONS SARL.", "required": true, "errorRequired": "Vous devez accepter les CGV" },
-        { "name": "chkCadre", "label": "Je reconnais que la prestation de conseil juridique et fiscal est régie par une convention de prestation de services.", "required": true, "errorRequired": "Vous devez accepter le cadre contractuel" },
-        { "name": "chkExactitude", "label": "Je certifie sur l'honneur que les informations et documents fournis sont exacts, authentiques et sincères.", "required": true, "errorRequired": "Vous devez certifier l'exactitude des informations" }
+        {
+          "name": "chkCgv",
+          "label": "J'accepte expressément les Conditions Générales de Vente et la Politique de Confidentialité de FEDPAWA CORPORATE SOLUTIONS SARL.",
+          "required": true,
+          "errorRequired": "Vous devez accepter les CGV"
+        },
+        {
+          "name": "chkCadre",
+          "label": "Je reconnais que la prestation de conseil juridique et fiscal est régie par une convention de prestation de services.",
+          "required": true,
+          "errorRequired": "Vous devez accepter le cadre contractuel"
+        },
+        {
+          "name": "chkExactitude",
+          "label": "Je certifie sur l'honneur que les informations et documents fournis sont exacts, authentiques et sincères.",
+          "required": true,
+          "errorRequired": "Vous devez certifier l'exactitude des informations"
+        }
       ]
     }
   ],
   "localStorageKey": "souscription_conseil_fiscal_draft_v1",
   "successMessage": "Votre dossier de conseil juridique et fiscal a bien été transmis à nos équipes.",
   "successLink": "Aller à mon Espace Client",
-  "autoFillFromMe": [ "nomComplet", "civilite", "nationalite", "email", "telephone", "adresse", "ville" ],
+  "autoFillFromMe": [
+    "nomComplet",
+    "civilite",
+    "nationalite",
+    "email",
+    "telephone",
+    "adresse",
+    "ville"
+  ],
   "gammes": [
     {
       "id": "simplifie",
-      "label": "Simplifié",
+      "label": "Régime Simplifié",
       "badge": "RÉGIME SIMPLIFIÉ",
       "title": "Gamme Simplifiée",
-      "desc": "Forfait adapté aux petites entreprises au régime simplifié.",
+      "desc": "Forfait adapté aux PME locales, commerçants et prestataires de services nationaux.",
       "packs": [
-        { "id": "starter", "label": "Starter", "priceFCFA": 35000, "badge": "Entrée de gamme", "usd": 58, "features": { "fr": [ "Conseil fiscal mensuel", "Déclarations TVA et IS", "Accompagnement comptable basique" ] } },
-        { "id": "pro", "label": "Pro", "priceFCFA": 65000, "badge": "Populaire", "usd": 108, "features": { "fr": [ "Conseil fiscal mensuel", "Déclarations TVA et IS", "Accompagnement comptable complet", "Audit fiscal annuel" ] } },
-        { "id": "premium", "label": "Premium", "priceFCFA": 120000, "badge": "Luxe", "usd": 200, "features": { "fr": [ "Conseil fiscal illimité", "Déclarations TVA et IS", "Accompagnement comptable complet", "Audit fiscal semestriel", "Optimisation fiscale" ] } }
+        {
+          "id": "fiscalite-simplifie",
+          "label": "Forfait Régime Simplifié",
+          "priceFCFA": 35000,
+          "badge": "À partir de",
+          "features": {
+            "fr": [
+              "Déclarations mensuelles courantes : TVA, acomptes IS/IR, retenues à la source",
+              "Déclaration des taxes sur les salaires (IRPP, CNPS, Crédit Foncier, FNE)",
+              "Liasse fiscale annuelle (DSF) établie et déposée dans les délais",
+              "Représentation administrative et Quitus fiscaux (ANR)",
+              "Veille réglementaire permanente incluse"
+            ],
+            "en": [
+              "Monthly recurring declarations: VAT, corporate/income tax instalments, withholding taxes",
+              "Payroll taxes filing (income tax, CNPS social contributions, housing fund, FNE)",
+              "Annual tax return (DSF) prepared and filed on time",
+              "Administrative representation and tax clearance certificates (ANR)",
+              "Ongoing regulatory watch included"
+            ]
+          }
+        }
       ]
     },
     {
@@ -107,27 +360,111 @@
       "label": "Réel / Corporate",
       "badge": "RÉGIME RÉEL",
       "title": "Gamme Réel / Corporate",
-      "desc": "Accompagnement sur mesure pour les entreprises au régime du réel.",
+      "desc": "Accompagnement sur mesure pour les grandes structures et les entreprises à fort volume de transactions.",
       "packs": [
-        { "id": "corporate", "label": "Corporate", "priceFCFA": 200000, "badge": "Sur devis", "usd": 333, "features": { "fr": [ "Conseil fiscal dédié", "Gestion comptable complète", "Audit fiscal trimestriel", "Optimisation fiscale avancée", "Assistance contrôle fiscal" ] } }
+        {
+          "id": "fiscalite-reel",
+          "label": "Forfait Régime du Réel / Corporate",
+          "priceFCFA": 0,
+          "badge": "Sur devis",
+          "features": {
+            "fr": [
+              "Prise en charge intégrale des obligations du régime du réel",
+              "DSF : optimisation des déductions, amortissements et reports déficitaires",
+              "Bouclier Fiscal : assistance en cas de contrôle ou de redressement DGI",
+              "Interface permanente avec votre centre des impôts (CIME, CDI ou DGE)",
+              "Tarification personnalisée selon votre volume de transactions"
+            ],
+            "en": [
+              "Monthly recurring declarations: VAT, corporate/income tax instalments, withholding taxes",
+              "Payroll taxes filing (income tax, CNPS social contributions, housing fund, FNE)",
+              "Annual tax return (DSF) prepared and filed on time",
+              "Administrative representation and tax clearance certificates (ANR)",
+              "Ongoing regulatory watch included"
+            ]
+          }
+        }
       ]
     }
   ],
   "packs": [
-    { "id": "starter", "label": "Starter", "priceFCFA": 35000, "badge": "Entrée de gamme" },
-    { "id": "pro", "label": "Pro", "priceFCFA": 65000, "badge": "Populaire" },
-    { "id": "premium", "label": "Premium", "priceFCFA": 120000, "badge": "Luxe" },
-    { "id": "corporate", "label": "Corporate", "priceFCFA": 200000, "badge": "Sur devis" }
+    {
+      "id": "fiscalite-simplifie",
+      "label": "Forfait Régime Simplifié",
+      "priceFCFA": 35000,
+      "badge": "À partir de"
+    },
+    {
+      "id": "fiscalite-reel",
+      "label": "Forfait Régime du Réel / Corporate",
+      "priceFCFA": 0,
+      "badge": "Sur devis"
+    }
   ],
   "packDetails": {
-    "starter": { "id": "starter", "label": "Starter", "priceFCFA": 35000, "badge": "Entrée de gamme", "usd": 58, "features": { "fr": [ "Conseil fiscal mensuel", "Déclarations TVA et IS", "Accompagnement comptable basique" ] } },
-    "pro": { "id": "pro", "label": "Pro", "priceFCFA": 65000, "badge": "Populaire", "usd": 108, "features": { "fr": [ "Conseil fiscal mensuel", "Déclarations TVA et IS", "Accompagnement comptable complet", "Audit fiscal annuel" ] } },
-    "premium": { "id": "premium", "label": "Premium", "priceFCFA": 120000, "badge": "Luxe", "usd": 200, "features": { "fr": [ "Conseil fiscal illimité", "Déclarations TVA et IS", "Accompagnement comptable complet", "Audit fiscal semestriel", "Optimisation fiscale" ] } },
-    "corporate": { "id": "corporate", "label": "Corporate", "priceFCFA": 200000, "badge": "Sur devis", "usd": 333, "features": { "fr": [ "Conseil fiscal dédié", "Gestion comptable complète", "Audit fiscal trimestriel", "Optimisation fiscale avancée", "Assistance contrôle fiscal" ] } }
+    "fiscalite-simplifie": {
+      "id": "fiscalite-simplifie",
+      "label": "Forfait Régime Simplifié",
+      "priceFCFA": 35000,
+      "badge": "À partir de",
+      "features": {
+        "fr": [
+          "Déclarations mensuelles courantes : TVA, acomptes IS/IR, retenues à la source",
+          "Déclaration des taxes sur les salaires (IRPP, CNPS, Crédit Foncier, FNE)",
+          "Liasse fiscale annuelle (DSF) établie et déposée dans les délais",
+          "Représentation administrative et Quitus fiscaux (ANR)",
+          "Veille réglementaire permanente incluse"
+        ],
+        "en": [
+          "Monthly recurring declarations: VAT, corporate/income tax instalments, withholding taxes",
+          "Payroll taxes filing (income tax, CNPS social contributions, housing fund, FNE)",
+          "Annual tax return (DSF) prepared and filed on time",
+          "Administrative representation and tax clearance certificates (ANR)",
+          "Ongoing regulatory watch included"
+        ]
+      },
+      "usd": null
+    },
+    "fiscalite-reel": {
+      "id": "fiscalite-reel",
+      "label": "Forfait Régime du Réel / Corporate",
+      "priceFCFA": 0,
+      "badge": "Sur devis",
+      "features": {
+        "fr": [
+          "Prise en charge intégrale des obligations du régime du réel",
+          "DSF : optimisation des déductions, amortissements et reports déficitaires",
+          "Bouclier Fiscal : assistance en cas de contrôle ou de redressement DGI",
+          "Interface permanente avec votre centre des impôts (CIME, CDI ou DGE)",
+          "Tarification personnalisée selon votre volume de transactions"
+        ],
+        "en": [
+          "Monthly recurring declarations: VAT, corporate/income tax instalments, withholding taxes",
+          "Payroll taxes filing (income tax, CNPS social contributions, housing fund, FNE)",
+          "Annual tax return (DSF) prepared and filed on time",
+          "Administrative representation and tax clearance certificates (ANR)",
+          "Ongoing regulatory watch included"
+        ]
+      },
+      "usd": null
+    }
   },
   "periodicites": [
-    { "id": "mensuel", "label": "Mensuel", "months": 1 },
-    { "id": "semestriel", "label": "Semestriel", "months": 6 },
-    { "id": "annuel", "label": "Annuel", "months": 12 }
-  ]
+    {
+      "id": "mensuel",
+      "label": "Mensuel",
+      "months": 1
+    },
+    {
+      "id": "semestriel",
+      "label": "Semestriel",
+      "months": 6
+    },
+    {
+      "id": "annuel",
+      "label": "Annuel",
+      "months": 12
+    }
+  ],
+  "packCode": "fiscalite-simplifie"
 }

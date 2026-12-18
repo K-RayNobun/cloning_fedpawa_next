@@ -22,6 +22,7 @@ import {
   logout,
 } from "@/lib/auth";
 import { getFriendlyErrorMessage } from "@/lib/errors";
+import { TARIFS_DOMICILIATION, TARIF_CREATION, TARIF_OAPI, TARIF_FISCALITE, TARIF_CONTRATS } from "@/lib/tarifs";
 import { markNotificationsRead } from "@/lib/notifications";
 import {
   fetchNonLues,
@@ -81,30 +82,32 @@ const PLANS: Record<
   Record<string, { label: string; price: number; unit: string; range?: string }>
 > = {
   creation: {
-    standard: { label: "Formule Totale OHADA — Création & Légalisation", price: 100000, unit: "" },
+    standard: { label: "Formule Totale OHADA — Création & Légalisation", price: TARIF_CREATION.prixFCFA, unit: "" },
   },
   oapi: {
-    protect_brand: { label: "Forfait Protect Brand & Tech", price: 200000, unit: "", range: "200 000 – 900 000 FCFA" },
-    anteriorite: { label: "Recherche d'Antériorité", price: 50000, unit: "", range: "50 000 – 100 000 FCFA" },
+    protect_brand: { label: "Forfait Protect Brand & Tech", price: TARIF_OAPI.min, unit: "", range: "200 000 – 900 000 FCFA" },
+    anteriorite: { label: "Recherche d'Antériorité", price: 0, unit: "", range: "Au coût réel (sur devis)" },
     brevets: { label: "Brevets d'Invention", price: 0, unit: "", range: "Sur devis" },
   },
   fiscalite: {
-    simplifie: { label: "Forfait Régime Simplifié", price: 35000, unit: "/ mois" },
+    simplifie: { label: "Forfait Régime Simplifié", price: TARIF_FISCALITE.simplifie.prixFCFA, unit: "/ mois" },
     reel: { label: "Régime du Réel / Corporate", price: 0, unit: "", range: "Sur devis" },
   },
   contrats: {
-    standard: { label: "Forfait Acte Standard", price: 50000, unit: "", range: "50 000 – 150 000 FCFA" },
-    complexe: { label: "Forfait Acte Complexe", price: 150000, unit: "", range: "150 000 – 500 000 FCFA" },
+    standard: { label: "Forfait Acte Standard", price: TARIF_CONTRATS.standard.prixFCFA, unit: "", range: "50 000 – 150 000 FCFA" },
+    complexe: { label: "Forfait Acte Complexe", price: TARIF_CONTRATS.complexe.prixFCFA, unit: "", range: "150 000 – 500 000 FCFA" },
     audit: { label: "Audit Juridique Tiers", price: 0, unit: "", range: "Sur devis" },
   },
-  domiciliation: {
-    "national-essential": { label: "Pack Essential (Nationale)", price: 25000, unit: "/ mois" },
-    "national-business": { label: "Pack Business (Nationale)", price: 45000, unit: "/ mois" },
-    "national-premium": { label: "Pack Premium (Nationale)", price: 70000, unit: "/ mois" },
-    "international-essential": { label: "Essential Digital (Internationale)", price: 50000, unit: "/ mois" },
-    "international-business": { label: "Business Virtual (Internationale)", price: 110000, unit: "/ mois" },
-    "international-premium": { label: "Premium Executive (Internationale)", price: 175000, unit: "/ mois" },
-  },
+  domiciliation: Object.fromEntries(
+    TARIFS_DOMICILIATION.map((p) => [
+      p.id,
+      {
+        label: `${p.label} (${p.id.startsWith("national") ? "Nationale" : "Internationale"})`,
+        price: p.prixFCFA,
+        unit: "/ mois",
+      },
+    ])
+  ),
   recouvrement: {
     succes: { label: "Commission sur créances recouvrées", price: 0, unit: "", range: "Sur devis" },
   },

@@ -34,7 +34,7 @@ export const tunnelFr: PageDict = {
   smartProcessing: "Traitement...",
   bannerDiscover: "Découvrir",
   bannerCreation: "💡 Vous préparez des statuts ou un pacte d'associés ? Notre prestation Création & Légalisation structure votre entreprise dès l'origine.",
-  bannerDomiciliation: "💡 Vous cherchez un local ? Notre Domiciliation Commerciale (dès 25 000 FCFA / mois) vous donne une adresse fiscale à Logpom sans bail.",
+  bannerDomiciliation: "💡 Vous cherchez un local ? Notre Domiciliation Commerciale (dès 20 000 FCFA / mois) vous donne une adresse fiscale à Logpom sans bail.",
 
   // Création
   creation2A: "Création de l'Entreprise",
@@ -360,7 +360,7 @@ export const tunnelEn: PageDict = {
   smartProcessing: "Traitement...",
   bannerDiscover: "Découvrir",
   bannerCreation: "💡 Vous préparez des statuts ou un pacte d'associés ? Notre prestation Création & Légalisation structure votre entreprise dès l'origine.",
-  bannerDomiciliation: "💡 Vous cherchez un local ? Notre Domiciliation Commerciale (dès 25 000 FCFA / mois) vous donne une adresse fiscale à Logpom sans bail.",
+  bannerDomiciliation: "💡 Looking for premises? Our Commercial Domiciliation (from 20,000 FCFA/month) gives you a registered office address in Logpom without a lease.",
 
   // Création
   creation2A: "Création de l'Entreprise",

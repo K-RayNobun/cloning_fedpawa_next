@@ -17,7 +17,7 @@ const services = [
         "Salle de réunion sur rendez-vous (4 h/mois en formule Business)",
       ],
       delai: "48 heures",
-      prix: "Dès 45 000 FCFA/mois",
+      prix: "Dès 20 000 FCFA/mois",
       pourQui: "Toute entreprise sans siège stable",
       livrable: "Contrat et attestation de domiciliation",
       parcours: [
@@ -38,7 +38,7 @@ const services = [
         "Meeting room on appointment (4 h/month on the Business plan)",
       ],
       delai: "48 hours",
-      prix: "From 45,000 FCFA/month",
+      prix: "From 20,000 FCFA/month",
       pourQui: "Any company without a stable registered office",
       livrable: "Contract and domiciliation certificate",
       parcours: [
@@ -63,7 +63,7 @@ const services = [
         "Calendrier fiscal de première année",
       ],
       delai: "7 à 15 jours ouvrés",
-      prix: "Dès 150 000 FCFA",
+      prix: "Dès 100 000 FCFA",
       pourQui: "Porteurs de projet, diaspora, investisseurs",
       livrable: "Documents d'immatriculation",
       parcours: [
@@ -84,7 +84,7 @@ const services = [
         "First-year tax calendar",
       ],
       delai: "7 to 15 business days",
-      prix: "From 150,000 FCFA",
+      prix: "From 100,000 FCFA",
       pourQui: "Project founders, diaspora, investors",
       livrable: "Incorporation documents",
       parcours: [
@@ -154,7 +154,7 @@ const services = [
         "Contrats de licence rédigés par nos équipes",
       ],
       delai: "3 à 6 mois (délai OAPI)",
-      prix: "Dès 400 000 FCFA",
+      prix: "Dès 200 000 FCFA",
       pourQui: "Créateurs de marque, innovateurs",
       livrable: "Certificat de dépôt",
       parcours: [
@@ -174,7 +174,7 @@ const services = [
         "Licence agreements drafted by our teams",
       ],
       delai: "3 to 6 months (OAPI lead time)",
-      prix: "From 400,000 FCFA",
+      prix: "From 200,000 FCFA",
       pourQui: "Brand creators, innovators",
       livrable: "Filing certificate",
       parcours: [
@@ -198,7 +198,7 @@ const services = [
         "Deux séries de corrections incluses",
       ],
       delai: "3 à 10 jours ouvrés",
-      prix: "Dès 75 000 FCFA",
+      prix: "Dès 50 000 FCFA",
       pourQui: "Toutes entreprises",
       livrable: "Contrat prêt à signer",
       parcours: [
@@ -218,7 +218,7 @@ const services = [
         "Two rounds of corrections included",
       ],
       delai: "3 to 10 business days",
-      prix: "From 75,000 FCFA",
+      prix: "From 50,000 FCFA",
       pourQui: "All companies",
       livrable: "Contract ready to sign",
       parcours: [
@@ -262,11 +262,11 @@ export const calculator = {
     { slug: "pme-existante", label: "PME", icon: "chart" },
   ],
   list: [
-    { slug: "domiciliation", name: "Domiciliation", meta: "Formule Essentielle, sans engagement", price: 45000, days: 2 },
-    { slug: "creation", name: "Création d'entreprise", meta: "SARL, dossier complet", price: 150000, days: 10 },
-    { slug: "fiscalite", name: "Fiscalité", meta: "Déclarations mensuelles", price: 35000, days: 5 },
-    { slug: "oapi", name: "Dépôt de marque OAPI", meta: "Protection sur 17 États", price: 400000, days: 90 },
-    { slug: "contrats", name: "Contrat sur mesure", meta: "Commercial, travail ou partenariat", price: 75000, days: 5 },
+    { slug: "domiciliation", name: "Domiciliation", meta: "Formule Essentielle, sans engagement", price: 20000, days: 2 },
+    { slug: "creation", name: "Création d'entreprise", meta: "SARL, dossier complet (frais FEDPAWA)", price: 100000, days: 10 },
+    { slug: "fiscalite", name: "Fiscalité", meta: "Déclarations mensuelles (régime simplifié)", price: 35000, days: 5 },
+    { slug: "oapi", name: "Dépôt de marque OAPI", meta: "Protection sur 17 États (à partir de)", price: 200000, days: 90 },
+    { slug: "contrats", name: "Contrat sur mesure", meta: "Commercial, travail ou partenariat (à partir de)", price: 50000, days: 5 },
   ],
   i18n: {
     fr: {

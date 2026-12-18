@@ -3,7 +3,10 @@
 // (packs, prix, options, pays). Reproduit PACKS/PACK_DETAILS
 // de souscription_domiciliation.js. PAS de composant React :
 // constantes pures importables côté client.
+// PRIX : SOURCE UNIQUE lib/tarifs.ts — ne pas ressaisir ici.
 // ==========================================================
+
+import { TARIFS_DOMICILIATION, fmtTarifFCFA } from "@/lib/tarifs";
 
 export interface PackOption {
   value: string;
@@ -11,16 +14,26 @@ export interface PackOption {
   label: string;
 }
 
+function packOption(id: string, suffixe: string): PackOption {
+  const ref = TARIFS_DOMICILIATION.find((p) => p.id === id)!;
+  const usd = ref.usd ? ` (~${ref.usd} $)` : "";
+  return {
+    value: ref.id,
+    price: ref.prixFCFA,
+    label: `${ref.label}${suffixe} — ${fmtTarifFCFA(ref.prixFCFA)}${usd} / mois`,
+  };
+}
+
 export const PACKS: Record<"nationale" | "internationale", PackOption[]> = {
   nationale: [
-    { value: "national-essential", price: 25000, label: "Pack ESSENTIAL — 25 000 FCFA / mois" },
-    { value: "national-business", price: 45000, label: "Pack BUSINESS — 45 000 FCFA / mois" },
-    { value: "national-premium", price: 70000, label: "Pack PREMIUM — 70 000 FCFA / mois" },
+    packOption("national-essential", ""),
+    packOption("national-business", ""),
+    packOption("national-premium", ""),
   ],
   internationale: [
-    { value: "international-essential", price: 50000, label: "ESSENTIAL DIGITAL — 50 000 FCFA (~88 $) / mois" },
-    { value: "international-business", price: 110000, label: "BUSINESS VIRTUAL — 110 000 FCFA (~180 $) / mois" },
-    { value: "international-premium", price: 175000, label: "PREMIUM EXECUTIVE — 175 000 FCFA (~290 $) / mois" },
+    packOption("international-essential", ""),
+    packOption("international-business", ""),
+    packOption("international-premium", ""),
   ],
 };
 

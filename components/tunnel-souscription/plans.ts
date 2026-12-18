@@ -1,8 +1,17 @@
 // ==========================================================
 // FEDPAWA — Tunnel de souscription : catalogue PLANS
-// (source de vérité tunnel.js, exposé aussi via window.FP_PLANS).
+// (exposé aussi via window.FP_PLANS).
+// PRIX : SOURCE UNIQUE lib/tarifs.ts — ne pas ressaisir ici.
 // price = 0 => « Sur devis » (pas de total numérique).
 // ==========================================================
+
+import {
+  TARIFS_DOMICILIATION,
+  TARIF_CREATION,
+  TARIF_FISCALITE,
+  TARIF_OAPI,
+  TARIF_CONTRATS,
+} from "@/lib/tarifs";
 
 export type ServiceId =
   | "creation"
@@ -27,7 +36,7 @@ export const PLANS: Record<ServiceId, Record<string, Plan>> = {
       labelKey: "planCreationStandard",
       labelFr: "Formule Totale OHADA — Création & Légalisation",
       labelEn: "OHADA Full Package — Formation & Legalization",
-      price: 100000,
+      price: TARIF_CREATION.prixFCFA,
     },
   },
   oapi: {
@@ -35,15 +44,15 @@ export const PLANS: Record<ServiceId, Record<string, Plan>> = {
       labelKey: "planOapiBrand",
       labelFr: "Forfait Protect Brand & Tech",
       labelEn: "Protect Brand & Tech Package",
-      price: 200000,
-      range: "200 000 – 900 000 FCFA",
+      price: TARIF_OAPI.min,
+      range: `${TARIF_OAPI.min.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ")} – ${TARIF_OAPI.max.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ")} FCFA`,
     },
     anteriorite: {
       labelKey: "planOapiAnteriorite",
       labelFr: "Recherche d'Antériorité",
       labelEn: "Prior-Art Search",
-      price: 50000,
-      range: "50 000 – 100 000 FCFA",
+      price: 0,
+      range: "Au coût réel (sur devis)",
     },
     brevets: {
       labelKey: "planOapiBrevets",
@@ -58,7 +67,7 @@ export const PLANS: Record<ServiceId, Record<string, Plan>> = {
       labelKey: "planFiscaliteSimplifie",
       labelFr: "Forfait Régime Simplifié",
       labelEn: "Simplified Regime Package",
-      price: 35000,
+      price: TARIF_FISCALITE.simplifie.prixFCFA,
       unit: "/ mois",
     },
     reel: {
@@ -74,15 +83,15 @@ export const PLANS: Record<ServiceId, Record<string, Plan>> = {
       labelKey: "planContratsStandard",
       labelFr: "Forfait Acte Standard",
       labelEn: "Standard Deed Package",
-      price: 50000,
-      range: "50 000 – 150 000 FCFA",
+      price: TARIF_CONTRATS.standard.prixFCFA,
+      range: `${TARIF_CONTRATS.standard.min.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ")} – ${TARIF_CONTRATS.standard.max.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ")} FCFA`,
     },
     complexe: {
       labelKey: "planContratsComplexe",
       labelFr: "Forfait Acte Complexe",
       labelEn: "Complex Deed Package",
-      price: 150000,
-      range: "150 000 – 500 000 FCFA",
+      price: TARIF_CONTRATS.complexe.prixFCFA,
+      range: `${TARIF_CONTRATS.complexe.min.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ")} – ${TARIF_CONTRATS.complexe.max.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ")} FCFA`,
     },
     audit: {
       labelKey: "planContratsAudit",
@@ -92,14 +101,18 @@ export const PLANS: Record<ServiceId, Record<string, Plan>> = {
       range: "Sur devis",
     },
   },
-  domiciliation: {
-    "national-essential": { labelKey: "", labelFr: "Pack Essential (Nationale)", labelEn: "Essential Plan (National)", price: 25000, unit: "/ mois" },
-    "national-business": { labelKey: "", labelFr: "Pack Business (Nationale)", labelEn: "Business Plan (National)", price: 45000, unit: "/ mois" },
-    "national-premium": { labelKey: "", labelFr: "Pack Premium (Nationale)", labelEn: "Premium Plan (National)", price: 70000, unit: "/ mois" },
-    "international-essential": { labelKey: "", labelFr: "Essential Digital (Internationale)", labelEn: "Essential Digital (International)", price: 50000, unit: "/ mois" },
-    "international-business": { labelKey: "", labelFr: "Business Virtual (Internationale)", labelEn: "Business Virtual (International)", price: 110000, unit: "/ mois" },
-    "international-premium": { labelKey: "", labelFr: "Premium Executive (Internationale)", labelEn: "Premium Executive (International)", price: 175000, unit: "/ mois" },
-  },
+  domiciliation: Object.fromEntries(
+    TARIFS_DOMICILIATION.map((p) => [
+      p.id,
+      {
+        labelKey: "",
+        labelFr: `${p.label} (${p.id.startsWith("national") ? "Nationale" : "Internationale"})`,
+        labelEn: `${p.label} (${p.id.startsWith("national") ? "National" : "International"})`,
+        price: p.prixFCFA,
+        unit: "/ mois",
+      },
+    ])
+  ) as Record<ServiceId, Record<string, Plan>>["domiciliation"],
   recouvrement: {
     succes: {
       labelKey: "planRecouvrementSucces",

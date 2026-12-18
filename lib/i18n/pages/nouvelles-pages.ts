@@ -264,15 +264,15 @@ export const nosServicesFr: PageDict = {
     "Rédaction et relecture de vos contrats commerciaux, de travail et de partenariat, avec des modèles adaptés au droit OHADA en vigueur.",
 
   // Prix / délai détaillés (projet amélioré)
-  serviceDomiciliationPrix: "Dès 45 000 FCFA/mois",
+  serviceDomiciliationPrix: "Dès 20 000 FCFA/mois",
   serviceDomiciliationDelai: "48 heures",
-  serviceCreationPrix: "Dès 150 000 FCFA",
+  serviceCreationPrix: "Dès 100 000 FCFA",
   serviceCreationDelai: "7 à 15 jours ouvrés",
   serviceFiscalitePrix: "Dès 35 000 FCFA/mois",
   serviceFiscaliteDelai: "Engagement mensuel",
-  serviceOapiPrix: "Dès 400 000 FCFA",
+  serviceOapiPrix: "Dès 200 000 FCFA",
   serviceOapiDelai: "3 à 6 mois (délai OAPI)",
-  serviceContratsPrix: "Dès 75 000 FCFA",
+  serviceContratsPrix: "Dès 50 000 FCFA",
   serviceContratsDelai: "3 à 10 jours ouvrés",
 
   // B4 Tableau comparatif
@@ -427,7 +427,7 @@ export const faqFr: PageDict = {
   // Q2
   q2: "Combien coûte une domiciliation chez FEDPAWA ?",
   a2:
-    "Deux formules au choix : Essentielle à 45 000 FCFA par mois (adresse, courrier numérisé, attestation) et Business à 95 000 FCFA par mois (avec salle de réunion 4 h/mois et téléphone dédié). Le devis détaillé est remis avant tout engagement, sans frais cachés.",
+    "Deux formules au choix : Essentielle à 20 000 FCFA par mois (adresse, courrier numérisé, attestation) et Business à 35 000 FCFA par mois (avec salle de réunion 4 h/mois et téléphone dédié). Le devis détaillé est remis avant tout engagement, sans frais cachés.",
   // Q3
   q3: "Puis-je créer mon entreprise en étant domicilié chez vous ?",
   a3:
@@ -586,7 +586,7 @@ export const profilsEntrepreneurLocalEn: PageDict = {
   reponse2:
     "A single file prepared by our teams, filings and follow-ups handled by FEDPAWA; you only travel for what is strictly necessary.",
   obstacle3: "Opaque final cost",
-  reponse3: "A detailed, line-by-line quote before any commitment: SARL from 150,000 FCFA, all legal forms included.",
+  reponse3: "A detailed, line-by-line quote before any commitment: SARL from 100,000 FCFA, all legal forms included.",
   obstacle4: "Not knowing what to do after incorporation",
   reponse4:
     "The directors' kit includes the first-year tax calendar and access to the client area to track your obligations.",
@@ -737,15 +737,15 @@ export const nosServicesEn: PageDict = {
   serviceContratsText:
     "Drafting and review of your commercial, employment and partnership contracts, with models adapted to OHADA law in force.",
 
-  serviceDomiciliationPrix: "From 45,000 FCFA/month",
+  serviceDomiciliationPrix: "From 20,000 FCFA/month",
   serviceDomiciliationDelai: "48 hours",
-  serviceCreationPrix: "From 150,000 FCFA",
+  serviceCreationPrix: "From 100,000 FCFA",
   serviceCreationDelai: "7 to 15 business days",
   serviceFiscalitePrix: "From 35,000 FCFA/month",
   serviceFiscaliteDelai: "Monthly commitment",
-  serviceOapiPrix: "From 400,000 FCFA",
+  serviceOapiPrix: "From 200,000 FCFA",
   serviceOapiDelai: "3 to 6 months (OAPI lead time)",
-  serviceContratsPrix: "From 75,000 FCFA",
+  serviceContratsPrix: "From 50,000 FCFA",
   serviceContratsDelai: "3 to 10 business days",
 
   tabService1: "Domiciliation",
