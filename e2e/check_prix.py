@@ -4,10 +4,10 @@
 Test de cohérence D6 (décision D.5 de la vague 1) — à exécuter au commit.
 
 Compare la grille de prix du front (components/souscription-generique/specs/
-domiciliation.json) avec les TROIS grilles serveur (2 x PACKS_SERVER +
-prixPourPack) du dépôt backend. Échoue (exit 1) au moindre écart : c'est la
-garantie anti-régression du conflit D6 (facture 75 000 vs affichage 70 000,
-facture 0 FCFA sur pack absent du serveur).
+domiciliation.json) avec la grille serveur config/tarifs.php du dépôt backend
+(source unique des tarifs côté API, miroir de lib/tarifs.ts côté front).
+Échoue (exit 1) au moindre écart : c'est la garantie anti-régression du conflit
+D6 (facture 75 000 vs affichage 70 000, facture 0 FCFA sur pack absent du serveur).
 
 Usage (depuis la racine du dépôt front) :
   python3 e2e/check_prix.py [--api /chemin/vers/cloned_fedpawa_api]
@@ -54,30 +54,21 @@ def prix_front(chemin_spec: Path) -> dict:
 
 
 def grilles_serveur(api_dir: Path) -> dict:
-    """Extrait les grilles des 3 contrôleurs backend par regex (grille plate)."""
-    resultats = {}
-
-    def extraire_constante(chemin: Path, nom: str) -> dict:
-        texte = chemin.read_text(encoding="utf-8")
-        m = re.search(re.escape(nom) + r"\s*=\s*\[(.*?)\];", texte, re.S)
-        if not m:
-            return {}
-        bloc = m.group(1)
-        return {k: int(v) for k, v in re.findall(r"'([\w-]+)'\s*=>\s*(\d+)", bloc)}
-
-    cnf = api_dir / "app/Http/Controllers/Api/SouscriptionNouveauFluxController.php"
-    csc = api_dir / "app/Http/Controllers/Api/SouscriptionController.php"
-    cpl = api_dir / "app/Http/Controllers/Api/PaymentLinkController.php"
-
-    resultats["SouscriptionNouveauFluxController::PACKS_SERVER"] = extraire_constante(cnf, "PACKS_SERVER")
-    resultats["SouscriptionController::PACKS_SERVER"] = extraire_constante(csc, "PACKS_SERVER")
-
-    texte = cpl.read_text(encoding="utf-8")
-    m = re.search(r"function prixPourPack.*?\$packs\s*=\s*\[(.*?)\];", texte, re.S)
-    resultats["PaymentLinkController::prixPourPack"] = (
-        {k: int(v) for k, v in re.findall(r"'([\w-]+)'\s*=>\s*(\d+)", m.group(1))} if m else {}
+    """Extrait la grille serveur depuis config/tarifs.php (source unique backend)."""
+    cfg = api_dir / "config" / "tarifs.php"
+    if not cfg.exists():
+        return {"config/tarifs.php": {}}
+    texte = cfg.read_text(encoding="utf-8")
+    m = re.search(r"'packs'\s*=>\s*\[(.*?)\],\s*\n\s*/\*", texte, re.S) or re.search(
+        r"'packs'\s*=>\s*\[(.*?)\]", texte, re.S
     )
-    return resultats
+    if not m:
+        return {"config/tarifs.php": {}}
+    return {
+        "config/tarifs.php": {
+            k: int(v) for k, v in re.findall(r"'([\w-]+)'\s*=>\s*(\d+)", m.group(1))
+        }
+    }
 
 
 def main() -> int:
@@ -85,7 +76,14 @@ def main() -> int:
     parseur.add_argument("--api", default=None, help="chemin du checkout backend cloned_fedpawa_api")
     args = parseur.parse_args()
     racine = Path(__file__).resolve().parent.parent
-    api_dir = Path(args.api or __import__("os").environ.get("FEDPAWA_API_DIR") or (racine.parent / "cloned_fedpawa_api"))
+    api_dir = Path(args.api or __import__("os").environ.get("FEDPAWA_API_DIR") or "")
+    if not str(api_dir) or not api_dir.is_dir() or str(api_dir) == ".":
+        # Détection automatique : fedpawa-api puis cloned_fedpawa_api
+        for candidat in ("fedpawa-api", "cloned_fedpawa_api"):
+            p = racine.parent / candidat
+            if p.exists():
+                api_dir = p
+                break
 
     spec = racine / "components/souscription-generique/specs/domiciliation.json"
     if not spec.exists():
@@ -115,8 +113,10 @@ def main() -> int:
             print(f"  {k:28s} serveur={s} attendu={attendu}")
             if s != attendu:
                 erreurs.append(f"{nom} {k}: {s} != D6 {attendu}")
-        # Prix à 0 interdit (bug D6 historique : pack absent => 0 silencieux).
-        for k, v in grille.items():
+        # Prix à 0 interdit sur la grille D6 (bug D6 historique : pack absent => 0 silencieux).
+        # Les services « sur devis » (fiscalite-reel, contrats-audit) sont hors grille D6.
+        for k in sorted(GRILLE_D6):
+            v = grille.get(k, -1)
             if v == 0:
                 erreurs.append(f"{nom} {k}: prix 0 interdit")
 
@@ -125,7 +125,7 @@ def main() -> int:
         for e in erreurs:
             print(f"  - {e}")
         return 1
-    print("\n[D6] OK : front, les 3 grilles serveur et la grille D6 sont parfaitement alignées.")
+    print("\n[D6] OK : front, la grille serveur config/tarifs.php et la grille D6 sont parfaitement alignées.")
     return 0
 
 
