@@ -2,7 +2,6 @@
   "serviceId": "contrats",
   "serviceName": "Rédaction de Contrats",
   "endpoint": "/api/v1/souscription/contrats",
-  "priceLabel": "Contrat sur devis",
   "contract": true,
   "hideStepper": false,
   "totalSteps": 6,

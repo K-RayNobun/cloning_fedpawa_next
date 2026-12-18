@@ -363,10 +363,26 @@ export default function PaiementConseilFiscalPage() {
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [step, setStep] = useState(1); // 1 = facture, 2 = paiement
 
+  // Pack affiché : lu depuis l'URL (?pack=) pour refléter le pack réellement
+  // souscrit au lieu du libellé « Starter » codé en dur (incohérence signalée).
+  const [packLabel, setPackLabel] = useState("Starter");
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const id = params.get("draftId");
     if (id) setDraftId(id);
+    const pack = params.get("pack");
+    if (pack) {
+      const labels: Record<string, string> = {
+        "fiscalite-starter": "Starter",
+        "fiscalite-pro": "Pro",
+        "fiscalite-premium": "Premium",
+        "fiscalite-corporate": "Corporate",
+      };
+      setPackLabel(labels[pack] ?? pack);
+    }
+    const amount = params.get("amount");
+    if (amount && !isNaN(parseInt(amount, 10))) setAmount(parseInt(amount, 10));
   }, []);
 
   const fmtFCFA = (n: number) => n.toLocaleString("fr-FR") + " FCFA";
@@ -439,7 +455,7 @@ export default function PaiementConseilFiscalPage() {
           {step === 1 && (
             <>
               <p className="paiement-intro amount-line">
-                Paiement de <strong id="montant-affiche">{fmtFCFA(amount)}</strong> pour le pack <strong>Starter</strong> — Conseil Juridique et Fiscal.
+                Paiement de <strong id="montant-affiche">{fmtFCFA(amount)}</strong> pour le pack <strong>{packLabel}</strong> — Conseil Juridique et Fiscal.
               </p>
               <p className="paiement-intro">
                 Vérifiez votre facture ci-dessous, puis passez au paiement.
@@ -471,7 +487,7 @@ export default function PaiementConseilFiscalPage() {
           {step === 2 && (
             <>
               <p className="paiement-intro amount-line">
-                Paiement de <strong id="montant-affiche">{fmtFCFA(amount)}</strong> pour le pack <strong>Starter</strong> — Conseil Juridique et Fiscal.
+                Paiement de <strong id="montant-affiche">{fmtFCFA(amount)}</strong> pour le pack <strong>{packLabel}</strong> — Conseil Juridique et Fiscal.
               </p>
               <p className="paiement-intro">
                 Sélectionnez votre opérateur, entrez votre numéro et validez.

@@ -8,7 +8,7 @@ import { ServiceJsonLd } from "@/components/seo/jsonld";
 const { meta } = getDictionary("fr").shared;
 
 const title = "FEDPAWA CORPORATE SOLUTIONS | Domiciliation d'Entreprises à Douala";
-const description = "Domiciliation d'entreprises à Douala Logpom : adresse commerciale prestigieuse, gestion du courrier, salles de réunion. Dès 35 000 FCFA/mois HT.";
+const description = "Domiciliation d'entreprises à Douala Logpom : adresse commerciale prestigieuse, gestion du courrier, salles de réunion. Dès 25 000 FCFA/mois HT.";
 
 export const metadata: Metadata = {
   // Title déjà complet (suffixe marque inclus) — absolute évite la
