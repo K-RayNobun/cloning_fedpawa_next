@@ -168,6 +168,18 @@ export function adminFetchMailsCount(): Promise<MailsCount> {
   return apiAuthGet<MailsCount>("/api/v1/admin/mails/count");
 }
 
+/** GET /admin/mails/provider → fournisseur d'envoi actif (Resend / smtp Private Email). */
+export interface MailProvider {
+  driver: string;
+  from: string;
+  from_name: string;
+  resend_actif: boolean;
+}
+
+export function adminFetchMailProvider(): Promise<MailProvider> {
+  return apiAuthGet<MailProvider>("/api/v1/admin/mails/provider");
+}
+
 /** GET /admin/imap/messages/{account} — vrais mails reçus depuis IMAP. */
 export interface ImapMessage {
   uid: number;
