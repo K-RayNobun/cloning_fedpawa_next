@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { getUi } from "@/content/site";
 import { getServices } from "@/content/services";
 import { profiles } from "@/content/profiles";
+import { getSectors, getSolutionsI18n, solutionHref } from "@/content/solutions";
 import { routesFor, dedicatedServiceRoute, dedicatedServiceRoutes, type RouteMap } from "@/lib/routes";
 import { Icon } from "./icons";
 
@@ -21,35 +22,33 @@ export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
   const t = getUi(locale);
   const routes: RouteMap = routesFor(locale);
   const services = getServices(locale);
+  const sectors = getSectors(locale);
+  const solutionsI18n = getSolutionsI18n(locale);
   const p = locale === "en" ? "/en" : "";
   const [servicesOpen, setServicesOpen] = useState(false);
   const [profilsOpen, setProfilsOpen] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
 
   // Fermeture du dropdown à chaque changement de page.
   useEffect(() => {
     setServicesOpen(false);
     setProfilsOpen(false);
+    setMegaOpen(false);
   }, [pathname]);
 
-  // Escape ferme le dropdown (A11Y, même pattern que le menu profil).
+  // Escape ferme le méga-menu et les dropdowns (A11Y).
   useEffect(() => {
-    if (!servicesOpen) return;
+    if (!megaOpen && !servicesOpen && !profilsOpen) return;
     const onKeydown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setServicesOpen(false);
+      if (e.key === "Escape") {
+        setMegaOpen(false);
+        setServicesOpen(false);
+        setProfilsOpen(false);
+      }
     };
     document.addEventListener("keydown", onKeydown);
     return () => document.removeEventListener("keydown", onKeydown);
-  }, [servicesOpen]);
-
-  // Menu « Profils » déroulant (même pattern que Services).
-  useEffect(() => {
-    if (!profilsOpen) return;
-    const onKeydown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setProfilsOpen(false);
-    };
-    document.addEventListener("keydown", onKeydown);
-    return () => document.removeEventListener("keydown", onKeydown);
-  }, [profilsOpen]);
+  }, [megaOpen, servicesOpen, profilsOpen]);
 
   const isActive = (href: string) => {
     const clean = href.replace(/\/$/, "") || "/";
@@ -60,6 +59,7 @@ export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
   const servicesActive =
     isActive(routes.nosServices) ||
     dedicatedServiceRoutes(routes).some((r) => isActive(r));
+  const solutionsActive = sectors.some((s) => isActive(`${p}/solutions/${s.slug}`));
 
   return (
     <nav className="main-nav" aria-label={locale === "en" ? "Main navigation" : "Navigation principale"}>
@@ -68,6 +68,69 @@ export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
           <Link href={`${p}/`} className={`nav-link${isActive(`${p}/`) ? " is-active" : ""}`}>
             {t.nav.home}
           </Link>
+        </li>
+
+        {/* ===== MÉGA-MENU « Solutions Métiers » — panneau pleine largeur
+            inspiré d'OSI Offices (mandat 2026-12) : 8 secteurs avec tagline,
+            colonne services à droite, descriptions courtes. ===== */}
+        <li
+          className={`nav-drop nav-mega${megaOpen ? " open" : ""}`}
+          onMouseEnter={() => setMegaOpen(true)}
+          onMouseLeave={() => setMegaOpen(false)}
+        >
+          <button
+            type="button"
+            className={`nav-link nav-drop-btn${solutionsActive ? " is-active" : ""}`}
+            aria-haspopup="true"
+            aria-expanded={megaOpen}
+            aria-label={solutionsI18n.menu}
+            onClick={() => setMegaOpen((v) => !v)}
+          >
+            {solutionsI18n.menu}
+            <Icon name="chevron" size={12} />
+          </button>
+          <div className="nav-mega-panel" role="menu">
+            <div className="nav-mega-col nav-mega-col-main">
+              <p className="nav-mega-title">{solutionsI18n.title}</p>
+              <div className="nav-mega-grid">
+                {sectors.map((s) => (
+                  <Link
+                    key={s.slug}
+                    href={solutionHref(locale, s.slug)}
+                    className="nav-mega-item"
+                    role="menuitem"
+                  >
+                    <span className="nav-mega-item-icon">
+                      <Icon name={s.icon} size={20} />
+                    </span>
+                    <span>
+                      <strong>{s.label}</strong>
+                      <small>{s.tagline}</small>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div className="nav-mega-col nav-mega-col-side">
+              <p className="nav-mega-title">{t.nav.services}</p>
+              {services.map((s) => (
+                <Link
+                  key={s.slug}
+                  href={dedicatedServiceRoute(routes, s.slug) ?? `${routes.nosServices}#${s.slug}`}
+                  className="nav-mega-link"
+                >
+                  <Icon name={s.icon} size={16} />
+                  <span>{s.name}</span>
+                </Link>
+              ))}
+              <Link href={routes.nosServices} className="nav-mega-all">
+                {locale === "en" ? "All services →" : "Tous les services →"}
+              </Link>
+              <Link href={`${p}/solutions`} className="nav-mega-all nav-mega-all-primary">
+                {solutionsI18n.all}
+              </Link>
+            </div>
+          </div>
         </li>
 
         {/* Dropdown « Nos services » — 5 services réels (ancres de la page) */}

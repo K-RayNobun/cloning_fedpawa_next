@@ -18,6 +18,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { getUi } from "@/content/site";
 import { getServices } from "@/content/services";
+import { getSectors, getSolutionsI18n, solutionHref } from "@/content/solutions";
 import { mirrorHref, routesFor, dedicatedServiceRoute, type RouteMap } from "@/lib/routes";
 import { getToken, logout, fetchMe, type UserRole } from "@/lib/auth";
 import { Icon } from "./icons";
@@ -33,6 +34,8 @@ export default function Header({ locale: localeProp }: HeaderProps) {
   const t = getUi(locale);
   const routes: RouteMap = routesFor(locale);
   const services = getServices(locale);
+  const sectors = getSectors(locale);
+  const solutionsI18n = getSolutionsI18n(locale);
 
   // État collant du header (compact + ombre au scroll — fix du rapport :
   // .scrolled n'était jamais activé faute de JS).
@@ -40,6 +43,7 @@ export default function Header({ locale: localeProp }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [desktopProfileOpen, setDesktopProfileOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
+  const [mobileSolutionsOpen, setMobileSolutionsOpen] = useState(false);
   const [mobileProfileOpen, setMobileProfileOpen] = useState(false);
   const [connected, setConnected] = useState(false);
   // --- LOGIQUE PROFIL ---
@@ -282,10 +286,54 @@ export default function Header({ locale: localeProp }: HeaderProps) {
         aria-hidden="true"
       />
       <div className={`mobile-nav${mobileOpen ? " open" : ""}`} id="mobileNav">
-        <nav>
-          <Link href={routes.home} onClick={() => setMobileOpen(false)}>
-            {t.nav.home}
+        {/* En-tête OSI : logo à gauche, bouton fermer à droite (mandat 2026-12). */}
+        <div className="mobile-nav-head">
+          <Link className="mobile-nav-brand" href={routes.home} onClick={() => setMobileOpen(false)}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- dimensions source inconnues */}
+            <img className="brand-logo" src="/assets/images/logo.jpg" alt="Logo FEDPAWA Corporate Solutions" />
+            <span className="brand-copy">
+              <strong>FEDPAWA</strong>
+              <small>Corporate Solutions</small>
+            </span>
           </Link>
+          <button
+            type="button"
+            className="mobile-close-btn"
+            aria-label={t.account.closeMenu}
+            title={t.account.closeMenu}
+            onClick={() => setMobileOpen(false)}
+          >
+            ×
+          </button>
+        </div>
+        <nav>
+          {/* Accordéon « Solutions Métiers » — 8 secteurs, comme OSI. */}
+          <div className={`mobile-accordion${mobileSolutionsOpen ? " open" : ""}`}>
+            <button
+              type="button"
+              onClick={() => setMobileSolutionsOpen(!mobileSolutionsOpen)}
+              aria-expanded={mobileSolutionsOpen}
+            >
+              {solutionsI18n.menu}
+              <Icon name="chevron" size={14} />
+            </button>
+            {mobileSolutionsOpen && (
+              <ul>
+                {sectors.map((s) => (
+                  <li key={s.slug}>
+                    <Link href={solutionHref(locale, s.slug)} onClick={() => setMobileOpen(false)}>
+                      {s.label}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link className="mobile-accordion-all" href={`${locale === "en" ? "/en" : ""}/solutions`} onClick={() => setMobileOpen(false)}>
+                    {solutionsI18n.all}
+                  </Link>
+                </li>
+              </ul>
+            )}
+          </div>
 
           <div className={`mobile-accordion${mobileServicesOpen ? " open" : ""}`}>
             <button
@@ -316,6 +364,10 @@ export default function Header({ locale: localeProp }: HeaderProps) {
               </ul>
             )}
           </div>
+
+          <Link href={routes.profils} onClick={() => setMobileOpen(false)}>
+            {t.nav.profils}
+          </Link>
 
           {mainLinks.map((l) => (
             <Link key={l.href} href={l.href} onClick={() => setMobileOpen(false)}>
@@ -379,8 +431,8 @@ export default function Header({ locale: localeProp }: HeaderProps) {
           )}
 
           <div className="mobile-nav-toggles">
-            {/* Toggles groupés à gauche, bouton fermer à droite. Pas de
-                bouton push dans les toggles mobiles (parité). */}
+            {/* Toggles groupés à gauche. Le bouton fermer est désormais en
+                haut du tiroir (en-tête OSI) — parité avec la capture OSI. */}
             <button
               className="lang-toggle mobile-lang-toggle"
               id="mobileLangToggle"
@@ -391,14 +443,6 @@ export default function Header({ locale: localeProp }: HeaderProps) {
               }}
             >
               {locale === "en" ? "FR" : "EN"}
-            </button>
-            <button
-              className="mobile-close-btn"
-              aria-label={t.account.closeMenu}
-              title={t.account.closeMenu}
-              onClick={() => setMobileOpen(false)}
-            >
-              ×
             </button>
           </div>
         </nav>
