@@ -3164,7 +3164,12 @@ html[data-mode="dark"] .global-loader-message {
 .expertise-nav-vertical { flex-direction: row; border-left: none; border-top: 1px solid var(--color-border); }
 .expertise-nav-item { border-bottom: none; border-right: 1px solid var(--color-border); padding: 16px 8px; }
 .expertise-nav-item:last-child { border-right: none; }
-.profile-visual { max-width: 460px; }
+/* Section « La différence FEDPAWA » : image et texte superposés sur
+   tablette/mobile (la grille 2 colonnes du desktop restait active sous
+   992px et divisait l'écran en deux à l'écran mobile). */
+.profile-layout { grid-template-columns: 1fr; gap: 44px; }
+.profile-visual { max-width: 520px; }
+.profile-content { max-width: 640px; }
 .specialties-card { grid-template-columns: 1fr; gap: 32px; padding: 36px; }
 .specialties-grid { border-left: none; border-top: 1px solid var(--color-border); padding-left: 0; padding-top: 28px; }
 }
@@ -3182,6 +3187,17 @@ html[data-mode="dark"] .global-loader-message {
   }
 .expertise-body { padding: 28px 22px; }
 .specialties-grid { grid-template-columns: 1fr; }
+/* « La différence FEDPAWA » en smartphone : image pleine largeur bien
+   dimensionnée, cadre décoratif allégé, badge et lettrine plus compacts. */
+.profile-section { padding-top: 56px; padding-bottom: 56px; }
+.profile-visual { max-width: none; }
+.profile-frame-border { top: -12px; left: -12px; width: 56px; height: 56px; }
+.profile-visual-badge { bottom: 14px; left: 14px; right: 14px; }
+.profile-visual-badge .year { font-size: 1.9rem; }
+.drop-cap::first-letter { font-size: 3.2rem; padding-right: 10px; padding-top: 4px; }
+.profile-columns p { text-align: left; }
+.profile-signature { flex-direction: column; align-items: flex-start; }
+.profile-signature .btn { width: 100%; text-align: center; }
 }
 
 @media (max-width: 991px) {
