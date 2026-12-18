@@ -60,6 +60,8 @@
           "type": "text",
           "placeholder": "Autre forme juridique",
           "required": false,
+          "requiredIf": { "field": "formeJuridique", "value": "Autre" },
+          "dependsOn": { "field": "formeJuridique", "value": "Autre" },
           "errorRequired": "",
           "hint": "Uniquement si 'Autre' est sélectionné ci-dessus"
         },

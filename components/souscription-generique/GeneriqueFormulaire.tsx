@@ -1361,21 +1361,9 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                           />
                         ))}
 
-                        {/* #2 Champ formeAutre conditionnel (domiciliation) */}
-                        {spec.formeAutre && form.formeJuridique === "Autre" && (
-                          <div className="form-group" id={"step-" + stepDef.id + "-forme-autre-group"}>
-                            <label htmlFor={"step-" + stepDef.id + "-forme_autre"}>Précisez la forme juridique</label>
-                            <input
-                              type="text"
-                              id={"step-" + stepDef.id + "-forme_autre"}
-                              name="formeAutre"
-                              className="form-control"
-                              placeholder="Autre forme juridique"
-                              value={form.formeAutre || ""}
-                              onChange={(e) => set("formeAutre", e.target.value)}
-                            />
-                          </div>
-                        )}
+                        {/* Champ formeAutre : rendu par la boucle générique via
+                            dependsOn (spec domiciliation) — plus de bloc dédié en
+                            doublon (le champ était visible par défaut : bug signalé). */}
 
                         {/* Radios (#21 radio-pill style) */}
                         {stepDef.radios?.map((radio) => (
