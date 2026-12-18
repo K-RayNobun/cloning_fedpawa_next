@@ -2094,39 +2094,46 @@ export default function SouscriptionNouveauFlux({
                 {/* ÉTAPE SIGNATURE (étape 3, conservée) */}
                 {step === "sign" && signedCompleted && (
                   <section className="tunnel-step-content active" data-step="success" aria-live="polite">
-                    <div
-                      style={{
-                        maxWidth: 640,
-                        margin: "40px auto",
-                        padding: 40,
-                        textAlign: "center",
-                        background: "var(--color-bg-main, #fff)",
-                        borderRadius: 14,
-                        border: "1px solid var(--color-border, #e2e8f0)",
-                        boxShadow: "0 20px 60px rgba(0,0,0,0.08)",
-                      }}
-                    >
-                      <div style={{ fontSize: 48, marginBottom: 12 }} aria-hidden="true">🎉</div>
-                      <h3 style={{ marginBottom: 10, color: "#15294D" }}>
-                        Félicitations, votre souscription est finalisée !
-                      </h3>
-                      <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted, #64748b)", lineHeight: 1.6, marginBottom: 8 }}>
-                        Votre paiement a été confirmé et votre contrat de domiciliation vient d'être signé.
-                        Un e-mail de confirmation vous a été envoyé.
+                    <div className="congrats-card">
+                      {/* Animation de coche + confettis (substitut lottie, sans dépendance) */}
+                      <div className="congrats-check" aria-hidden="true">
+                        <svg viewBox="0 0 100 100">
+                          <circle className="cc-circle" cx="50" cy="50" r="40" />
+                          <polyline className="cc-tick" points="32,52 45,64 70,38" />
+                        </svg>
+                        {Array.from({ length: 12 }).map((_, i) => (
+                          <span
+                            key={i}
+                            className="congrats-particle"
+                            style={{
+                              left: `${8 + i * 7.5}%`,
+                              background: i % 2 === 0 ? "var(--color-primary)" : "var(--color-success)",
+                              animationDelay: `${0.55 + (i % 4) * 0.12}s`,
+                            }}
+                          />
+                        ))}
+                      </div>
+                      <h3 className="congrats-title">Félicitations, votre souscription est finalisée !</h3>
+                      <p className="congrats-text">
+                        Signature reçue et vérifiée — votre contrat est scellé.
+                        Votre paiement a été confirmé et un e-mail de confirmation
+                        vous a été envoyé.
                       </p>
-                      <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted, #64748b)", marginBottom: 4 }}>
-                        Votre service <strong>{packLabel}</strong> est désormais activé dans votre espace client.
+                      <p className="congrats-text">
+                        Votre service <strong>{packLabel}</strong> est désormais activé
+                        dans votre espace client : vous y retrouverez votre contrat
+                        signé et vos documents.
                       </p>
                       {hashSha256 && (
-                        <p style={{ fontSize: "0.75rem", color: "#94a3b8", fontFamily: "monospace", wordBreak: "break-all", margin: "16px 0" }}>
+                        <p className="congrats-hash">
                           Empreinte SHA-256 du contrat signé : {hashSha256}
                         </p>
                       )}
-                      <div style={{ display: "flex", gap: 12, justifyContent: "center", marginTop: 20, flexWrap: "wrap" }}>
+                      <div className="congrats-actions">
                         <a
                           href="/espace-client?tab=contrats"
-                          className="text-sm text-white px-5 py-2 rounded"
-                          style={{ background: "#15294D", textDecoration: "none" }}
+                          className="btn btn-primary"
+                          style={{ textDecoration: "none" }}
                         >
                           Accéder à mon espace client
                         </a>

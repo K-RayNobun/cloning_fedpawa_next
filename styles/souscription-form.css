@@ -444,3 +444,99 @@
 }
 
 @keyframes gen-spin { to { transform: rotate(360deg); } }
+
+/* ------------------------------------------------------------------ */
+/* 6. ÉCRAN DE FÉLICITATIONS (fin de souscription)                     */
+/*    Animation de coche + confettis — équivalent lottie sans          */
+/*    dépendance (asset lottie remplaçable plus tard).                 */
+/* ------------------------------------------------------------------ */
+
+.congrats-card {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 44px 28px 36px;
+  max-width: 640px;
+  margin: 40px auto;
+  background: var(--color-bg-main);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.congrats-check {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 18px;
+  position: relative;
+}
+
+.congrats-check svg { width: 100%; height: 100%; display: block; }
+
+.congrats-check .cc-circle {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 3;
+  stroke-dasharray: 251;
+  stroke-dashoffset: 251;
+  animation: cc-draw 0.7s ease forwards;
+}
+
+.congrats-check .cc-tick {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: cc-draw 0.45s 0.55s ease forwards;
+}
+
+@keyframes cc-draw { to { stroke-dashoffset: 0; } }
+
+.congrats-particle {
+  position: absolute;
+  top: 18px;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: cc-confetti 1.6s 0.6s ease-out forwards;
+}
+
+@keyframes cc-confetti {
+  0% { opacity: 0; transform: translateY(0) rotate(0deg); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(120px) rotate(240deg); }
+}
+
+.congrats-title {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  color: var(--color-heading);
+  margin-bottom: 10px;
+}
+
+.congrats-text {
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+
+.congrats-hash {
+  font-size: 0.72rem;
+  color: var(--color-text-light);
+  font-family: monospace;
+  word-break: break-all;
+  margin: 14px 0;
+}
+
+.congrats-actions { display: flex; gap: 12px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .congrats-check .cc-circle,
+  .congrats-check .cc-tick,
+  .congrats-particle { animation: none; stroke-dashoffset: 0; opacity: 1; }
+}
