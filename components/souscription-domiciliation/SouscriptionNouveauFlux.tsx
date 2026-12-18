@@ -1909,9 +1909,10 @@ export default function SouscriptionNouveauFlux({
                                 type="button"
                                 onClick={initPaiementVirement}
                                 disabled={virementLoading}
-                                className="btn btn-primary btn-block"
+                                className={"btn btn-primary btn-block" + (virementLoading ? " is-loading" : "")}
                               >
-                                {virementLoading ? "Chargement..." : "Afficher les coordonnées bancaires"}
+                                {virementLoading && <span className="btn-spinner" />}
+                                {virementLoading ? "Chargement…" : "Afficher les coordonnées bancaires"}
                               </button>
                             </div>
                           )}
@@ -2020,7 +2021,7 @@ export default function SouscriptionNouveauFlux({
                                   disabled={virementLoading || !virementForm.titulaire_compte || !virementForm.banque_origine || !virementForm.derniers_chiffres_compte || !virementForm.reference_transaction || !virementForm.preuve_file}
                                   className="btn btn-primary btn-block"
                                 >
-                                  {virementLoading ? "Envoi de la preuve..." : "Envoyer la preuve de virement"}
+                                  {virementLoading ? "Envoi de la preuve…" : "Envoyer la preuve de virement"}
                                 </button>
                               </div>
                             </div>
@@ -2199,9 +2200,10 @@ export default function SouscriptionNouveauFlux({
                           <button
                             onClick={handleRequestOtp}
                             disabled={loading}
-                            className="text-sm bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
+                            className={"text-sm bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50" + (loading ? " is-loading" : "")}
                           >
-                            {loading ? "Envoi..." : "Envoyer le code OTP"}
+                            {loading && <span className="btn-spinner" />}
+                            {loading ? "Envoi…" : "Envoyer le code OTP"}
                           </button>
                         </div>
                       )}
@@ -2283,9 +2285,10 @@ export default function SouscriptionNouveauFlux({
                                 otp.length !== 6 ||
                                 !signatureImage
                               }
-                              className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
+                              className={"bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 disabled:opacity-50" + (loading ? " is-loading" : "")}
                             >
-                              {loading ? "Vérification..." : "Valider et signer"}
+                              {loading && <span className="btn-spinner" />}
+                              {loading ? "Vérification…" : "Valider et signer"}
                             </button>
                           </div>
                         </form>
@@ -2576,7 +2579,7 @@ export default function SouscriptionNouveauFlux({
                                       disabled={virementLoading || !virementForm.titulaire_compte || !virementForm.banque_origine || !virementForm.derniers_chiffres_compte || !virementForm.reference_transaction || !virementForm.preuve_file}
                                       className="btn btn-primary btn-block"
                                     >
-                                      {virementLoading ? "Envoi de la preuve..." : "Envoyer la preuve de virement"}
+                                      {virementLoading ? "Envoi de la preuve…" : "Envoyer la preuve de virement"}
                                     </button>
                                   </div>
                                 </div>

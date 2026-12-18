@@ -1099,7 +1099,14 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
           "reponse backend (/souscription) COMPLÈTE (sans troncature): " + JSON.stringify(res);
         if (DEBUG_ENABLED) setDebugDialogOpen(true);
         setDebugDialog(prev => [...(prev || []), { title: "BLOCAGE 5 — REPONSE API ERREUR", message: bloc5Msg }]);
-        setApiError(res.message || "Erreur lors de la soumission");
+        // Message explicite et actionnable selon le type d'échec (directive UX) :
+        // 5xx → service indisponible + conduite à tenir ; 4xx → message métier
+        // du serveur (souvent un champ précis à corriger) ; sinon message neutre.
+        setApiError(
+          res.status === 500 || res.status === 502 || res.status === 503
+            ? "Le service est momentanément indisponible. Réessayez dans quelques minutes ; si le problème persiste, contactez notre support (contact@fedpawa.com)."
+            : res.message || res.error || "Votre dossier n'a pas pu être créé. Vérifiez les champs signalés en rouge puis réessayez.",
+        );
       }
     } catch (err: any) {
       // ALERTE DEBUG : exception réseau/API
@@ -1122,7 +1129,9 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
       if (err && typeof err === "object" && "status" in err && (err as any).status > 0 && (err as any).message) {
         setApiError((err as any).message);
       } else {
-        setApiError("Erreur réseau lors de la soumission");
+        setApiError(
+          "Impossible de joindre le service. Vérifiez votre connexion internet puis réessayez ; si le problème persiste, contactez notre support (contact@fedpawa.com).",
+        );
       }
     }
     } finally {
@@ -1894,12 +1903,13 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                         {/* Bouton de validation finale — crée le dossier via l'API et redirige vers le flux Signature → Paiement */}
                         <button
                           type="button"
-                          className="btn btn-primary btn-block"
+                          className={"btn btn-primary btn-block" + (submitting ? " is-loading" : "")}
                           style={{ marginTop: 16 }}
                           onClick={handleSubmit}
                           disabled={submitting}
                         >
-                          {submitting ? "Envoi en cours…" : "Procéder à la Signature →"}
+                          {submitting && <span className="btn-spinner" />}
+                          {submitting ? "Création du dossier en cours…" : "Procéder à la Signature →"}
                         </button>
                       </section>
                     </div>
