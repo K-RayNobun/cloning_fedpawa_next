@@ -11,6 +11,7 @@
 import { useEffect, useState } from "react";
 import { type Locale, getPageDictionary } from "@/lib/i18n";
 import { apiPost, ApiError } from "@/lib/api";
+import { Icon } from "@/components/site/icons";
 
 export interface ContactProps {
   locale?: Locale;
@@ -366,6 +367,9 @@ export default function Contact({ locale = "fr" }: ContactProps) {
       </section>
 
       {/* ============== MAP ============== */}
+      {/* Carte OpenStreetMap (aucune clé API, aucun quota) + carte d'infos
+          superposée avec liens Google Maps (itinéraire / vue) — remplace
+          l'iframe Google qui exigeait une clé API (mandat 2026-12). */}
       <section className="map-section">
         <div className="container">
           <div className="map-header">
@@ -373,13 +377,38 @@ export default function Contact({ locale = "fr" }: ContactProps) {
             <p>{t.mapText}</p>
           </div>
           <div className="map-container">
+            <div className="map-overlay-card">
+              <strong>FEDPAWA CORPORATE SOLUTIONS</strong>
+              <p>
+                Immeuble Pharmacie de Logpom
+                <br />
+                Logpom, Douala — Cameroun
+                <br />
+                4.082803, 9.770557
+              </p>
+              <div className="map-overlay-links">
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=4.082803%2C9.770557"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Icon name="pin" size={13} /> Google Maps
+                </a>
+                <a
+                  href="https://www.google.com/maps/dir/?api=1&destination=4.082803%2C9.770557"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Icon name="arrow" size={13} /> {locale === "en" ? "Directions" : "Itinéraire"}
+                </a>
+              </div>
+            </div>
             <iframe
-              src="https://www.google.com/maps?q=4.082803,9.770557&hl=fr&z=17&output=embed"
-              allowFullScreen
+              src="https://www.openstreetmap.org/export/embed.html?bbox=9.756557%2C4.067803%2C9.784557%2C4.097803&layer=mapnik&marker=4.082803%2C9.770557"
               loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
               title={t.mapTitle}
             />
+            <span className="map-attribution">© OpenStreetMap contributors</span>
           </div>
         </div>
       </section>
