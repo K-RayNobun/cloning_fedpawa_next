@@ -107,11 +107,31 @@ export interface MailsEnvoyesPage {
 // ---------- Payloads d'envoi ----------
 
 export interface AdminSendMailPayload {
-  destinataire: string;
+  /** E-mail unique (mode manuel). */
+  destinataire?: string;
+  /** Liste explicite de destinataires (mode multi). */
+  destinataires?: string[];
+  /** Segment de ciblage (mode segment) : tous, souscrit, souscrit_mois,
+   *  nouveaux_mois, service_domiciliation, service_creation, service_fiscalite,
+   *  service_oapi, service_contrats. */
+  segment?: string;
   copie?: string[];
   sujet: string;
   corps_html?: string;
   corps_texte?: string;
+}
+
+/** GET /admin/mails/segments → segments de ciblage des destinataires. */
+export interface MailSegment {
+  id: string;
+  label: string;
+  count: number;
+}
+
+export function adminFetchMailSegments(): Promise<MailSegment[]> {
+  return apiAuthGet<{ segments: MailSegment[] }>("/api/v1/admin/mails/segments").then(
+    (r) => r.segments ?? []
+  );
 }
 
 export interface AdminReplyMailPayload {
