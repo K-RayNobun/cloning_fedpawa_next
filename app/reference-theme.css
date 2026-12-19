@@ -64,15 +64,15 @@ h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 700; color: var(--
 .brand-copy strong { font-family: var(--font-serif); font-size: 1.35rem; font-weight: 800; color: var(--color-heading); letter-spacing: 0.04em; }
 .brand-copy small { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.32em; color: var(--color-gold); text-transform: uppercase; margin-top: 4px; }
 
-.main-nav { display: flex; align-items: center; gap: 28px; }
-.nav-list { display: flex; gap: 22px; align-items: center; }
-.nav-link { font-size: 0.82rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-main); padding: 8px 0; position: relative; white-space: nowrap; }
+.main-nav { display: flex; align-items: center; gap: 22px; }
+.nav-list { display: flex; gap: 16px; align-items: center; }
+.nav-link { font-size: 0.73rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.045em; color: var(--color-text-main); padding: 8px 0; position: relative; white-space: nowrap; }
 .top-bar-demo { color: #8FA0BC; letter-spacing: 0.04em; }
 .nav-link:hover { color: #fff; }
 .nav-link::after { content: ""; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--color-gold); transition: var(--transition-fast); }
 .nav-link:hover::after, .nav-link.is-active::after { width: 100%; }
 .nav-link.is-active { color: var(--color-gold); }
-.nav-actions { display: flex; align-items: center; gap: 18px; }
+.nav-actions { display: flex; align-items: center; gap: 9px; }
 .nav-cta { background: linear-gradient(135deg, #E3BE4C, #C29E2E); color: var(--color-on-primary); padding: 12px 24px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; box-shadow: var(--shadow-btn); transition: var(--transition-normal); }
 .nav-cta:hover { transform: translateY(-2px); box-shadow: var(--shadow-btn-hover); color: var(--color-on-primary); }
 .lang-toggle { width: 44px; height: 38px; display: grid; place-items: center; background: transparent; border: 1px solid var(--color-border-strong); border-radius: 19px; color: var(--color-heading); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; cursor: pointer; transition: var(--transition-fast); font-family: inherit; text-decoration: none; }
@@ -1042,21 +1042,40 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   .cta-section .btn { width: 100%; max-width: 340px; }
 }
 
+/* Mandat 2026-12 (retours déploiement) : compactage de la BARRE DE NAVIGATION
+   uniquement. Le padding latéral réduit ne s'applique qu'au header (le reste
+   du site garde .container 24 px), la police des onglets est réduite et
+   l'interlettrage resserré pour que les 8 entrées tiennent sans débordement,
+   et le groupe (thème, profil, langue) est resserré. */
+.site-header .container.header-inner {
+  max-width: 1440px;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+@media (min-width: 1241px) {
+  .site-header .container.header-inner { padding-left: 20px; padding-right: 20px; }
+}
+.header-inner { gap: 16px; }
+@media (max-width: 1240px) {
+  .nav-list { gap: 11px; }
+  .nav-link { letter-spacing: 0.02em; font-size: 0.71rem; }
+  .header-inner { gap: 10px; }
+  .nav-actions { padding-right: 0; gap: 8px; }
+}
+@media (min-width: 1241px) and (max-width: 1400px) {
+  .nav-list { gap: 14px; }
+  .nav-link { font-size: 0.72rem; }
+}
+
 /* Vague 3 : 8 entrées de nav + groupe (thème, langue, profil) —
-   compactage 1240-1400px, placé APRES les règles de base pour gagner la
+   compactage 1240-1400px, placé APRÈS les règles de base pour gagner la
    cascade (sinon .main-nav/.nav-list de base écrasent malgré le media). */
 @media (max-width: 1240px) {
   .main-nav { gap: 12px; }
-  .nav-list { gap: 12px; }
-  .nav-link { letter-spacing: 0.04em; font-size: 0.76rem; }
-  .header-inner { gap: 12px; }
-  .nav-actions { padding-right: 8px; gap: 10px; }
+  .nav-actions { padding-right: 0; }
 }
 /* Vague 3 : 8 entrées de nav + groupe (thème, langue, profil) — à 1400px
    on compacte déjà, sinon « Se connecter » déborde à droite. */
 @media (min-width: 1241px) and (max-width: 1400px) {
   .main-nav { gap: 16px; }
-  .nav-list { gap: 14px; }
-  .nav-link { letter-spacing: 0.06em; font-size: 0.78rem; }
-  .header-inner { gap: 16px; }
 }
