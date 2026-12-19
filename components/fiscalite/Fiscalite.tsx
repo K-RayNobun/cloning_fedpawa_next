@@ -185,14 +185,7 @@ export default function Fiscalite({ locale = "fr" }: FiscaliteProps) {
             <h2>{t.pricingTitle}</h2>
             <p>{t.pricingIntro}</p>
           </div>
-          <div
-            className="pricing-grid"
-            style={{
-              gridTemplateColumns: "1fr 1fr",
-              maxWidth: 800,
-              margin: "0 auto",
-            }}
-          >
+          <div className="pricing-grid pricing-grid-fiscalite">
             <div className="pricing-card popular">
               <div className="popular-badge">{t.planPopularBadge}</div>
               <div className="card-header">

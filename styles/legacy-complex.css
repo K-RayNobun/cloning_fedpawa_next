@@ -4812,3 +4812,21 @@ pre, code, .lien-pdf, .url-longue { overflow-wrap: anywhere; word-break: break-w
   color: var(--color-on-primary, #0A1424);
   transform: translateY(-1px);
 }
+
+/* Mandat 2026-12 (retours déploiement) : packs de la page Fiscalité.
+   Le style inline (grid 2 colonnes) écrasait la règle mobile et gardait les
+   deux packs serrés côte à côte sur téléphone. La classe dédiée repasse à une
+   seule colonne sous 768 px. */
+.pricing-grid-fiscalite {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 860px;
+  margin: 0 auto;
+  gap: 26px;
+}
+@media (max-width: 768px) {
+  .pricing-grid-fiscalite {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 500px;
+    gap: 22px;
+  }
+}
