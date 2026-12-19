@@ -367,9 +367,9 @@ export default function Contact({ locale = "fr" }: ContactProps) {
       </section>
 
       {/* ============== MAP ============== */}
-      {/* Carte OpenStreetMap (aucune clé API, aucun quota) + carte d'infos
-          superposée avec liens Google Maps (itinéraire / vue) — remplace
-          l'iframe Google qui exigeait une clé API (mandat 2026-12). */}
+      {/* Carte OpenStreetMap INTÉGRÉE (aucune clé API, aucun quota, aucune
+          redirection) — mandat vague 3 : plus de menu flottant Google Maps,
+          juste un petit bouton « Itinéraire » au coin inférieur gauche. */}
       <section className="map-section">
         <div className="container">
           <div className="map-header">
@@ -377,32 +377,17 @@ export default function Contact({ locale = "fr" }: ContactProps) {
             <p>{t.mapText}</p>
           </div>
           <div className="map-container">
-            <div className="map-overlay-card">
-              <strong>FEDPAWA CORPORATE SOLUTIONS</strong>
-              <p>
-                Immeuble Pharmacie de Logpom
-                <br />
-                Logpom, Douala — Cameroun
-                <br />
-                4.082803, 9.770557
-              </p>
-              <div className="map-overlay-links">
-                <a
-                  href="https://www.google.com/maps/search/?api=1&query=4.082803%2C9.770557"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Icon name="pin" size={13} /> Google Maps
-                </a>
-                <a
-                  href="https://www.google.com/maps/dir/?api=1&destination=4.082803%2C9.770557"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Icon name="arrow" size={13} /> {locale === "en" ? "Directions" : "Itinéraire"}
-                </a>
-              </div>
-            </div>
+            <a
+              className="map-route-btn"
+              href="https://www.google.com/maps/dir/?api=1&destination=4.082803%2C9.770557"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={locale === "en" ? "Open directions in Google Maps" : "Ouvrir l'itinéraire dans Google Maps"}
+              title={locale === "en" ? "Open directions in Google Maps" : "Ouvrir l'itinéraire dans Google Maps"}
+            >
+              <Icon name="arrow" size={14} />
+              {locale === "en" ? "Directions" : "Itinéraire"}
+            </a>
             <iframe
               src="https://www.openstreetmap.org/export/embed.html?bbox=9.756557%2C4.067803%2C9.784557%2C4.097803&layer=mapnik&marker=4.082803%2C9.770557"
               loading="lazy"

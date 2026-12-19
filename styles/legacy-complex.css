@@ -4773,3 +4773,34 @@ pre, code, .lien-pdf, .url-longue { overflow-wrap: anywhere; word-break: break-w
   .sector-showcase-inner { grid-template-columns: 1fr; gap: 26px; }
   .sector-showcase-panel { padding: 18px; }
 }
+
+/* Bouton itinéraire — coin inférieur gauche de la carte OSM (mandat vague 3 :
+   plus de carte d'infos superposée qui masque la carte, juste un petit bouton). */
+.map-route-btn {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: rgba(7, 14, 29, 0.92);
+  color: var(--color-gold, #D4AF37);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 8px 22px rgba(2, 6, 16, 0.45);
+  transition: all 0.2s ease;
+}
+.map-route-btn:hover {
+  background: var(--color-gold, #D4AF37);
+  color: var(--color-on-primary, #0A1424);
+  transform: translateY(-1px);
+}
