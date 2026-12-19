@@ -15,7 +15,8 @@ export default function BeforeAfterSlider({ before, after, locale = "fr" }) {
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const pct = ((clientX - rect.left) / rect.width) * 100;
-    setPos(Math.min(96, Math.max(4, pct)));
+    // Vague 3 : la poignée doit atteindre les deux extrémités (0 % et 100 %).
+    setPos(Math.min(100, Math.max(0, pct)));
   }, []);
 
   useEffect(() => {
@@ -44,8 +45,8 @@ export default function BeforeAfterSlider({ before, after, locale = "fr" }) {
   };
 
   const onKey = (e) => {
-    if (e.key === "ArrowLeft") setPos((p) => Math.max(4, p - 5));
-    if (e.key === "ArrowRight") setPos((p) => Math.min(96, p + 5));
+    if (e.key === "ArrowLeft") setPos((p) => Math.max(0, p - 5));
+    if (e.key === "ArrowRight") setPos((p) => Math.min(100, p + 5));
   };
 
   const t = locale === "en" ? { before: "Before", after: "After", hint: "Drag the handle to compare." } : { before: "Avant", after: "Après", hint: "Faites glisser la poignée pour comparer." };
