@@ -8,6 +8,7 @@
 // ==========================================================
 
 import Link from "next/link";
+import type React from "react";
 import { Icon } from "@/components/site/icons";
 import Counter from "@/components/Counter";
 import ProcessStepper from "@/components/ProcessStepper";
@@ -28,6 +29,65 @@ const SERVICE_ICONS: Record<string, string> = {
   fiscalite: "coins",
   oapi: "shield",
   contrats: "pen",
+};
+
+/** Médias sectoriels (photos existantes du site, réutilisées par thème) —
+ *  une image de fond par section clé + mosaïque de 3 photos par page. */
+const SECTOR_MEDIA: Record<string, { hero: string; showcase: string; photos: string[] }> = {
+  "mental-health": {
+    hero: "/assets/images/photo_11.webp",
+    showcase: "/assets/images/photo_14.webp",
+    photos: ["/assets/images/photo_11.webp", "/assets/images/photo_15.webp", "/assets/images/domi_reunion_2.webp"],
+  },
+  juristes: {
+    hero: "/assets/images/domi_bureau_1.webp",
+    showcase: "/assets/images/domi_reunion_1.webp",
+    photos: ["/assets/images/domi_bureau_1.webp", "/assets/images/domi_reunion_1.webp", "/assets/images/photo_8.webp"],
+  },
+  associations: {
+    hero: "/assets/images/photo_6.webp",
+    showcase: "/assets/images/photo_13.webp",
+    photos: ["/assets/images/photo_6.webp", "/assets/images/photo_13.webp", "/assets/images/domi_accueil_2.webp"],
+  },
+  consultants: {
+    hero: "/assets/images/photo_12.webp",
+    showcase: "/assets/images/photo_8.webp",
+    photos: ["/assets/images/photo_12.webp", "/assets/images/photo_3.webp", "/assets/images/domi_bureau_2.webp"],
+  },
+  commercants: {
+    hero: "/assets/images/photo_4.webp",
+    showcase: "/assets/images/photo_7.webp",
+    photos: ["/assets/images/photo_4.webp", "/assets/images/photo_7.webp", "/assets/images/domi_accueil_1.webp"],
+  },
+  startups: {
+    hero: "/assets/images/photo_9.webp",
+    showcase: "/assets/images/photo_3.webp",
+    photos: ["/assets/images/photo_9.webp", "/assets/images/photo_2.webp", "/assets/images/domi_reunion_2.webp"],
+  },
+  "marches-publics": {
+    hero: "/assets/images/photo_7.webp",
+    showcase: "/assets/images/photo_13.webp",
+    photos: ["/assets/images/photo_7.webp", "/assets/images/photo_8.webp", "/assets/images/domi_bureau_1.webp"],
+  },
+  remote: {
+    hero: "/assets/images/photo_10.webp",
+    showcase: "/assets/images/photo_15.webp",
+    photos: ["/assets/images/photo_10.webp", "/assets/images/photo_11.webp", "/assets/images/photo_1.webp"],
+  },
+};
+
+/** Légendes de la mosaïque photo (thématiques FEDPAWA, valides pour tous secteurs). */
+const PHOTO_CAPTIONS: Record<"fr" | "en", string[]> = {
+  fr: [
+    "Vos locaux professionnels à Douala Logpom",
+    "Réception et gestion du courrier",
+    "Bureaux privatifs sur réservation",
+  ],
+  en: [
+    "Your professional premises in Douala Logpom",
+    "Mail reception and handling",
+    "Private offices on request",
+  ],
 };
 
 /** Chips de tarifs réels calculés depuis la source unique (jamais de prix dur ici). */
@@ -71,13 +131,18 @@ export default function SectorSolution({
   content,
   locale = "fr",
   routes,
+  slug,
 }: {
   content: SectorContent;
   locale?: "fr" | "en";
   routes: { souscription: (service: string) => string; contact: string; nosServices: string };
+  /** Slug sectoriel — obligatoire pour les pages EN (contenu EN sans slug). */
+  slug?: string;
 }) {
   const t = content;
   const chips = prixChips(t.services, locale);
+  const media = SECTOR_MEDIA[slug ?? t.slug] ?? SECTOR_MEDIA.startups;
+  const captions = PHOTO_CAPTIONS[locale];
   const ctaSouscription = locale === "en" ? "Start your subscription" : "Démarrer ma souscription";
   const ctaContact = locale === "en" ? "Talk to an advisor" : "Parler à un conseiller";
   const defisTitle = locale === "en" ? "The challenges of your industry" : "Les défis de votre métier";
@@ -95,8 +160,19 @@ export default function SectorSolution({
 
   return (
     <div className="sector-page">
-      {/* ============== HERO sectoriel ============== */}
-      <section className="sector-hero">
+      {/* ============== HERO sectoriel (fond photo + voile bleu nuit) ============== */}
+      <section
+        className="sector-hero"
+        style={{
+          backgroundImage: [
+            "radial-gradient(1200px 500px at 15% -10%, rgba(212, 175, 55, 0.08), transparent 60%)",
+            "linear-gradient(115deg, rgba(7, 14, 29, 0.94) 0%, rgba(10, 20, 36, 0.82) 55%, rgba(7, 14, 29, 0.62) 100%)",
+            `url(${media.hero})`,
+          ].join(", "),
+          backgroundSize: "auto, cover, cover",
+          backgroundPosition: "top left, center, center",
+        }}
+      >
         <div className="container">
           <span className="section-kicker">{t.hero.kicker}</span>
           <h1>{t.hero.title}</h1>
@@ -128,6 +204,19 @@ export default function SectorSolution({
           )}
         </div>
       </section>
+
+      {/* ============== MOSAÏQUE PHOTOS (3 visuels du site) ============== */}
+      <Reveal as="div" className="sector-photo-band" variant="up">
+        {media.photos.slice(0, 3).map((src, i) => (
+          <figure key={src} className={`spb-item${i === 0 ? " spb-main" : ""}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- dimensions inconnues */}
+            <img src={src} alt={captions[i]} loading="lazy" />
+            <figcaption>
+              <span className="spb-caption">{captions[i]}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </Reveal>
 
       {/* ============== DÉFIS DU MÉTIER ============== */}
       <Reveal as="section" className="sector-section" variant="up">
@@ -165,70 +254,33 @@ export default function SectorSolution({
         </div>
       </Reveal>
 
-      {/* ============== SECTION ANIMÉE UNIQUE PAR SECTEUR ============== */}
-      {t.anim === "timeline" && (
-        <Reveal as="section" className="sector-section" variant="up">
-          <div className="container">
-            <h2 className="sector-h2">{t.animSection.titre}</h2>
-            <p className="sector-anim-intro">{t.animSection.intro}</p>
-            <Timeline steps={t.animSection.steps as [string, string][]} />
-          </div>
-        </Reveal>
-      )}
-      {t.anim === "stepper" && (
-        <Reveal as="section" className="sector-section" variant="up">
-          <div className="container">
-            <h2 className="sector-h2">{t.animSection.titre}</h2>
-            <p className="sector-anim-intro">{t.animSection.intro}</p>
-            <ProcessStepper steps={stepperSteps} />
-          </div>
-        </Reveal>
-      )}
-      {t.anim === "beforeAfter" && (
-        <Reveal as="section" className="sector-section" variant="up">
-          <div className="container">
-            <h2 className="sector-h2">{t.animSection.titre}</h2>
-            <p className="sector-anim-intro">{t.animSection.intro}</p>
+      {/* ============== SECTION ANIMÉE — VITRINE IMMERSIVE (fond photo
+          plein écran + voile bleu nuit, parallaxe desktop) — un composant
+          animé différent par secteur, mandat vague 3. ============== */}
+      {(() => {
+        let animItem: React.ReactNode = null;
+        if (t.anim === "timeline") animItem = <Timeline steps={t.animSection.steps as [string, string][]} />;
+        if (t.anim === "stepper") animItem = <ProcessStepper steps={stepperSteps} />;
+        if (t.anim === "beforeAfter")
+          animItem = (
             <BeforeAfterSlider
               before={t.animSection.before ?? ""}
               after={t.animSection.after ?? ""}
               locale={locale}
             />
-          </div>
-        </Reveal>
-      )}
-      {t.anim === "compare" && (
-        <Reveal as="section" className="sector-section" variant="up">
-          <div className="container">
-            <h2 className="sector-h2">{t.animSection.titre}</h2>
-            <p className="sector-anim-intro">{t.animSection.intro}</p>
-            <CompareToggle rows={t.animSection.rows as never} locale={locale} />
-          </div>
-        </Reveal>
-      )}
-      {t.anim === "checklist" && (
-        <Reveal as="section" className="sector-section" variant="up">
-          <div className="container">
-            <h2 className="sector-h2">{t.animSection.titre}</h2>
-            <p className="sector-anim-intro">{t.animSection.intro}</p>
-            <SectorChecklist title={t.animSection.titre} items={t.animSection.checklistItems ?? []} />
-          </div>
-        </Reveal>
-      )}
-      {t.anim === "milestones" && (
-        <Reveal as="section" className="sector-section" variant="up">
-          <div className="container">
-            <h2 className="sector-h2">{t.animSection.titre}</h2>
-            <p className="sector-anim-intro">{t.animSection.intro}</p>
-            <SectorMilestones milestones={t.animSection.milestones ?? []} />
-          </div>
-        </Reveal>
-      )}
-      {t.anim === "counter" && (
-        <Reveal as="section" className="sector-section" variant="up">
-          <div className="container">
-            <h2 className="sector-h2">{t.animSection.titre}</h2>
-            <p className="sector-anim-intro">{t.animSection.intro}</p>
+          );
+        if (t.anim === "compare") animItem = <CompareToggle rows={t.animSection.rows as never} locale={locale} />;
+        if (t.anim === "checklist")
+          animItem = (
+            <SectorChecklist
+              title={t.animSection.titre}
+              items={t.animSection.checklistItems ?? []}
+            />
+          );
+        if (t.anim === "milestones")
+          animItem = <SectorMilestones milestones={t.animSection.milestones ?? []} />;
+        if (t.anim === "counter")
+          animItem = (
             <div className="sector-counter-grid">
               {(t.animSection.counters ?? []).map((c) => (
                 <div key={c.label} className="sector-counter">
@@ -237,14 +289,9 @@ export default function SectorSolution({
                 </div>
               ))}
             </div>
-          </div>
-        </Reveal>
-      )}
-      {t.anim === "carousel" && (
-        <Reveal as="section" className="sector-section" variant="up">
-          <div className="container">
-            <h2 className="sector-h2">{t.animSection.titre}</h2>
-            <p className="sector-anim-intro">{t.animSection.intro}</p>
+          );
+        if (t.anim === "carousel")
+          animItem = (
             <TestimonialsCarousel
               items={t.temoignages.map((tm) => ({
                 badge: tm.badge,
@@ -255,9 +302,22 @@ export default function SectorSolution({
               }))}
               badges={[]}
             />
-          </div>
-        </Reveal>
-      )}
+          );
+        return (
+          <Reveal as="section" className="sector-showcase" variant="up" style={{
+            backgroundImage: `linear-gradient(115deg, rgba(7, 14, 29, 0.95) 0%, rgba(7, 14, 29, 0.9) 45%, rgba(7, 14, 29, 0.82) 100%), url(${media.showcase})`,
+          }}>
+            <div className="container sector-showcase-inner">
+              <div className="sector-showcase-head">
+                <span className="sector-showcase-kicker">{t.hero.kicker}</span>
+                <h2 className="sector-h2 sector-showcase-title">{t.animSection.titre}</h2>
+                <p className="sector-anim-intro">{t.animSection.intro}</p>
+              </div>
+              <div className="sector-showcase-panel">{animItem}</div>
+            </div>
+          </Reveal>
+        );
+      })()}
 
       {/* ============== AVANTAGES ============== */}
       <Reveal as="section" className="sector-section sector-section-alt" variant="up">

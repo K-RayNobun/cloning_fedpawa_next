@@ -83,6 +83,7 @@ export default async function SolutionSectorPage({
       <SectorSolution
         content={content}
         locale="en"
+        slug={slug}
         routes={{
           souscription: (service: string) =>
             service === "domiciliation"
