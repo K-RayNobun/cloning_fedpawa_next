@@ -55,21 +55,6 @@ h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 700; color: var(--
 /* F22 (audit défaillance 22) : à 1024px la pastille FR/EN débordait du
    viewport (bord droit mesuré 1066px) — nav compactée et marge de
    sécurité sur .nav-actions entre 993px et 1200px. */
-@media (max-width: 1240px) {
-  .main-nav { gap: 12px; }
-  .nav-list { gap: 12px; }
-  .nav-link { letter-spacing: 0.04em; font-size: 0.76rem; }
-  .header-inner { gap: 12px; }
-  .nav-actions { padding-right: 8px; gap: 10px; }
-}
-/* Vague 3 : 8 entrées de nav + groupe (thème, langue, profil) — à 1400px
-   on compacte déjà, sinon « Se connecter » déborde à droite. */
-@media (min-width: 1241px) and (max-width: 1400px) {
-  .main-nav { gap: 16px; }
-  .nav-list { gap: 14px; }
-  .nav-link { letter-spacing: 0.06em; font-size: 0.78rem; }
-  .header-inner { gap: 16px; }
-}
 .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
 .brand-mark { width: 48px; height: 48px; display: grid; place-items: center; background: linear-gradient(135deg, #D4AF37, #B8952B); color: var(--color-on-primary); font-family: var(--font-serif); font-weight: 800; font-size: 1.6rem; position: relative; box-shadow: var(--shadow-btn); }
 .brand-mark::after { content: ""; position: absolute; inset: 4px; border: 1px solid rgba(10, 20, 36, 0.35); pointer-events: none; }
@@ -1053,4 +1038,23 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media (max-width: 768px) {
   .cta-section { padding: 64px 0; margin-top: 48px; }
   .cta-section .btn { width: 100%; max-width: 340px; }
+}
+
+/* Vague 3 : 8 entrées de nav + groupe (thème, langue, profil) —
+   compactage 1240-1400px, placé APRES les règles de base pour gagner la
+   cascade (sinon .main-nav/.nav-list de base écrasent malgré le media). */
+@media (max-width: 1240px) {
+  .main-nav { gap: 12px; }
+  .nav-list { gap: 12px; }
+  .nav-link { letter-spacing: 0.04em; font-size: 0.76rem; }
+  .header-inner { gap: 12px; }
+  .nav-actions { padding-right: 8px; gap: 10px; }
+}
+/* Vague 3 : 8 entrées de nav + groupe (thème, langue, profil) — à 1400px
+   on compacte déjà, sinon « Se connecter » déborde à droite. */
+@media (min-width: 1241px) and (max-width: 1400px) {
+  .main-nav { gap: 16px; }
+  .nav-list { gap: 14px; }
+  .nav-link { letter-spacing: 0.06em; font-size: 0.78rem; }
+  .header-inner { gap: 16px; }
 }
