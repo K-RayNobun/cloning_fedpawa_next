@@ -9,7 +9,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getUi } from "@/content/site";
 import { getServices } from "@/content/services";
 import { profiles } from "@/content/profiles";
@@ -28,6 +28,25 @@ export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
   const [servicesOpen, setServicesOpen] = useState(false);
   const [profilsOpen, setProfilsOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
+  // Méga-menu STABLE (mandat 2026-12) : fermeture différée de 180 ms au
+  // mouseleave — annulée si le pointeur revient (diagonale bouton → panneau).
+  // Combinée au pont invisible ::after (CSS), la zone reste survolable.
+  const megaTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearMegaTimer = () => {
+    if (megaTimer.current) {
+      clearTimeout(megaTimer.current);
+      megaTimer.current = null;
+    }
+  };
+  const openMegaNow = () => {
+    clearMegaTimer();
+    setMegaOpen(true);
+  };
+  const scheduleMegaClose = () => {
+    clearMegaTimer();
+    megaTimer.current = setTimeout(() => setMegaOpen(false), 180);
+  };
+  useEffect(() => clearMegaTimer, []);
 
   // Fermeture du dropdown à chaque changement de page.
   useEffect(() => {
@@ -71,12 +90,15 @@ export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
         </li>
 
         {/* ===== MÉGA-MENU « Solutions Métiers » — panneau pleine largeur
-            inspiré d'OSI Offices (mandat 2026-12) : 8 secteurs avec tagline,
-            colonne services à droite, descriptions courtes. ===== */}
+            inspiré d'OSI Offices (mandat 2026-12) : 8 secteurs avec tagline.
+            Mandat 2026-12 (retours) : style aligné sur l'onglet Nos services
+            (panneau bleu nuit translucide, items dorés) ; la colonne
+            « services » est retirée (doublon de l'onglet Nos services) ;
+            survol stable via pont + fermeture différée. ===== */}
         <li
           className={`nav-drop nav-mega${megaOpen ? " open" : ""}`}
-          onMouseEnter={() => setMegaOpen(true)}
-          onMouseLeave={() => setMegaOpen(false)}
+          onMouseEnter={openMegaNow}
+          onMouseLeave={scheduleMegaClose}
         >
           <button
             type="button"
@@ -84,7 +106,10 @@ export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
             aria-haspopup="true"
             aria-expanded={megaOpen}
             aria-label={solutionsI18n.menu}
-            onClick={() => setMegaOpen((v) => !v)}
+            onClick={() => {
+              clearMegaTimer();
+              setMegaOpen((v) => !v);
+            }}
           >
             {solutionsI18n.menu}
             <Icon name="chevron" size={12} />
@@ -110,22 +135,6 @@ export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
                   </Link>
                 ))}
               </div>
-            </div>
-            <div className="nav-mega-col nav-mega-col-side">
-              <p className="nav-mega-title">{t.nav.services}</p>
-              {services.map((s) => (
-                <Link
-                  key={s.slug}
-                  href={dedicatedServiceRoute(routes, s.slug) ?? `${routes.nosServices}#${s.slug}`}
-                  className="nav-mega-link"
-                >
-                  <Icon name={s.icon} size={16} />
-                  <span>{s.name}</span>
-                </Link>
-              ))}
-              <Link href={routes.nosServices} className="nav-mega-all">
-                {locale === "en" ? "All services →" : "Tous les services →"}
-              </Link>
               <Link href={`${p}/solutions`} className="nav-mega-all nav-mega-all-primary">
                 {solutionsI18n.all}
               </Link>
@@ -207,6 +216,12 @@ export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
         <li>
           <Link href={routes.temoignages} className={`nav-link${isActive(routes.temoignages) ? " is-active" : ""}`}>
             {t.nav.temoignages}
+          </Link>
+        </li>
+        {/* Publications : visible connecté ou non (mandat 2026-12). */}
+        <li>
+          <Link href={routes.publications} className={`nav-link${isActive(routes.publications) ? " is-active" : ""}`}>
+            {t.nav.publications}
           </Link>
         </li>
         <li>

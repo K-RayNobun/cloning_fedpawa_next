@@ -22,6 +22,7 @@ import { getSectors, getSolutionsI18n, solutionHref } from "@/content/solutions-
 import { mirrorHref, routesFor, dedicatedServiceRoute, type RouteMap } from "@/lib/routes";
 import { getToken, logout, fetchMe, type UserRole } from "@/lib/auth";
 import { Icon } from "./icons";
+import ThemeToggle from "./ThemeToggle";
 
 export interface HeaderProps {
   locale?: "fr" | "en";
@@ -43,7 +44,9 @@ export default function Header({ locale: localeProp }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [desktopProfileOpen, setDesktopProfileOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
-  const [mobileSolutionsOpen, setMobileSolutionsOpen] = useState(false);
+  // Accordéon « Solutions Métiers » ouvert PAR DÉFAUT dans le tiroir mobile
+  // (mandat 2026-12 : premier onglet, toujours déplié à l'ouverture).
+  const [mobileSolutionsOpen, setMobileSolutionsOpen] = useState(true);
   const [mobileProfileOpen, setMobileProfileOpen] = useState(false);
   const [connected, setConnected] = useState(false);
   // --- LOGIQUE PROFIL ---
@@ -153,6 +156,8 @@ export default function Header({ locale: localeProp }: HeaderProps) {
   const mainLinks = [
     { href: routes.profils, label: t.nav.profils },
     { href: routes.temoignages, label: t.nav.temoignages },
+    // Publications : visible connecté ou non (mandat 2026-12).
+    { href: routes.publications, label: t.nav.publications },
     { href: routes.faq, label: t.nav.faq },
     { href: routes.contact, label: t.nav.contact },
   ];
@@ -214,6 +219,8 @@ export default function Header({ locale: localeProp }: HeaderProps) {
           </button>
           {/* nav-actions : état de connexion — token Sanctum (localStorage). */}
           <div className="nav-actions" id="navActions">
+            {/* Toggle de thème — toujours disponible (mandat 2026-12). */}
+            <ThemeToggle id="desktopThemeToggle" label={t.account.darkModeLabel} size={17} />
             {connected && (
               <div className="profile-dropdown" ref={profileRef}>
                 <button
@@ -286,7 +293,8 @@ export default function Header({ locale: localeProp }: HeaderProps) {
         aria-hidden="true"
       />
       <div className={`mobile-nav${mobileOpen ? " open" : ""}`} id="mobileNav">
-        {/* En-tête OSI : logo à gauche, bouton fermer à droite (mandat 2026-12). */}
+        {/* En-tête OSI : logo à gauche ; à droite le groupe thème + langue,
+            espacé d'environ 20 px du bouton fermer (mandat 2026-12). */}
         <div className="mobile-nav-head">
           <Link className="mobile-nav-brand" href={routes.home} onClick={() => setMobileOpen(false)}>
             {/* eslint-disable-next-line @next/next/no-img-element -- dimensions source inconnues */}
@@ -296,15 +304,32 @@ export default function Header({ locale: localeProp }: HeaderProps) {
               <small>Corporate Solutions</small>
             </span>
           </Link>
-          <button
-            type="button"
-            className="mobile-close-btn"
-            aria-label={t.account.closeMenu}
-            title={t.account.closeMenu}
-            onClick={() => setMobileOpen(false)}
-          >
-            ×
-          </button>
+          <div className="mobile-head-actions">
+            <div className="mobile-head-toggles">
+              <ThemeToggle id="mobileThemeToggle" label={t.account.darkModeLabel} size={18} />
+              <button
+                type="button"
+                className="mobile-icon-btn"
+                id="mobileLangToggle"
+                aria-label={t.account.langLabel}
+                title="FR / EN"
+                onClick={() => {
+                  window.location.href = langHref;
+                }}
+              >
+                {locale === "en" ? "FR" : "EN"}
+              </button>
+            </div>
+            <button
+              type="button"
+              className="mobile-close-btn"
+              aria-label={t.account.closeMenu}
+              title={t.account.closeMenu}
+              onClick={() => setMobileOpen(false)}
+            >
+              ×
+            </button>
+          </div>
         </div>
         <nav>
           {/* Accordéon « Solutions Métiers » — 8 secteurs, comme OSI. */}
@@ -365,10 +390,8 @@ export default function Header({ locale: localeProp }: HeaderProps) {
             )}
           </div>
 
-          <Link href={routes.profils} onClick={() => setMobileOpen(false)}>
-            {t.nav.profils}
-          </Link>
-
+          {/* Profils retiré d'ici : déjà présent dans mainLinks (correction
+              doublon constaté en recette vague 3). */}
           {mainLinks.map((l) => (
             <Link key={l.href} href={l.href} onClick={() => setMobileOpen(false)}>
               {l.label}
@@ -430,21 +453,6 @@ export default function Header({ locale: localeProp }: HeaderProps) {
             </Link>
           )}
 
-          <div className="mobile-nav-toggles">
-            {/* Toggles groupés à gauche. Le bouton fermer est désormais en
-                haut du tiroir (en-tête OSI) — parité avec la capture OSI. */}
-            <button
-              className="lang-toggle mobile-lang-toggle"
-              id="mobileLangToggle"
-              aria-label={t.account.langLabel}
-              title="FR / EN"
-              onClick={() => {
-                window.location.href = langHref;
-              }}
-            >
-              {locale === "en" ? "FR" : "EN"}
-            </button>
-          </div>
         </nav>
       </div>
     </>

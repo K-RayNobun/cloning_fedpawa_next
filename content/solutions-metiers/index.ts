@@ -28,7 +28,7 @@ export const SECTOR_CONTENT: Record<string, SectorBundle> = {
   juristes: { fr: juristesFR, en: juristesEN },
   associations: { fr: associationsFR, en: associationsEN },
   consultants: { fr: consultantsFR, en: consultantsEN },
-  commerants: { fr: commerantsFR, en: commerantsEN },
+  commercants: { fr: commerantsFR, en: commerantsEN },
   startups: { fr: startupsFR, en: startupsEN },
   "marches-publics": { fr: marchesPublicsFR, en: marchesPublicsEN },
   remote: { fr: remoteFR, en: remoteEN },
