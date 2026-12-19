@@ -4194,39 +4194,30 @@ pre, code, .lien-pdf, .url-longue { overflow-wrap: anywhere; word-break: break-w
    (mandat 2026-12, inspiré d'osioffices.com)
    ========================================================================== */
 
-/* --- Méga-menu desktop plein écran (mandat 2026-12, retours vague 3) ---
-   Style aligné sur l'onglet « Nos services » : panneau bleu nuit translucide
-   rgba(6,12,25,0.99), bordure verre, liseré doré, items hover dorés.
-   Stabilité au survol : position relative + pont invisible ::after qui
-   relie le bouton au panneau (zone de hover continue), fermeture différée
-   côté React (180 ms) — le curseur peut traverser en diagonale. */
+/* --- Méga-menu desktop PLEINE LARGEUR (mandat 2026-12, retours vague 4) ---
+   Le panneau était autrefois positionné relativement à l'onglet (<li>), donc
+   large de ~150 px : les 8 secteurs s'y empilaient en une colonne resserrée.
+   Désormais .nav-mega est statique : le bloc conteneur du panneau est le
+   header (position: sticky), le panneau s'étend sur toute la largeur de la
+   barre et son contenu est recentré par .nav-mega-inner.
+   Style aligné sur l'onglet « Nos services » : fond bleu nuit, bordure verre,
+   liseré doré, items dorés au survol. */
 .nav-mega {
-  position: relative;
-}
-.nav-mega::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  left: -24px;
-  right: -24px;
-  /* Pont jusqu'au panneau : header padding (28px) + marge de sécurité */
-  height: 48px;
+  position: static;
 }
 .nav-mega-panel {
   position: absolute;
   left: 0;
   right: 0;
   top: 100%;
-  display: grid;
+  display: block;
   visibility: hidden;
   opacity: 0;
   transform: translateY(10px);
   background: rgba(6, 12, 25, 0.99);
-  border: 1px solid var(--glass-border);
   border-top: 2px solid var(--color-gold, #D4AF37);
-  border-radius: 0 0 16px 16px;
-  box-shadow: 0 24px 60px rgba(7, 14, 29, 0.28);
-  padding: 26px clamp(24px, 5vw, 64px) 26px;
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: 0 30px 70px rgba(7, 14, 29, 0.45);
   z-index: 500;
   transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s;
 }
@@ -4235,55 +4226,69 @@ pre, code, .lien-pdf, .url-longue { overflow-wrap: anywhere; word-break: break-w
   opacity: 1;
   transform: translateY(0);
 }
+.nav-mega-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px 24px 26px;
+}
 .nav-mega-title {
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--color-gold, #D4AF37);
-  margin: 0 0 14px;
+  margin: 0 0 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.18);
 }
 .nav-mega-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 28px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 22px;
 }
 .nav-mega-item {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
   border-radius: 10px;
+  border: 1px solid transparent;
   text-decoration: none;
   transition: var(--transition-fast);
 }
-.nav-mega-item:hover { background: var(--color-primary-soft); }
+.nav-mega-item:hover {
+  background: var(--color-primary-soft);
+  border-color: rgba(212, 175, 55, 0.35);
+}
 .nav-mega-item-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   flex-shrink: 0;
   border-radius: 10px;
   background: var(--color-primary-soft);
+  border: 1px solid rgba(212, 175, 55, 0.22);
   color: var(--color-gold, #D4AF37);
 }
 .nav-mega-item strong {
   display: block;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   color: var(--color-heading);
   font-weight: 700;
+  line-height: 1.3;
 }
 .nav-mega-item small {
   display: block;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   color: var(--color-text-muted);
-  line-height: 1.4;
+  line-height: 1.45;
+  margin-top: 4px;
 }
 .nav-mega-all {
   display: inline-block;
-  margin-top: 14px;
+  margin-top: 22px;
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--color-text-muted);
@@ -4292,6 +4297,9 @@ pre, code, .lien-pdf, .url-longue { overflow-wrap: anywhere; word-break: break-w
 }
 .nav-mega-all:hover { color: var(--color-gold, #D4AF37); }
 .nav-mega-all-primary { color: var(--color-gold, #D4AF37); }
+@media (max-width: 1100px) {
+  .nav-mega-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 /* --- Tiroir mobile OSI : en-tête logo + groupe (thème, langue, fermer) --- */
 .mobile-nav-head {

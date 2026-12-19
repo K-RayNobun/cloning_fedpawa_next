@@ -115,29 +115,31 @@ export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
             <Icon name="chevron" size={12} />
           </button>
           <div className="nav-mega-panel" role="menu">
-            <div className="nav-mega-col nav-mega-col-main">
-              <p className="nav-mega-title">{solutionsI18n.title}</p>
-              <div className="nav-mega-grid">
-                {sectors.map((s) => (
-                  <Link
-                    key={s.slug}
-                    href={solutionHref(locale, s.slug)}
-                    className="nav-mega-item"
-                    role="menuitem"
-                  >
-                    <span className="nav-mega-item-icon">
-                      <Icon name={s.icon} size={20} />
-                    </span>
-                    <span>
-                      <strong>{s.label}</strong>
-                      <small>{s.tagline}</small>
-                    </span>
-                  </Link>
-                ))}
+            <div className="nav-mega-inner">
+              <div className="nav-mega-col nav-mega-col-main">
+                <p className="nav-mega-title">{solutionsI18n.title}</p>
+                <div className="nav-mega-grid">
+                  {sectors.map((s) => (
+                    <Link
+                      key={s.slug}
+                      href={solutionHref(locale, s.slug)}
+                      className="nav-mega-item"
+                      role="menuitem"
+                    >
+                      <span className="nav-mega-item-icon">
+                        <Icon name={s.icon} size={20} />
+                      </span>
+                      <span>
+                        <strong>{s.label}</strong>
+                        <small>{s.tagline}</small>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+                <Link href={`${p}/solutions`} className="nav-mega-all nav-mega-all-primary">
+                  {solutionsI18n.all}
+                </Link>
               </div>
-              <Link href={`${p}/solutions`} className="nav-mega-all nav-mega-all-primary">
-                {solutionsI18n.all}
-              </Link>
             </div>
           </div>
         </li>
