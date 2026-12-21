@@ -248,6 +248,8 @@ class H(BaseHTTPRequestHandler):
     # ------------------------------------------------------------------ GET
     def do_GET(self):
         p, _, qs = self.path.partition("?")
+        if p == "/api/v1/admin/settings":
+            return self._send(200, {"email_verification_enabled": STATE.get("email_verification", True)})
         if p == "/api/v1/auth/me":
             # Gate d'auth de la page de paiement : /tmp/mock_logged_out présent
             # -> session absente (recette de l'écran « Connexion requise »).
@@ -375,6 +377,13 @@ class H(BaseHTTPRequestHandler):
         p = self.path.split("?")[0]
         ctype = (self.headers.get("Content-Type") or "")
 
+        # Mandat 2026-12 : Paramètres du site (dashboard admin)
+        if p == "/api/v1/admin/settings":
+            if isinstance(body, dict) and "email_verification_enabled" in body:
+                STATE["email_verification"] = bool(body["email_verification_enabled"])
+                save_state(STATE)
+            return self._send(200, {"email_verification_enabled": STATE.get("email_verification", True),
+                                    "message": "Paramètres enregistrés."})
         if p == "/api/v1/auth/login":
             return self._send(200, {"token": "test-token-sanctum",
                                     "role": "client", "email_verified": True,
