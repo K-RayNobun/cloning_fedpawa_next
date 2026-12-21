@@ -35,6 +35,7 @@ import type {
   ApiThrottle,
 } from "@/lib/dashboard-types";
 import TabKyc from "@/components/admin-dashboard/TabKyc";
+import TabParametres from "@/components/admin-dashboard/TabParametres";
 import {
   fmtDate,
   fmtFCFA,
@@ -60,6 +61,7 @@ type TabId =
   | "messages"
   | "virements"
   | "stats"
+  | "parametres"
   | "mails";
 
 interface NavItem {
@@ -80,7 +82,8 @@ const NAV_ITEMS: NavItem[] = [
   { tab: "tickets", label: "Support Client", svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg> },
   { tab: "messages", label: "Messagerie", svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg> },
   { tab: "virements", label: "Virements", svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2c2.31 0 4.42.6 6.32 1.76l1.54-1.54a4 4 0 0 1-5.6-5.6l-1.53 1.53a10 10 0 0 0-11.26 2.38l1.53-1.53A4 4 0 0 1 3 11.26l1.53 1.53A10 10 0 0 0 12 22c4.04 0 7.84-2.48 9.8-6.32l1.53 1.53A4 4 0 0 1 20 15a4 4 0 0 1-4-4z" /></svg> },
-  { tab: "stats", label: "Stats & Paramètres", svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg> },
+  { tab: "parametres", label: "Paramètres", svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg> },
+  { tab: "stats", label: "Statistiques", svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg> },
   { tab: "mails", label: "Boîte Mail", href: "/admin/mails", svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" style={{ color: "var(--color-gold)", width: 36, height: 36 }}><rect x="2" y="3" width="20" height="14" rx="2" ry="2" /><polyline points="22,6 12,13 2,6" /></svg> },
 ];
 
@@ -216,6 +219,7 @@ export default function AdminDashboard({
             </div>
           )}
           {activeTab === "stats" && <TabStats />}
+          {activeTab === "parametres" && <TabParametres />}
         </main>
       </div>
     </DashboardUIProvider>
@@ -1600,22 +1604,14 @@ function TabMessages() {
 }
 
 // ==========================================================
-// Stats & Paramètres (toggles locaux, parité onclick source)
+// Statistiques (mandat 2026-12 : les faux toggles « Configuration
+// Système » sont retirés — ils postaient vers /admin/config qui
+// n'a jamais existé côté backend ; les vrais paramètres vivent
+// dans l'onglet « Paramètres » (TabParametres, table settings).
 // ==========================================================
 
 function TabStats() {
   const { lists, overview } = useAdminData();
-  const { toast } = useToast();
-  const [toggles, setToggles] = useState<Record<string, boolean>>({
-    orange: true,
-    mtn: true,
-    whatsapp: false,
-    maintenance: false,
-  });
-
-  const toggle = (key: string) => {
-    setToggles((t) => ({ ...t, [key]: !t[key] }));
-  };
 
   const k = overview?.stats ?? {};
   const ticketsEnAttente = (lists?.tickets?.data ?? []).filter(
@@ -1624,7 +1620,7 @@ function TabStats() {
 
   return (
     <div className="db-tab-content active" id="tab-stats">
-      <div className="db-welcome"><div><h1>Statistiques & Paramètres</h1><p>Configuration du système et analyse des performances.</p></div></div>
+      <div className="db-welcome"><div><h1>Statistiques</h1><p>Analyse des performances du site.</p></div></div>
       <div className="db-section">
         <div className="overview-grid">
           <div className="overview-card">
@@ -1642,38 +1638,6 @@ function TabStats() {
           <div className="overview-card">
             <h3>KYC en cours</h3>
             <div className="value">{k.kyc_en_cours ?? 0}</div>
-          </div>
-        </div>
-        <div className="db-section-header"><h2>Configuration Système</h2></div>
-        <div className="settings-list">
-          <button
-            type="button"
-            className="btn btn-outline btn-sm"
-            style={{ marginBottom: 16 }}
-            onClick={() => {
-              // Envoi vers l'API de configuration (à connecter au backend)
-              apiAuthPost("/api/v1/admin/config", toggles)
-                .then(() => toast("Configuration enregistrée.", "success"))
-                .catch(() => toast("Échec de l'enregistrement de la configuration.", "error"));
-            }}
-          >
-            Enregistrer la configuration
-          </button>
-          <div className="setting-item">
-            <div className="setting-info"><h4>Passerelle Orange Money</h4><p>API officielle pour la réception des paiements.</p></div>
-            <div className={`status-toggle${toggles.orange ? " active" : ""}`} role="button" tabIndex={0} aria-pressed={toggles.orange} onClick={() => toggle("orange")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") toggle("orange"); }} />
-          </div>
-          <div className="setting-item">
-            <div className="setting-info"><h4>Passerelle MTN MoMo</h4><p>API officielle pour la réception des paiements.</p></div>
-            <div className={`status-toggle${toggles.mtn ? " active" : ""}`} role="button" tabIndex={0} aria-pressed={toggles.mtn} onClick={() => toggle("mtn")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") toggle("mtn"); }} />
-          </div>
-          <div className="setting-item">
-            <div className="setting-info"><h4>Notifications WhatsApp Automatiques</h4><p>Envoi d'alertes aux clients pour courriers et factures.</p></div>
-            <div className={`status-toggle${toggles.whatsapp ? " active" : ""}`} role="button" tabIndex={0} aria-pressed={toggles.whatsapp} onClick={() => toggle("whatsapp")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") toggle("whatsapp"); }} />
-          </div>
-          <div className="setting-item">
-            <div className="setting-info"><h4>Mode Maintenance</h4><p>Bloquer l'accès au tunnel de souscription pour maintenance.</p></div>
-            <div className={`status-toggle${toggles.maintenance ? " active" : ""}`} role="button" tabIndex={0} aria-pressed={toggles.maintenance} onClick={() => toggle("maintenance")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") toggle("maintenance"); }} />
           </div>
         </div>
       </div>
