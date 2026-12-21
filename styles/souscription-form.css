@@ -90,11 +90,13 @@
 
 /* connecteur horizontal entre pastilles */
 .gfs-step:not(:first-child)::before {
+  /* Connecteur : du bord gauche de la pastille courante au bord droit
+     de la pastille précédente — ne traverse plus les pastilles. */
   content: "";
   position: absolute;
   top: 19px;
-  right: 50%;
-  width: calc(100% - 44px);
+  right: calc(50% + 26px);
+  width: calc(100% - 52px);
   max-width: none;
   height: 2px;
   background: var(--color-border);
@@ -251,10 +253,6 @@
 /* ------------------------------------------------------------------ */
 
 .gen-nav-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
   margin-top: 20px;
   padding: 18px 24px;
   border-top: 2px solid var(--color-primary-soft);
@@ -270,10 +268,21 @@
   gap: 6px;
 }
 
+/* Mandat audit : Précédent + Suivant occupent ensemble toute la largeur
+   disponible (chaque bouton en flex:1) au lieu de deux petits boutons
+   à droite. */
 .gen-nav-row .gen-nav-actions {
   display: flex;
   gap: 12px;
-  margin-left: auto;
+  width: 100%;
+}
+
+.gen-nav-row .gen-nav-actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+  padding-top: 13px;
+  padding-bottom: 13px;
 }
 
 @media (max-width: 560px) {

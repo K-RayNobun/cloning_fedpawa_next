@@ -1935,13 +1935,9 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                     qu'aucun bouton ne soumette les champs par accident. */}
                 {!showSuccess && step < TOTAL_STEPS && (
                   <div className="gen-nav-row">
-                    <span className="gen-nav-hint">
-                      <svg viewBox="0 0 24 24" width={14} height={14} fill="none" stroke="currentColor" strokeWidth="2">
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M12 16v-4M12 8h.01" />
-                      </svg>
-                      {t.stepCounter || "Étape"} {step} {t.stepOf || "sur"} {TOTAL_STEPS} — {stepLabels[step - 1]}
-                    </span>
+                    {/* Mandat audit : le compteur « Étape X sur Y — nom »
+                        en bas est retiré — le stepper en haut donne déjà
+                        cette information. */}
                     <span className="gen-nav-actions">
                       {step > 1 && (
                         <button type="button" className="btn btn-outline" onClick={() => domPrev()}>

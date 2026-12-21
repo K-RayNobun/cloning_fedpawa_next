@@ -26,7 +26,7 @@ export default function ServicesExplorer({ services, labels, locale = "fr" }) {
   return (
     <>
       {/* B2 — grille de services */}
-      <div className="services-grid" id="grille">
+      <div className="services-grid" id="services-grid-explorer">
         {services.map((s) => (
           <button
             key={s.slug}
