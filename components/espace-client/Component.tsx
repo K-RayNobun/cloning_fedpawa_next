@@ -490,6 +490,21 @@ function ErrorLine({ message }: { message: string }) {
 function TabDashboard() {
   const { data, loading, error } = useDashboardData(0);
 
+  // Mandat phase 2 : félicitations à l'arrivée juste après une
+  // souscription finalisée (drapeau posé par le tunnel), avec
+  // l'animation de célébration type Lottie — affichée une seule fois.
+  const [celebration, setCelebration] = useState(false);
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("fedpawa_celebration") === "1") {
+        localStorage.removeItem("fedpawa_celebration");
+        setCelebration(true);
+      }
+    } catch {
+      /* localStorage indisponible */
+    }
+  }, []);
+
   if (error) return <ErrorLine message={error} />;
   if (!data) return null;
 
@@ -499,6 +514,42 @@ function TabDashboard() {
 
   return (
     <div className="db-tab-content active" id="tab-dashboard">
+      {celebration && (
+        <div className="congrats-card" data-testid="espace-celebration">
+          {/* Animation de félicitations type Lottie (SVG + CSS, sans dépendance) */}
+          <div className="congrats-check" aria-hidden="true">
+            <svg viewBox="0 0 100 100">
+              <circle className="cc-circle" cx="50" cy="50" r="40" />
+              <polyline className="cc-tick" points="32,52 45,64 70,38" />
+            </svg>
+            {Array.from({ length: 12 }).map((_, i) => (
+              <span
+                key={i}
+                className="congrats-particle"
+                style={{
+                  left: `${8 + i * 7.5}%`,
+                  background: i % 2 === 0 ? "var(--color-primary)" : "var(--color-success)",
+                  animationDelay: `${0.55 + (i % 4) * 0.12}s`,
+                }}
+              />
+            ))}
+          </div>
+          <h3 className="congrats-title">Félicitations, votre souscription est finalisée !</h3>
+          <p className="congrats-text">
+            Votre service est désormais actif. Retrouvez vos documents,
+            votre contrat signé et vos factures dans cet espace.
+          </p>
+          <div className="congrats-actions">
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => setCelebration(false)}
+            >
+              Commencer à explorer
+            </button>
+          </div>
+        </div>
+      )}
       <div className="db-welcome">
         <div>
           <h1>{data.client?.nom ? `Bonjour, ${data.client.nom}` : "Bonjour"}</h1>

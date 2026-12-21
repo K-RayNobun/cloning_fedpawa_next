@@ -570,6 +570,21 @@ export default function SouscriptionNouveauFlux({
   //  n'existe plus dans le tunnel — le formulaire générique est rempli
   //  en amont, seule la saisie du brouillon est conservée.)
 
+  // Mandat phase 2 : quand la souscription est finalisée (signature
+  // reçue pour la domiciliation, paiement confirmé pour les autres
+  // services), on pose un drapeau consommé par l'espace client pour
+  // afficher les félicitations avec l'animation Lottie à l'arrivée.
+  useEffect(() => {
+    const done = (hasContract && step === "sign" && signedCompleted) || (!hasContract && paymentConfirmed);
+    if (done) {
+      try {
+        localStorage.setItem("fedpawa_celebration", "1");
+      } catch {
+        /* localStorage indisponible */
+      }
+    }
+  }, [step, signedCompleted, paymentConfirmed, hasContract]);
+
   useEffect(() => {
     document.body.style.overflow = showSuccess ? "hidden" : "";
     return () => {
