@@ -245,13 +245,6 @@
           "hint": "Téléchargez votre pièce d'identité",
           "accept": "image/*,application/pdf",
           "required": true
-        },
-        {
-          "id": "statuts",
-          "title": "Statuts de l'entreprise",
-          "hint": "Téléchargez les statuts",
-          "accept": "application/pdf",
-          "required": true
         }
       ],
       "checkboxes": [
