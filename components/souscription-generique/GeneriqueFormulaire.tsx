@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { type Locale, getPageDictionary } from "@/lib/i18n";
+import { DRAFT_OWNER_FIELD, readRawDraft, writeDraft, purgeKey, REDIRECT_DRAFT_OWNER_KEY } from "@/lib/draft-storage";
 import { apiAuthPost, apiAuthPostForm, apiAuthGet, fetchMe } from "@/lib/auth";
 import { isEmailNonVerifieError } from "@/lib/verification";
 import { useEmailVerification } from "@/components/verification/EmailVerificationProvider";
@@ -452,6 +453,11 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
   const [dragOver, setDragOver] = useState<string | null>(null);
   const [kycDoneServer, setKycDoneServer] = useState<string | null>(null);
   const meRef = useRef<Record<string, string | undefined> | null>(null);
+  // Mandat 2026-12 : propriétaire du brouillon = e-mail du compte connecté.
+  // Les brouillons locaux sont estampillés de ce propriétaire ; un brouillon
+  // d'un autre compte est purgé, jamais proposé à la restauration.
+  // null = /me pas encore résolu (ni lecture ni écriture de brouillon avant).
+  const [draftOwner, setDraftOwner] = useState<string | null>(null);
   const hasPendingDraft = useRef(false);
   // Mis à true par resumeDraft/restartDraft pour sauter la sauvegarde immédiate
   // qui sinon ré-écrirait le brouillon dans localStorage juste après sa suppression.
@@ -493,6 +499,9 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
         const me = await fetchMe();
         if (me && (me as any).authenticated) {
           meRef.current = me as unknown as Record<string, string | undefined>;
+          // Mandat 2026-12 : le propriétaire des brouillons locaux est le
+          // compte connecté (e-mail). Résolu avant toute lecture/écriture.
+          setDraftOwner((me as any).email ?? "anon");
           // Auto-remplissage direct via setForm : ne PAS utiliser set() ici,
           // sinon hasUserEdited.current passerait à true et le save effect
           // créerait un brouillon "fantôme" sans aucune saisie utilisateur.
@@ -506,8 +515,11 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
             return next;
           });
           if (me.kyc_status) setKycDoneServer(me.kyc_status);
+        } else {
+          setDraftOwner("anon");
         }
       } catch {
+        setDraftOwner("anon");
         /* dégradation silencieuse */
       }
     })();
@@ -532,52 +544,32 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
   // ---------- Chargement brouillon ----------
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(DRAFT_KEY);
-      if (!raw) return;
-      let d: any;
-      try {
-        d = JSON.parse(raw);
-      } catch {
-        // JSON invalide : supprimer la clé et ne pas afficher la modale
-        try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignoré */ }
-        return;
-      }
-      if (!isDraftMeaningful(d, spec)) {
-        // Brouillon vide ou sans données utilisateur : nettoyer localStorage
-        try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignoré */ }
-        return;
-      }
-      // Restaurer le formulaire et l'étape immédiatement (spec cible DRAFT_RECOVERY.md §5)
-      // afin que l'utilisateur retrouve sa progression après un rechargement, puis fermer
-      // le modal de reprise pour ne pas bloquer les interactions (bouton Suivant).
-      skipNextSave.current = true;
-      const merged: any = { ...emptyState(spec), ...d, options: [], files: {} };
-      LEGACY_DRAFT_KEYS.forEach((k) => delete merged[k]); // BUG-003
-      setForm(merged);
-      // FIX (fusion gemini) : le pack choisi sur la page tarif (?pack=...) doit
-      // gagner sur le pack du brouillon restauré — sinon l'utilisateur qui a
-      // cliqué BUSINESS se retrouve facturé le pack du brouillon précédent.
-      try {
-        const up = new URLSearchParams(window.location.search).get("pack");
-        if (up && spec.packDetails?.[up] && merged.pack !== up) {
-          setForm((prev: Record<string, any>) => ({
-            ...prev,
-            pack: up,
-            gamme: up.startsWith("national-") ? "nationale" : "internationale",
-          }));
-        }
-      } catch { /* ignoré */ }
-      const nextStep =
-        typeof d.step === "number" && d.step >= 1 && d.step <= TOTAL_STEPS ? d.step : 1;
-      setStep(nextStep);
-      setSavedDraft(null);
-      setDraftResolved(true);
-      hasPendingDraft.current = false;
-    } catch {
-      /* ignoré */
+    // Mandat 2026-12 : attendre la résolution du propriétaire (/me) avant
+    // toute décision de restauration.
+    if (draftOwner === null) return;
+    const raw = readRawDraft(DRAFT_KEY);
+    if (!raw) return;
+    const d = raw.data;
+    // Brouillon d'un autre compte (ou legacy sans propriétaire) : purge
+    // silencieuse. Les données saisies par un compte ne sont JAMAIS montrées
+    // à un autre compte sur le même navigateur.
+    if (raw.owner !== draftOwner) {
+      purgeKey(DRAFT_KEY);
+      return;
     }
-  }, [DRAFT_KEY]);
+    if (!isDraftMeaningful(d, spec)) {
+      // Brouillon vide ou sans données utilisateur : nettoyer localStorage
+      purgeKey(DRAFT_KEY);
+      return;
+    }
+    // Mandat 2026-12 : la restauration redevient un CHOIX utilisateur —
+    // le composant « Reprendre / Recommencer » est réactivé (cf. spec
+    // cible DRAFT_RECOVERY.md §2) au lieu de la restauration silencieuse.
+    skipNextSave.current = true;
+    setSavedDraft(d);
+    setDraftResolved(false);
+    hasPendingDraft.current = true;
+  }, [DRAFT_KEY, draftOwner, spec]);
 
   useEffect(() => {
     // Ne pas écraser un brouillon en attente de reprise (utilisateur n'a pas encore tranché)
@@ -593,6 +585,11 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
     if (!hasUserEdited.current) {
       return;
     }
+    // Ne pas sauvegarder tant que le propriétaire n'est pas résolu : le
+    // brouillon doit être estampillé du bon compte (mandat 2026-12).
+    if (draftOwner === null) {
+      return;
+    }
     // Ne pas sauvegarder si le formulaire ne contient pas de saisies utilisateur réelles
     if (!isDraftMeaningful(form, spec)) {
       return;
@@ -601,11 +598,11 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
       const draft: any = { ...form, step, savedAt: new Date().toISOString() };
       delete draft.files;
       delete draft.options;
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      writeDraft(DRAFT_KEY, draft, draftOwner);
     } catch {
       /* quota / navigation privée */
     }
-  }, [form, step, DRAFT_KEY]);
+  }, [form, step, DRAFT_KEY, draftOwner]);
 
   // ---------- Pré-sélection par défaut de la gamme et du pack ----------
   // Quand l'utilisateur arrive à l'étape qui présente une gamme et un pack
@@ -653,11 +650,25 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
     if (d) {
       // Fusionner le brouillon avec l'état vide pour garantir des champs propres
       const merged: any = { ...emptyState(spec), ...d, options: [], files: {} };
+      delete merged[DRAFT_OWNER_FIELD]; // champ interne, jamais affiché ni renvoyé
       LEGACY_DRAFT_KEYS.forEach((k) => delete merged[k]); // BUG-003
       setForm(merged);
       const nextStep =
         typeof d.step === "number" && d.step >= 1 && d.step <= TOTAL_STEPS ? d.step : 1;
       setStep(nextStep);
+      // FIX (fusion gemini) : le pack choisi sur la page tarif (?pack=...) doit
+      // gagner sur le pack du brouillon restauré — sinon l'utilisateur qui a
+      // cliqué BUSINESS se retrouve facturé le pack du brouillon précédent.
+      try {
+        const up = new URLSearchParams(window.location.search).get("pack");
+        if (up && spec.packDetails?.[up] && merged.pack !== up) {
+          setForm((prev: Record<string, any>) => ({
+            ...prev,
+            pack: up,
+            gamme: up.startsWith("national-") ? "nationale" : "internationale",
+          }));
+        }
+      } catch { /* ignoré */ }
     }
     setSavedDraft(null);
     setDraftResolved(true);
@@ -1029,7 +1040,11 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
         throw err;
       }
       if (res.ok || res.status === 'payment_pending' || res.status === 'mocked') {
-        localStorage.removeItem(DRAFT_KEY);
+        // Mandat 2026-12 : purge aussi des célébrations/paiements d'un éventuel
+        // dossier précédent pour éviter toute fuite inter-comptes.
+        purgeKey('fedpawa_celebration');
+        purgeKey('fedpawa_celebration_service');
+        purgeKey(DRAFT_KEY);
         // Callback post-soumission pour adapter (ex: SouscriptionCreationAdapter).
         // Appelée après validation + envoi API + purge du brouillon, avant la création du draft
         // et la redirection interne. L'adapter ne doit PAS rediriger ici : GeneriqueFormulaire
@@ -1061,26 +1076,20 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
             restorationToken = draftRes.restoration_token;
             if (newDraftId) {
               localStorage.setItem('fedpawa_redirect_draft_id', String(newDraftId));
+              // Mandat 2026-12 : le dossier redirigé est estampillé du compte
+              // connecté — le fallback localStorage du tunnel vérifie ce
+              // propriétaire avant de recharger le dossier.
+              localStorage.setItem(REDIRECT_DRAFT_OWNER_KEY, meRef.current?.email ?? draftOwner ?? 'anon');
             }
-            if (restorationToken) {
-              localStorage.setItem('fedpawa_redirect_token', restorationToken);
-            }
+            // fedpawa_redirect_token : clé morte (le token circule par l'URL) —
+            // plus écrite.
           }
         } catch {
           /* création du ContractDraft échouée : on garde le draftId de la réponse */
         }
 
         const draftId = newDraftId ?? (res.draft_id ?? res.id ?? res.draftId ?? res.subscription_id);
-        // Stocker les infos de paiement quand le statut est payment_pending
-        if (res.status === 'payment_pending') {
-          localStorage.setItem('fedpawa_payment_pending', JSON.stringify({
-            transaction_id: res.transaction_id,
-            subscription_id: res.subscription_id,
-            client_id: res.client_id,
-            numero_dossier: res.numero_dossier,
-            otp_demo: res.otp_demo,
-          }));
-        }
+        // fedpawa_payment_pending : clé morte — plus écrite.
         // Redirection vers le nouveau flux unifié (SouscriptionNouveauFlux)
         // avec token de restauration si disponible (reprise de session possible)
         const redirectUrl = restorationToken
@@ -2031,16 +2040,16 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
       {showResumeModal && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(8,12,24,0.55)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
           <div role="dialog" aria-modal="true" aria-label="Reprise de brouillon" style={{ background: "var(--color-bg-main)", borderRadius: 14, maxWidth: 520, width: "100%", padding: 28, boxShadow: "0 20px 60px rgba(0,0,0,0.3)", border: "1px solid var(--color-border)", overflow: "hidden", display: "flex", flexDirection: "column" }}>
-            <h3 style={{ fontSize: "1.1rem", marginBottom: 8 }}>Reprise de votre progression</h3>
+            <h3 style={{ fontSize: "1.1rem", marginBottom: 8 }}>{t.draftTitle || "Reprise de votre progression"}</h3>
             <p style={{ fontSize: "0.88rem", color: "var(--color-text-muted)", lineHeight: 1.55, marginBottom: 18 }}>
-              Vous avez une progression enregistrée. Voulez-vous la reprendre ou recommencer ?
+              {t.draftText || "Vous avez une progression enregistrée. Voulez-vous la reprendre ou recommencer ?"}
             </p>
             <div style={{ display: "grid", gap: 10 }}>
               <button type="button" className="btn btn-primary" style={{ width: "100%" }} onClick={resumeDraft}>
-                Reprendre
+                {t.draftContinue || "Reprendre"}
               </button>
               <button type="button" className="btn btn-outline" style={{ width: "100%" }} onClick={restartDraft}>
-                Recommencer
+                {t.draftRestart || "Recommencer"}
               </button>
             </div>
           </div>

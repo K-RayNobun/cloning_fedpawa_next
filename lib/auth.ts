@@ -8,6 +8,7 @@
 // ==========================================================
 
 import { API_BASE_URL, ApiError } from "@/lib/api";
+import { purgeAllSubscriptionData } from "@/lib/draft-storage";
 
 /** Clé localStorage du token Sanctum (posée par la page login, vague C). */
 export const TOKEN_STORAGE_KEY = "fedpawa_token";
@@ -205,6 +206,12 @@ export async function logout(authPath: string): Promise<void> {
     // Push = best-effort : ne bloque jamais la déconnexion.
   }
   window.localStorage.removeItem("fedpawa-push-dismissed");
+  // Mandat 2026-12 : purge de TOUTES les données de souscription locales
+  // (brouillons par service, dossier redirigé tunnel, clés legacy). Un
+  // utilisateur déconnecté ne laisse rien dans le cache du navigateur qui
+  // puisse fuiter vers le compte suivant — et les données d'un compte ne
+  // sont jamais restaurées pour un autre.
+  purgeAllSubscriptionData();
   try {
     await request<unknown>("/api/v1/auth/logout", {
       method: "POST",

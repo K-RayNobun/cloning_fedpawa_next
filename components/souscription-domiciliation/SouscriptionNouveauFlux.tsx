@@ -103,6 +103,7 @@ interface Draft {
 
 const DRAFT_KEY = "souscription_domiciliation_draft_v1";
 const REDIRECT_DRAFT_ID_KEY = "fedpawa_redirect_draft_id";
+const REDIRECT_DRAFT_OWNER_KEY = "fedpawa_redirect_draft_owner";
 
 
 const INITIAL: SouscriptionState = {
@@ -182,6 +183,8 @@ export default function SouscriptionNouveauFlux({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [draftId, setDraftId] = useState<number | null>(null);
+  // Mandat 2026-12 : e-mail du compte connecté, propriétaire du brouillon local.
+  const [ownerEmail, setOwnerEmail] = useState<string | null>(null);
   const [flowToken, setFlowToken] = useState<string | null>(null);
   const [hashSha256, setHashSha256] = useState<string | null>(null);
   const [signedCompleted, setSignedCompleted] = useState(false); // redirection espace client en cours
@@ -331,6 +334,11 @@ export default function SouscriptionNouveauFlux({
 
       // 2. Fallback : localStorage (redirection directe depuis GeneriqueFormulaire)
       const stored = localStorage.getItem(REDIRECT_DRAFT_ID_KEY);
+      // Mandat 2026-12 : le dossier stocké est estampillé du compte qui l'a
+      // créé (fedpawa_redirect_draft_owner). Sur un navigateur partagé, un
+      // dossier appartenant à un autre compte est purgé silencieusement —
+      // jamais rechargé pour un compte tiers.
+      const storedOwner = localStorage.getItem(REDIRECT_DRAFT_OWNER_KEY);
       const id = stored ? parseInt(stored, 10) : NaN;
       if (DEBUG_ENABLED) {
         const bloc8AMsg = "DEBUG BLOCAGE 8A — LECTURE DRAFT ID :\n" +
@@ -341,6 +349,23 @@ export default function SouscriptionNouveauFlux({
         setDebugDialog({ title: "BLOCAGE 8A — LECTURE DRAFT ID", message: bloc8AMsg });
       }
       if (stored && !draftId) {
+        let ownerOk = true;
+        try {
+          const me = await fetchMe();
+          const email = (me as any)?.authenticated ? ((me as any).email ?? "anon") : "anon";
+          ownerOk = !!storedOwner && storedOwner === email;
+        } catch {
+          // /me injoignable (réseau) : on ne purge pas un dossier possiblement
+          // légitime — le comportement historique est conservé.
+          ownerOk = true;
+        }
+        if (!ownerOk) {
+          try {
+            localStorage.removeItem(REDIRECT_DRAFT_ID_KEY);
+            localStorage.removeItem(REDIRECT_DRAFT_OWNER_KEY);
+          } catch { /* ignoré */ }
+          return;
+        }
         if (!isNaN(id)) {
           setDraftId(id);
           // On reste sur "preview" (aperçu contrat) — l'utilisateur signe après avoir vérifié
@@ -490,6 +515,7 @@ export default function SouscriptionNouveauFlux({
       try {
         const me = await fetchMe();
         if (me && me.authenticated) {
+          setOwnerEmail((me as any).email ?? "anon");
           const m = me as unknown as Record<string, unknown>;
           setForm((f) => ({
             ...f,
@@ -527,6 +553,9 @@ export default function SouscriptionNouveauFlux({
         pack: form.pack,
         prix,
         contrat_data: { ...form },
+        // Mandat 2026-12 : le brouillon est estampillé du compte connecté —
+        // il n'est jamais restauré pour un autre compte (cf. GeneriqueFormulaire).
+        __owner: ownerEmail ?? "anon",
       };
       localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
     } catch {
@@ -534,24 +563,10 @@ export default function SouscriptionNouveauFlux({
     }
   }, [form, step, draftId, flowToken, prix]);
 
-  // Persistence de l'étape formulaire via localStorage
-  useEffect(() => {
-    if (!draftId) return;
-    try {
-      const formulaireState = {
-        step: step,
-        formData: { ...form },
-        savedAt: new Date().toISOString(),
-      };
-      localStorage.setItem("fedpawa_formulaire_state_", JSON.stringify(formulaireState));
-    } catch {
-      /* quota / navigation privée : persistance indisponible */
-    }
-  }, [step, draftId, form]);
-
-  // (La restauration de l'étape « formulaire » est retirée : cette étape
-  //  n'existe plus dans le tunnel — le formulaire générique est rempli
-  //  en amont, seule la saisie du brouillon est conservée.)
+  // Mandat 2026-12 : l'écriture historique « fedpawa_formulaire_state_ » est
+  // supprimée — cette clé morte stockait toutes les saisies du formulaire
+  // sans lien avec le compte (risque de fuite inter-comptes) et n'était plus
+  // lue par aucun composant depuis le retrait de l'étape « formulaire».
 
   // Mandat phase 2 : quand la souscription est finalisée (signature
   // reçue pour la domiciliation, paiement confirmé pour les autres
