@@ -18,9 +18,9 @@ from pathlib import Path
 # Catalogue officiel (PROJECT FEDPAWA.docx, 2026-12)
 ATTENDU = {
     "packs": {
-        "national-essential": 20000,
-        "national-business": 35000,
-        "national-premium": 50000,
+        "national-essential": 25000,
+        "national-business": 45000,
+        "national-premium": 75000,
         "international-essential": 50000,
         "international-business": 110000,
         "international-premium": 175000,
@@ -36,18 +36,18 @@ ATTENDU = {
 
 # Chaînes de prix interdites (anciennes valeurs inventées)
 INTERDITS = [
-    ("components/souscription-domiciliation/plans.ts", ["25000", "45000", "70000"]),
-    ("components/tunnel-souscription/plans.ts", ["25000", "45000", "70000"]),
-    ("components/espace-client/Component.tsx", ["25000", "45000", "70000", "price: 50000,", "price: 150000,", "price: 400000,", "price: 75000,"]),
-    ("content/services.js", ["45000", "150000", "400000", "75000"]),
+    ("components/souscription-domiciliation/plans.ts", ["70000", "20000", "35000"]),
+    ("components/tunnel-souscription/plans.ts", ["70000", "20000", "35000"]),
+    ("components/espace-client/Component.tsx", ["70000", "20000", "35000", "price: 50000,", "price: 150000,", "price: 400000,",]),
+    ("content/services.js", ["70000", "150000", "400000", "45 000", "95 000", "20 000"]),
 ]
 
 # Chaînes attendues (prix réels affichés)
 ATTENDUS_TEXTE = {
-    "lib/i18n/pages/domiciliation.ts": ['pack1Price: "20 000 FCFA HT"', 'pack2Price: "35 000 FCFA HT"', 'pack3Price: "50 000 FCFA HT"'],
-    "content/services.js": ['Dès 20 000 FCFA/mois', 'Dès 100 000 FCFA', 'Dès 200 000 FCFA', 'Dès 50 000 FCFA'],
-    "components/seo/jsonld.tsx": ['Dès 20 000 FCFA/mois HT'],
-    "app/(site)/page.tsx": ['FCFA 20,000 - FCFA 175,000'],
+    "lib/i18n/pages/domiciliation.ts": ['pack1Price: "25 000 FCFA HT"', 'pack2Price: "45 000 FCFA HT"', 'pack3Price: "75 000 FCFA HT"'],
+    "content/services.js": ['Dès 25 000 FCFA/mois', 'Dès 100 000 FCFA', 'Dès 200 000 FCFA', 'Dès 50 000 FCFA'],
+    "components/seo/jsonld.tsx": ['Dès 25 000 FCFA/mois HT'],
+    "app/(site)/page.tsx": ['FCFA 25,000 - FCFA 175,000'],
 }
 
 

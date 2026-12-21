@@ -134,7 +134,7 @@ export const profiles = [
       obstacles: [
         ["Ne pas savoir quelle forme juridique choisir", "Entretien de cadrage puis recommandation écrite argumentée : SARL, SA, GIE ou entreprise individuelle, selon votre activité et vos objectifs."],
         ["Démarches multiples et obscures", "Dossier unique préparé par nos équipes, dépôts et suivis réalisés par FEDPAWA ; vous ne vous déplacez que pour ce qui est strictement nécessaire."],
-        ["Coût final opaque", "Devis détaillé poste par poste avant tout engagement : SARL dès 150 000 FCFA, toutes formes juridiques confondues."],
+        ["Coût final opaque", "Devis détaillé poste par poste avant tout engagement : création à frais FEDPAWA de 100 000 FCFA, hors frais administratifs facturés au coût réel."],
         ["Ne pas savoir quoi faire après la création", "Le kit du dirigeant inclut le calendrier fiscal de première année et l'accès à l'espace client pour suivre vos obligations."],
       ],
       steps: [
@@ -182,7 +182,7 @@ export const profiles = [
       obstacles: [
         ["Not knowing which legal form to choose", "A scoping interview followed by a written, reasoned recommendation: SARL, SA, GIE or sole proprietorship, depending on your activity and goals."],
         ["Multiple, opaque procedures", "A single file prepared by our teams, filings and follow-ups handled by FEDPAWA; you only travel for what is strictly necessary."],
-        ["Opaque final cost", "A detailed, line-by-line quote before any commitment: SARL from 150,000 FCFA, all legal forms included."],
+        ["Opaque final cost", "A detailed, line-by-line quote before any commitment: formation at a flat FEDPAWA fee of 100,000 FCFA, administrative costs charged at actual cost."],
         ["Not knowing what to do after incorporation", "The directors' kit includes the first-year tax calendar and access to the client area to track your obligations."],
       ],
       steps: [

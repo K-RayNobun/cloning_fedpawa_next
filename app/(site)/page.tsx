@@ -60,7 +60,7 @@ const localBusinessJsonLd = {
   logo: "https://www.fedpawa.com/assets/images/logo.jpg",
   telephone: "+237691704802",
   email: "contact@fedpawa.com",
-  priceRange: "FCFA 20,000 - FCFA 175,000",
+  priceRange: "FCFA 25,000 - FCFA 175,000",
   currenciesAccepted: "XAF",
   paymentAccepted: "Mobile Money, Cash, Bank Transfer",
   address: {

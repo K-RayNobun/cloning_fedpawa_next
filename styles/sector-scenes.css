@@ -42,6 +42,13 @@
   margin: 0 0 26px;
 }
 .sector-price-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 26px; }
+/* Précision tarifaire sur fond sombre du hero sectoriel (mandat 2026-12). */
+.sector-hero .prix-note {
+  color: rgba(226, 232, 240, 0.6);
+  text-align: left;
+  margin: -18px 0 24px;
+  max-width: 62ch;
+}
 .sector-price-chip {
   display: inline-flex;
   align-items: center;

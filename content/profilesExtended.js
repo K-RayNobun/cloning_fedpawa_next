@@ -9,7 +9,7 @@ export const extendedProfiles = {
     fr: {
       heroKicker: "Création d'entreprise à distance, pensée pour la diaspora",
       heroBullets: [
-        "Signature électronique des mandats et des statuts, sans déplacement",
+        "Mandats et statuts préparés par nos équipes, sans déplacement",
         "Dossier instruit au Cameroun par des spécialistes du droit OHADA",
         "Suivi étape par étape dans votre espace client, comme un colis",
         "Adresse commerciale de domiciliation à Logpom, Douala",
@@ -23,8 +23,8 @@ export const extendedProfiles = {
       plans: [
         {
           name: "Essentiel",
-          price: "dès 150 000 FCFA",
-          priceNote: "création SARL, frais de greffe inclus",
+          price: "100 000 FCFA",
+          priceNote: "frais FEDPAWA — hors frais administratifs (notaire, greffe au coût réel)",
           features: [
             "Diagnostic visioconférence et plan écrit",
             "Statuts, mandat et déclarations préparés",
@@ -34,10 +34,10 @@ export const extendedProfiles = {
           cta: "Démarrer",
         },
         {
-          name: "Signature",
+          name: "Lancement",
           popular: true,
-          price: "dès 285 000 FCFA",
-          priceNote: "création + domiciliation 3 mois",
+          price: "dès 175 000 FCFA",
+          priceNote: "création + domiciliation Essential 3 mois — frais FEDPAWA, hors frais administratifs",
           features: [
             "Tout l'Essentiel, plus :",
             "Attestation de domiciliation à Logpom",
@@ -91,8 +91,8 @@ export const extendedProfiles = {
       plans: [
         {
           name: "Essential",
-          price: "from 150,000 FCFA",
-          priceNote: "SARL formation, registry fees included",
+          price: "100,000 FCFA",
+          priceNote: "FEDPAWA fees — administrative costs (notary, registry) at actual cost",
           features: [
             "Video-call diagnostic and written plan",
             "Articles, mandate and declarations prepared",
@@ -102,10 +102,10 @@ export const extendedProfiles = {
           cta: "Get started",
         },
         {
-          name: "Signature",
+          name: "Lancement",
           popular: true,
-          price: "from 285,000 FCFA",
-          priceNote: "formation + 3-month domiciliation",
+          price: "from 175,000 FCFA",
+          priceNote: "formation + 3-month Essential domiciliation — FEDPAWA fees, excl. admin costs",
           features: [
             "Everything in Essential, plus:",
             "Domiciliation certificate in Logpom",
@@ -153,7 +153,7 @@ export const extendedProfiles = {
         "Devis détaillé poste par poste avant tout engagement",
         "Kit du dirigeant avec calendrier fiscal de première année",
       ],
-      trust: { strong: "150 000 FCFA", label: "création SARL, tous frais détaillés au devis" },
+      trust: { strong: "100 000 FCFA", label: "frais FEDPAWA de création — hors frais administratifs" },
       stats: [
         [126, "entrepreneurs accompagnés vers l'immatriculation"],
         [9, "jours d'immatriculation en moyenne (2024)"],
@@ -162,8 +162,8 @@ export const extendedProfiles = {
       plans: [
         {
           name: "Essentiel",
-          price: "dès 150 000 FCFA",
-          priceNote: "création SARL, frais de greffe inclus",
+          price: "100 000 FCFA",
+          priceNote: "frais FEDPAWA — hors frais administratifs (notaire, greffe au coût réel)",
           features: [
             "Diagnostic et recommandation écrite",
             "Constitution et vérification du dossier",
@@ -175,13 +175,13 @@ export const extendedProfiles = {
         {
           name: "Création + domiciliation",
           popular: true,
-          price: "dès 285 000 FCFA",
-          priceNote: "création + domiciliation 3 mois",
+          price: "dès 175 000 FCFA",
+          priceNote: "création + domiciliation Essential 3 mois — frais FEDPAWA, hors frais administratifs",
           features: [
             "Tout l'Essentiel, plus :",
             "Attestation d'adresse acceptée par les banques",
             "Courrier numérisé pendant 3 mois",
-            "Salle de réunion sur rendez-vous",
+            "Bureau privé inclus (6 h/mois)",
           ],
           cta: "Démarrer",
         },
@@ -221,7 +221,7 @@ export const extendedProfiles = {
         "Line-by-line detailed quote before any commitment",
         "Directors' kit with the first-year tax calendar",
       ],
-      trust: { strong: "150,000 FCFA", label: "SARL formation, every fee detailed in the quote" },
+      trust: { strong: "100,000 FCFA", label: "FEDPAWA formation fees — administrative costs not included" },
       stats: [
         [126, "entrepreneurs supported to incorporation"],
         [9, "average incorporation days (2024)"],
@@ -230,8 +230,8 @@ export const extendedProfiles = {
       plans: [
         {
           name: "Essential",
-          price: "from 150,000 FCFA",
-          priceNote: "SARL formation, registry fees included",
+          price: "100,000 FCFA",
+          priceNote: "FEDPAWA fees — administrative costs (notary, registry) at actual cost",
           features: [
             "Diagnostic and written recommendation",
             "File building and verification",
@@ -243,13 +243,13 @@ export const extendedProfiles = {
         {
           name: "Formation + domiciliation",
           popular: true,
-          price: "from 285,000 FCFA",
-          priceNote: "formation + 3-month domiciliation",
+          price: "from 175,000 FCFA",
+          priceNote: "formation + 3-month Essential domiciliation — FEDPAWA fees, excl. admin costs",
           features: [
             "Everything in Essential, plus:",
             "Address certificate accepted by banks",
             "Digitised mail for 3 months",
-            "Meeting room on appointment",
+            "Private office included (6 h/month)",
           ],
           cta: "Get started",
         },
@@ -301,8 +301,8 @@ export const extendedProfiles = {
       plans: [
         {
           name: "Représentation",
-          price: "dès 150 000 FCFA",
-          priceNote: "bureau de représentation ou SARL",
+          price: "dès 100 000 FCFA",
+          priceNote: "bureau de représentation ou SARL — frais FEDPAWA, hors frais administratifs",
           features: [
             "Statuts et actes constitutifs préparés",
             "Immatriculation au greffe",
@@ -314,8 +314,8 @@ export const extendedProfiles = {
         {
           name: "Filiale + OAPI",
           popular: true,
-          price: "dès 285 000 FCFA",
-          priceNote: "création + domiciliation 3 mois + marque",
+          price: "dès 300 000 FCFA",
+          priceNote: "création + domiciliation 3 mois + dépôt OAPI — frais FEDPAWA, hors frais administratifs",
           features: [
             "Tout « Représentation », plus :",
             "Dépôt de marque à l'OAPI",
@@ -369,8 +369,8 @@ export const extendedProfiles = {
       plans: [
         {
           name: "Representation",
-          price: "from 150,000 FCFA",
-          priceNote: "representative office or SARL",
+          price: "from 100,000 FCFA",
+          priceNote: "representative office or SARL — FEDPAWA fees, excl. admin costs",
           features: [
             "Articles and constitutive acts prepared",
             "Incorporation with the registry",
@@ -382,8 +382,8 @@ export const extendedProfiles = {
         {
           name: "Subsidiary + OAPI",
           popular: true,
-          price: "from 285,000 FCFA",
-          priceNote: "formation + 3-month domiciliation + trademark",
+          price: "from 300,000 FCFA",
+          priceNote: "formation + 3-month domiciliation + OAPI filing — FEDPAWA fees, excl. admin costs",
           features: [
             "Everything in Representation, plus:",
             "Trademark filed with the OAPI",
@@ -439,8 +439,8 @@ export const extendedProfiles = {
       ],
       plans: [
         {
-          name: "Domiciliation Essentielle",
-          price: "45 000 FCFA/mois",
+          name: "Domiciliation Essential",
+          price: "25 000 FCFA/mois",
           priceNote: "sans frais d'installation",
           features: [
             "Adresse commerciale à Logpom",
@@ -453,11 +453,12 @@ export const extendedProfiles = {
         {
           name: "Domiciliation Business",
           popular: true,
-          price: "95 000 FCFA/mois",
+          price: "45 000 FCFA/mois",
           priceNote: "sans frais d'installation",
           features: [
             "Tout l'Essentiel, plus :",
-            "Salle de réunion 4 h/mois",
+            "Réexpédition physique mensuelle du courrier",
+            "Bureau privé 10 h/mois (Wifi haute performance)",
             "Téléphone dédié avec messagerie",
             "Attestation et documents officiels",
           ],
@@ -507,8 +508,8 @@ export const extendedProfiles = {
       ],
       plans: [
         {
-          name: "Essential Domiciliation",
-          price: "45,000 FCFA/month",
+          name: "Domiciliation Essential",
+          price: "25,000 FCFA/month",
           priceNote: "no setup fee",
           features: [
             "Business address in Logpom",
@@ -521,11 +522,12 @@ export const extendedProfiles = {
         {
           name: "Business Domiciliation",
           popular: true,
-          price: "95,000 FCFA/month",
+          price: "45,000 FCFA/month",
           priceNote: "no setup fee",
           features: [
             "Everything in Essential, plus:",
-            "Meeting room 4 h/month",
+            "Monthly physical mail forwarding",
+            "10 h/month private office (high-performance Wi-Fi)",
             "Dedicated phone line with voicemail",
             "Certificate and official documents",
           ],

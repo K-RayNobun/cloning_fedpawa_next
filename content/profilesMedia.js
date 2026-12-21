@@ -44,7 +44,7 @@ export const profileMedia = {
       faqLocal: [
         {
           q: "Combien coûte la création d'une entreprise au Cameroun depuis l'étranger ?",
-          a: "Le parcours Essentiel démarre à 150 000 FCFA (création de SARL, frais de greffe inclus) et le parcours Signature à 285 000 FCFA avec trois mois de domiciliation et le courrier numérisé. Le devis détaillé, poste par poste, est remis avant tout engagement : il n'existe aucun frais caché, et le paiement se fait par étapes (40 % au démarrage, 30 % au dépôt, 30 % à la remise des documents).",
+          a: "La création d'entreprise est à frais FEDPAWA de 100 000 FCFA (hors frais administratifs : notaire, enregistrement, greffe et débours officiels facturés au coût réel). En ajoutant la domiciliation Essential à 25 000 FCFA par mois, le parcours « Lancement » démarre à 175 000 FCFA pour trois mois. Le devis détaillé, poste par poste, est remis avant tout engagement : il n'existe aucun frais caché, et le paiement se fait par étapes (40 % au démarrage, 30 % au dépôt, 30 % à la remise des documents).",
         },
         {
           q: "Qui crée son entreprise au Cameroun depuis la diaspora ?",
@@ -103,7 +103,7 @@ export const profileMedia = {
       faqLocal: [
         {
           q: "How much does it cost to start a company in Cameroon from abroad?",
-          a: "The Essential track starts at 150,000 FCFA (SARL formation, registry fees included) and the Signature track at 285,000 FCFA with three months of domiciliation and digitised mail. The line-by-line detailed quote is provided before any commitment: there are no hidden fees, and payment happens by milestones (40% on commencement, 30% on filing, 30% on handover).",
+          a: "Company formation is a flat FEDPAWA fee of 100,000 FCFA (administrative costs excluded: notary, registration, registry and official disbursements charged at actual cost). Adding Essential domiciliation at 25,000 FCFA per month, the \"Lancement\" track starts... for three months. The line-by-line detailed quote is provided before any commitment: there are no hidden fees, and payment happens by milestones (40% on commencement, 30% on filing, 30% on handover).",
         },
         {
           q: "Who starts a company in Cameroon from the diaspora?",
@@ -165,7 +165,7 @@ export const profileMedia = {
       faqLocal: [
         {
           q: "Combien coûte la formalisation d'un commerce à Douala ?",
-          a: "La création d'une SARL démarre à 150 000 FCFA, frais de greffe inclus, avec la recommandation écrite de la forme juridique adaptée. Ajoutez la domiciliation (45 000 FCFA par mois en formule Essentielle) pour une adresse commerciale et une attestation acceptée par les banques. Le devis détaillé poste par poste est remis avant tout engagement, sans frais cachés.",
+          a: "La création d'entreprise est à frais FEDPAWA de 100 000 FCFA (hors frais administratifs : notaire, enregistrement, greffe et débours officiels facturés au coût réel), avec la recommandation écrite de la forme juridique adaptée. Ajoutez la domiciliation (pack Essential à 25 000 FCFA par mois) pour une adresse commerciale et une attestation acceptée par les banques. Le devis détaillé poste par poste est remis avant tout engagement, sans frais cachés.",
         },
         {
           q: "Qui se fait accompagner par FEDPAWA pour s'immatriculer ?",
@@ -224,7 +224,7 @@ export const profileMedia = {
       faqLocal: [
         {
           q: "How much does it cost to formalise a business in Douala?",
-          a: "SARL formation starts at 150,000 FCFA, registry fees included, with a written recommendation of the right legal form. Add domiciliation (45,000 FCFA per month on the Essential plan) for a business address and a bank-accepted certificate. The line-by-line detailed quote is provided before any commitment, with no hidden fees.",
+          a: "Company formation is a flat FEDPAWA fee of 100,000 FCFA (administrative costs excluded: notary, registration, registry and official disbursements charged at actual cost), with a written recommendation of the right legal form. Add domiciliation (25,000 FCFA per month on the Essential pack) for a business address and a bank-accepted certificate. The line-by-line detailed quote is provided before any commitment, with no hidden fees.",
         },
         {
           q: "Who gets FEDPAWA support to incorporate?",
@@ -286,7 +286,7 @@ export const profileMedia = {
       faqLocal: [
         {
           q: "Combien coûte l'implantation d'une filiale au Cameroun ?",
-          a: "Le parcours Représentation démarre à 150 000 FCFA (bureau de représentation ou SARL, domiciliation du siège incluse) et le parcours Filiale + OAPI à 285 000 FCFA avec le dépôt de marque couvrant 17 États. L'implantation complète (analyse sectorielle, fiscalité, contrats, reporting) fait l'objet d'un devis sous 24 h. Tout est détaillé poste par poste avant tout engagement.",
+          a: "Le parcours Représentation démarre à 100 000 FCFA de frais FEDPAWA (bureau de représentation ou SARL, domiciliation du siège incluse, hors frais administratifs facturés au coût réel) et le parcours Filiale + OAPI à partir de 300 000 FCFA avec le dépôt de marque couvrant 17 États (frais FEDPAWA, dépôt OAPI dès 200 000 FCFA). L'implantation complète (analyse sectorielle, fiscalité, contrats, reporting) fait l'objet d'un devis sous 24 h. Tout est détaillé poste par poste avant tout engagement.",
         },
         {
           q: "Qui accompagne les investisseurs étrangers chez FEDPAWA ?",
@@ -345,7 +345,7 @@ export const profileMedia = {
       faqLocal: [
         {
           q: "How much does it cost to set up a subsidiary in Cameroon?",
-          a: "The Representation track starts at 150,000 FCFA (representative office or SARL, registered office included) and the Subsidiary + OAPI track at 285,000 FCFA with the trademark filing covering 17 states. Full market entry (sector analysis, taxation, contracts, reporting) is quoted within 24 h. Everything is detailed line by line before any commitment.",
+          a: "The Representation track starts at 100,000 FCFA in FEDPAWA fees (representative office or SARL, registered office included, administrative costs charged at actual cost) and the Subsidiary + OAPI track from 300,000 FCFA with the trademark filing covering 17 states (FEDPAWA fees, OAPI filing from 200,000 FCFA). Full market entry (sector analysis, taxation, contracts, reporting) is quoted within 24 h. Everything is detailed line by line before any commitment.",
         },
         {
           q: "Who supports foreign investors at FEDPAWA?",
@@ -407,7 +407,7 @@ export const profileMedia = {
       faqLocal: [
         {
           q: "Combien coûte la domiciliation d'une PME à Douala ?",
-          a: "Deux formules : Essentielle à 45 000 FCFA par mois (adresse commerciale à Logpom, courrier numérisé, attestation bancaire) et Business à 95 000 FCFA par mois (avec salle de réunion 4 h/mois et téléphone dédié). Sans frais d'installation. L'audit de socle initial et le devis détaillé sont gratuits.",
+          a: "Trois packs nationaux : Essential à 25 000 FCFA par mois (adresse commerciale à Logpom, courrier scanné et notifié, 6 h de bureau privé), Business à 45 000 FCFA par mois (réexpédition physique mensuelle et 10 h de bureau privé) et Premium à 75 000 FCFA par mois (réexpédition instantanée, réceptionniste bilingue dédiée et 15 h de bureau privé). Sans frais d'installation. L'audit de socle initial et le devis détaillé sont gratuits. Tarifs = frais de service FEDPAWA, hors frais administratifs.",
         },
         {
           q: "Qui fait appel à FEDPAWA pour son socle PME ?",
@@ -466,7 +466,7 @@ export const profileMedia = {
       faqLocal: [
         {
           q: "How much does domiciliation for an SME in Douala cost?",
-          a: "Two plans: Essential at 45,000 FCFA per month (business address in Logpom, digitised mail, bank certificate) and Business at 95,000 FCFA per month (with a meeting room 4 h/month and a dedicated phone line). No setup fee. The initial foundation audit and the detailed quote are free.",
+          a: "Three national packs: Essential at 25,000 FCFA per month (business address in Logpom, scanned and notified mail, 6 h of private office), Business at 45,000 FCFA per month (monthly physical forwarding and 10 h of private office) and Premium at 75,000 FCFA per month (instant forwarding, dedicated bilingual receptionist and 15 h of private office). No setup fee. The initial foundation audit and the detailed quote are free. Rates are FEDPAWA service fees, administrative costs not included.",
         },
         {
           q: "Who relies on FEDPAWA for their SME foundation?",

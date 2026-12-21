@@ -28,7 +28,7 @@ const SERVICES: Record<ServiceKey, Record<Locale, ServiceDef>> = {
     fr: {
       name: "Domiciliation d'entreprises à Douala (Logpom)",
       description:
-        "Domiciliation d'entreprises à Douala Logpom : adresse commerciale prestigieuse, gestion du courrier, salles de réunion. Dès 20 000 FCFA/mois HT.",
+        "Domiciliation d'entreprises à Douala Logpom : adresse commerciale prestigieuse, gestion du courrier, salles de réunion. Dès 25 000 FCFA/mois HT.",
 
       serviceType: "Domiciliation d'entreprises",
       url: `${WWW}/domiciliation`,
@@ -36,7 +36,7 @@ const SERVICES: Record<ServiceKey, Record<Locale, ServiceDef>> = {
     en: {
       name: "Business domiciliation in Douala (Logpom)",
       description:
-        "Business domiciliation in Douala Logpom: prestigious business address, mail handling, meeting rooms. From 20,000 FCFA/month.",
+        "Business domiciliation in Douala Logpom: prestigious business address, mail handling, meeting rooms. From 25,000 FCFA/month.",
       serviceType: "Business domiciliation",
       url: `${WWW}/en/domiciliation`,
     },

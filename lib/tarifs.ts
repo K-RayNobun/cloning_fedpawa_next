@@ -19,10 +19,10 @@ export interface TarifPack {
 
 /** Domiciliation — 6 packs, gammen nationale + internationale. */
 export const TARIFS_DOMICILIATION: TarifPack[] = [
-  // Gamme nationale
-  { id: "national-essential", label: "Pack ESSENTIAL", prixFCFA: 20000, usd: null },
-  { id: "national-business", label: "Pack BUSINESS", prixFCFA: 35000, usd: null },
-  { id: "national-premium", label: "Pack PREMIUM", prixFCFA: 50000, usd: null },
+  // Gamme nationale (grille officielle « FEDPAWA CORPORATE SOLUTIONS SARL »)
+  { id: "national-essential", label: "Pack ESSENTIAL", prixFCFA: 25000, usd: null },
+  { id: "national-business", label: "Pack BUSINESS", prixFCFA: 45000, usd: null },
+  { id: "national-premium", label: "Pack PREMIUM", prixFCFA: 75000, usd: null },
   // Gamme internationale
   { id: "international-essential", label: "ESSENTIAL DIGITAL", prixFCFA: 50000, usd: 88 },
   { id: "international-business", label: "BUSINESS VIRTUAL", prixFCFA: 110000, usd: 180 },

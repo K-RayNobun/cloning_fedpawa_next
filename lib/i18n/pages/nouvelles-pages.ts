@@ -264,7 +264,7 @@ export const nosServicesFr: PageDict = {
     "Rédaction et relecture de vos contrats commerciaux, de travail et de partenariat, avec des modèles adaptés au droit OHADA en vigueur.",
 
   // Prix / délai détaillés (projet amélioré)
-  serviceDomiciliationPrix: "Dès 20 000 FCFA/mois",
+  serviceDomiciliationPrix: "Dès 25 000 FCFA/mois",
   serviceDomiciliationDelai: "48 heures",
   serviceCreationPrix: "Dès 100 000 FCFA",
   serviceCreationDelai: "7 à 15 jours ouvrés",
@@ -427,7 +427,7 @@ export const faqFr: PageDict = {
   // Q2
   q2: "Combien coûte une domiciliation chez FEDPAWA ?",
   a2:
-    "Deux formules au choix : Essentielle à 20 000 FCFA par mois (adresse, courrier numérisé, attestation) et Business à 35 000 FCFA par mois (avec salle de réunion 4 h/mois et téléphone dédié). Le devis détaillé est remis avant tout engagement, sans frais cachés.",
+    "Trois packs au choix : Essential à 25 000 FCFA par mois (adresse, courrier scanné et notifié, 6 h de bureau privé), Business à 45 000 FCFA par mois (réexpédition mensuelle, 10 h de bureau privé) et Premium à 75 000 FCFA par mois (réexpédition instantanée, réceptionniste dédiée, 15 h de bureau privé). Le devis détaillé est remis avant tout engagement, sans frais cachés.",
   // Q3
   q3: "Puis-je créer mon entreprise en étant domicilié chez vous ?",
   a3:
@@ -737,7 +737,7 @@ export const nosServicesEn: PageDict = {
   serviceContratsText:
     "Drafting and review of your commercial, employment and partnership contracts, with models adapted to OHADA law in force.",
 
-  serviceDomiciliationPrix: "From 20,000 FCFA/month",
+  serviceDomiciliationPrix: "From 25,000 FCFA/month",
   serviceDomiciliationDelai: "48 hours",
   serviceCreationPrix: "From 100,000 FCFA",
   serviceCreationDelai: "7 to 15 business days",

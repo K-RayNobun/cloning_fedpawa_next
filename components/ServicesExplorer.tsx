@@ -82,7 +82,17 @@ export default function ServicesExplorer({ services, labels, locale = "fr" }) {
             </ul>
           )}
           {tab === "delai" && <p className="service-tab-value">{service.delai}</p>}
-          {tab === "prix" && <p className="service-tab-value">{service.prix}</p>}
+          {tab === "prix" && (
+            <>
+              <p className="service-tab-value">{service.prix}</p>
+              {/* Mandat 2026-12 : précision tarifaire sous chaque prix présenté. */}
+              <p className="prix-note">
+                {locale === "fr"
+                  ? "Tarif = frais de service FEDPAWA — hors frais administratifs."
+                  : "Rate = FEDPAWA service fee — administrative costs not included."}
+              </p>
+            </>
+          )}
           {dedicatedServiceRoute(routes, service.slug) && (
             <div className="service-detail-cta">
               <Link

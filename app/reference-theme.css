@@ -749,6 +749,10 @@ textarea.form-control { min-height: 120px; resize: vertical; }
 .plan-feature-head span { margin-left: 0; }
 .plan-cta { width: 100%; }
 .plans-note { text-align: center; margin-top: 28px; font-size: 0.88rem; color: var(--color-text-muted); font-style: italic; }
+/* Précision tarifaire « frais FEDPAWA hors frais administratifs » (mandat
+   2026-12) : petite police, discrète mais lisible, sous chaque pack dont le
+   prix est présenté (pages services, nos-services, secteurs, profils). */
+.prix-note { font-size: 0.72rem; line-height: 1.55; color: var(--color-text-muted); font-style: italic; margin: 14px auto 0; max-width: 60ch; text-align: center; }
 .plan-features li span { margin-left: 2px; }
 
 /* Simulation animée « espace client » */

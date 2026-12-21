@@ -68,7 +68,7 @@ export default function ProfilView({ slug, locale }) {
         faqMore: "See all 18 questions in the FAQ",
         caseLink: "Read the matching case study",
         ressources: "Explore more from FEDPAWA",
-        plansNote: "Detailed quote before any commitment · Milestone payments · No hidden fees",
+        plansNote: "Detailed quote before any commitment · Milestone payments · No hidden fees · Rates = FEDPAWA service fees, administrative costs not included",
         journey: {
           step: "Step {n} of {total}",
           prev: "Previous step",
@@ -109,7 +109,7 @@ export default function ProfilView({ slug, locale }) {
         faqMore: "Voir les 18 questions dans la FAQ",
         caseLink: "Voir l'étude de cas correspondante",
         ressources: "Explorer davantage chez FEDPAWA",
-        plansNote: "Devis détaillé avant tout engagement · Paiement par étapes · Sans frais cachés",
+        plansNote: "Devis détaillé avant tout engagement · Paiement par étapes · Sans frais cachés · Tarifs = frais de service FEDPAWA, hors frais administratifs",
         journey: {
           step: "Étape {n} sur {total}",
           prev: "Étape précédente",

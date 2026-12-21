@@ -213,6 +213,13 @@ export default function Domiciliation({ locale = "fr" }: DomiciliationProps) {
               </div>
             ))}
           </div>
+          {/* Mandat 2026-12 : précision tarifaire affichée partout où un pack
+              et son prix sont présentés (petite police, discret mais lisible). */}
+          <p className="prix-note">
+            {locale === "fr"
+              ? "Tarifs = frais de service FEDPAWA — hors frais administratifs (notaire, enregistrement, taxes et débours officiels facturés au coût réel)."
+              : "Rates = FEDPAWA service fees — administrative costs not included (notary, registration, taxes and official disbursements charged at actual cost)."}
+          </p>
         </div>
       </section>
 
@@ -254,6 +261,11 @@ export default function Domiciliation({ locale = "fr" }: DomiciliationProps) {
               </div>
             ))}
           </div>
+          <p className="prix-note">
+            {locale === "fr"
+              ? "Tarifs = frais de service FEDPAWA — hors frais administratifs. Frais de port au réel pour la réexpédition internationale."
+              : "Rates = FEDPAWA service fees — administrative costs not included. International forwarding charged at actual shipping cost."}
+          </p>
         </div>
       </section>
 

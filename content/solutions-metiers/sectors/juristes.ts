@@ -65,7 +65,7 @@ export const juristesFR: SectorContent = {
     bouton: "Souscrire mon pack de domiciliation",
   },
   metaTitle: "Domiciliation pour avocats et cabinets juridiques à Douala | FEDPAWA",
-  metaDescription: "Siège social crédible pour avocats et juristes à Douala : courrier scanné, standard bilingue, bureau de consultation, création du cabinet et fiscalité. Dès 20 000 FCFA/mois.",
+  metaDescription: "Siège social crédible pour avocats et juristes à Douala : courrier scanné, standard bilingue, bureau de consultation, création du cabinet et fiscalité. Dès 25 000 FCFA/mois.",
 };
 
 export const juristesEN: SectorContent = {
@@ -128,5 +128,5 @@ export const juristesEN: SectorContent = {
     bouton: "Subscribe to my domiciliation pack",
   },
   metaTitle: "Domiciliation for lawyers and law firms in Douala | FEDPAWA",
-  metaDescription: "A credible registered office for lawyers in Douala: scanned mail, bilingual switchboard, consultation office, firm incorporation and tax compliance. From 20,000 FCFA/month.",
+  metaDescription: "A credible registered office for lawyers in Douala: scanned mail, bilingual switchboard, consultation office, firm incorporation and tax compliance. From 25,000 FCFA/month.",
 };

@@ -159,7 +159,7 @@ function prixChips(services: SectorContent["services"], locale: "fr" | "en") {
   const chips: string[] = [];
   const uniq = Array.from(new Set(services.map((s) => s.service)));
   if (uniq.includes("domiciliation"))
-    chips.push(locale === "en" ? "Domiciliation from 20,000 FCFA/month" : `Domiciliation dès ${fmtTarifFCFA(20000)} / mois`);
+    chips.push(locale === "en" ? "Domiciliation from 25,000 FCFA/month" : `Domiciliation dès ${fmtTarifFCFA(25000)} / mois`);
   if (uniq.includes("creation"))
     chips.push(
       locale === "en"
@@ -261,6 +261,11 @@ export default function SectorSolution({
               </span>
             ))}
           </div>
+          <p className="prix-note">
+            {locale === "fr"
+              ? "Tarifs = frais de service FEDPAWA — hors frais administratifs."
+              : "Rates = FEDPAWA service fees — administrative costs not included."}
+          </p>
           <div className="sector-hero-actions">
             <Link className="btn btn-primary" href={routes.souscriptionDomiciliation}>
               {ctaSouscription}
