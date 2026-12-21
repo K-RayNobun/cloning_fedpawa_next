@@ -84,10 +84,8 @@ export default async function SolutionSectorPage({
         content={content}
         locale="fr"
         routes={{
-          souscription: (service: string) =>
-            service === "domiciliation"
-              ? routes.souscription
-              : routes.tunnel,
+          souscriptionDomiciliation: routes.souscription,
+          souscriptionAutre: routes.tunnel,
           contact: routes.contact,
           nosServices: routes.nosServices,
         }}

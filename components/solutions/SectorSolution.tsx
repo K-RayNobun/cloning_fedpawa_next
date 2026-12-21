@@ -1,27 +1,31 @@
 // ==========================================================
 // FEDPAWA — Template des pages « Solutions Métiers » /solutions/[slug]
-// (mandat 2026-12, inspiration osioffices.com Industry Solutions).
-// Chaque page sectorielle : hero orienté métier avec tarifs réels
-// (source unique lib/tarifs.ts), défis du secteur, mapping des 5
-// services FEDPAWA, section animée UNIQUE par secteur (composant
-// animé différent par page), témoignages illustratifs, FAQ, CTA.
+// (mandat 2026-12, refonte éditoriale inspiration osioffices.com).
+//
+// Principes de la refonte :
+//  1. Images HD choisies par métier (public/assets/solutions/<slug>),
+//     plus aucune photo générique réutilisée du site.
+//  2. Moins de texte visible : les défis sont une liste numérotée
+//     interactive (un seul ouvert à la fois), les services un récit
+//     vertical avec visuel collant — le détail est là, mais il ne
+//     s'impose pas d'un bloc.
+//  3. Une scène animée DIFFÉRENTE par secteur (SectorScenes.tsx) :
+//     plan de cabinet, respiration, réseau, pipeline, boutique,
+//     croissance, appel d'offres, globe.
 // ==========================================================
 
+"use client";
+
 import Link from "next/link";
-import type React from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/site/icons";
 import Counter from "@/components/Counter";
-import ProcessStepper from "@/components/ProcessStepper";
-import Timeline from "@/components/Timeline";
-import BeforeAfterSlider from "@/components/BeforeAfterSlider";
-import CompareToggle from "@/components/CompareToggle";
-import TestimonialsCarousel from "@/components/TestimonialsCarousel";
 import Accordion from "@/components/Accordion";
 import Reveal from "@/components/Reveal";
-import SectorChecklist from "@/components/solutions/SectorChecklist";
-import SectorMilestones from "@/components/solutions/SectorMilestones";
+import { SECTOR_SCENES } from "./SectorScenes";
 import { fmtTarifFCFA, TARIF_CREATION, TARIF_FISCALITE, TARIF_OAPI, TARIF_CONTRATS } from "@/lib/tarifs";
 import type { SectorContent } from "@/content/solutions-metiers/sectors/types";
+import "../../styles/sector-scenes.css";
 
 const SERVICE_ICONS: Record<string, string> = {
   domiciliation: "home",
@@ -31,63 +35,48 @@ const SERVICE_ICONS: Record<string, string> = {
   contrats: "pen",
 };
 
-/** Médias sectoriels (photos existantes du site, réutilisées par thème) —
- *  une image de fond par section clé + mosaïque de 3 photos par page. */
-const SECTOR_MEDIA: Record<string, { hero: string; showcase: string; photos: string[] }> = {
+/** Visuels HD par métier (téléchargés depuis le web, optimisés, locaux). */
+const SECTOR_MEDIA: Record<string, { hero: string; narrative: string; band: string }> = {
   "mental-health": {
-    hero: "/assets/images/photo_11.webp",
-    showcase: "/assets/images/photo_14.webp",
-    photos: ["/assets/images/photo_11.webp", "/assets/images/photo_15.webp", "/assets/images/domi_reunion_2.webp"],
+    hero: "/assets/solutions/mental-health/hero.jpg",
+    narrative: "/assets/solutions/mental-health/a.jpg",
+    band: "/assets/solutions/mental-health/b.jpg",
   },
   juristes: {
-    hero: "/assets/images/domi_bureau_1.webp",
-    showcase: "/assets/images/domi_reunion_1.webp",
-    photos: ["/assets/images/domi_bureau_1.webp", "/assets/images/domi_reunion_1.webp", "/assets/images/photo_8.webp"],
+    hero: "/assets/solutions/juristes/hero.jpg",
+    narrative: "/assets/solutions/juristes/a.jpg",
+    band: "/assets/solutions/juristes/b.jpg",
   },
   associations: {
-    hero: "/assets/images/photo_6.webp",
-    showcase: "/assets/images/photo_13.webp",
-    photos: ["/assets/images/photo_6.webp", "/assets/images/photo_13.webp", "/assets/images/domi_accueil_2.webp"],
+    hero: "/assets/solutions/associations/hero.jpg",
+    narrative: "/assets/solutions/associations/a.jpg",
+    band: "/assets/solutions/associations/b.jpg",
   },
   consultants: {
-    hero: "/assets/images/photo_12.webp",
-    showcase: "/assets/images/photo_8.webp",
-    photos: ["/assets/images/photo_12.webp", "/assets/images/photo_3.webp", "/assets/images/domi_bureau_2.webp"],
+    hero: "/assets/solutions/consultants/hero.jpg",
+    narrative: "/assets/solutions/consultants/a.jpg",
+    band: "/assets/solutions/consultants/b.jpg",
   },
   commercants: {
-    hero: "/assets/images/photo_4.webp",
-    showcase: "/assets/images/photo_7.webp",
-    photos: ["/assets/images/photo_4.webp", "/assets/images/photo_7.webp", "/assets/images/domi_accueil_1.webp"],
+    hero: "/assets/solutions/commercants/hero.jpg",
+    narrative: "/assets/solutions/commercants/a.jpg",
+    band: "/assets/solutions/commercants/b.jpg",
   },
   startups: {
-    hero: "/assets/images/photo_9.webp",
-    showcase: "/assets/images/photo_3.webp",
-    photos: ["/assets/images/photo_9.webp", "/assets/images/photo_2.webp", "/assets/images/domi_reunion_2.webp"],
+    hero: "/assets/solutions/startups/hero.jpg",
+    narrative: "/assets/solutions/startups/a.jpg",
+    band: "/assets/solutions/startups/b.jpg",
   },
   "marches-publics": {
-    hero: "/assets/images/photo_7.webp",
-    showcase: "/assets/images/photo_13.webp",
-    photos: ["/assets/images/photo_7.webp", "/assets/images/photo_8.webp", "/assets/images/domi_bureau_1.webp"],
+    hero: "/assets/solutions/marches-publics/hero.jpg",
+    narrative: "/assets/solutions/marches-publics/a.jpg",
+    band: "/assets/solutions/marches-publics/b.jpg",
   },
   remote: {
-    hero: "/assets/images/photo_10.webp",
-    showcase: "/assets/images/photo_15.webp",
-    photos: ["/assets/images/photo_10.webp", "/assets/images/photo_11.webp", "/assets/images/photo_1.webp"],
+    hero: "/assets/solutions/remote/hero.jpg",
+    narrative: "/assets/solutions/remote/a.jpg",
+    band: "/assets/solutions/remote/b.jpg",
   },
-};
-
-/** Légendes de la mosaïque photo (thématiques FEDPAWA, valides pour tous secteurs). */
-const PHOTO_CAPTIONS: Record<"fr" | "en", string[]> = {
-  fr: [
-    "Vos locaux professionnels à Douala Logpom",
-    "Réception et gestion du courrier",
-    "Bureaux privatifs sur réservation",
-  ],
-  en: [
-    "Your professional premises in Douala Logpom",
-    "Mail reception and handling",
-    "Private offices on request",
-  ],
 };
 
 /** Chips de tarifs réels calculés depuis la source unique (jamais de prix dur ici). */
@@ -95,11 +84,7 @@ function prixChips(services: SectorContent["services"], locale: "fr" | "en") {
   const chips: string[] = [];
   const uniq = Array.from(new Set(services.map((s) => s.service)));
   if (uniq.includes("domiciliation"))
-    chips.push(
-      locale === "en"
-        ? "Domiciliation from 20,000 FCFA/month"
-        : `Domiciliation dès ${fmtTarifFCFA(20000)} / mois`
-    );
+    chips.push(locale === "en" ? "Domiciliation from 20,000 FCFA/month" : `Domiciliation dès ${fmtTarifFCFA(20000)} / mois`);
   if (uniq.includes("creation"))
     chips.push(
       locale === "en"
@@ -135,44 +120,59 @@ export default function SectorSolution({
 }: {
   content: SectorContent;
   locale?: "fr" | "en";
-  routes: { souscription: (service: string) => string; contact: string; nosServices: string };
+  routes: { souscriptionDomiciliation: string; souscriptionAutre: string; contact: string; nosServices: string };
   /** Slug sectoriel — obligatoire pour les pages EN (contenu EN sans slug). */
   slug?: string;
 }) {
   const t = content;
+  const sectorSlug = slug ?? t.slug;
   const chips = prixChips(t.services, locale);
-  const media = SECTOR_MEDIA[slug ?? t.slug] ?? SECTOR_MEDIA.startups;
-  const captions = PHOTO_CAPTIONS[locale];
+  const media = SECTOR_MEDIA[sectorSlug] ?? SECTOR_MEDIA.startups;
+  const Scene = SECTOR_SCENES[sectorSlug] ?? SECTOR_SCENES.startups;
   const ctaSouscription = locale === "en" ? "Start your subscription" : "Démarrer ma souscription";
   const ctaContact = locale === "en" ? "Talk to an advisor" : "Parler à un conseiller";
   const defisTitle = locale === "en" ? "The challenges of your industry" : "Les défis de votre métier";
-  // ProcessStepper attend des tuples [titre, texte] : normalise les objets {titre,texte}.
-  const stepperSteps = ((t.animSection.steps ?? []) as unknown[]).map((s) =>
-    Array.isArray(s) ? (s as [string, string]) : [(s as { titre: string }).titre, (s as { texte: string }).texte] as [string, string]
-  );
-  const servicesTitle = locale === "en" ? "How FEDPAWA impacts your day-to-day" : "Comment FEDPAWA impacte votre quotidien";
+  const defisIntro =
+    locale === "en"
+      ? "Four realities our clients meet before they call us. Open the one that sounds familiar."
+      : "Quatre réalités que nos clients rencontrent avant de nous appeler. Ouvrez celle qui vous parle.";
+  const servicesTitle = locale === "en" ? "How FEDPAWA changes your day" : "Comment FEDPAWA change votre quotidien";
   const avantagesTitle = locale === "en" ? "What you get, concretely" : "Ce que vous obtenez, concrètement";
   const temoignagesTitle = locale === "en" ? "Professionals like you" : "Des professionnels comme vous";
   const faqTitle = locale === "en" ? "Frequently asked questions" : "Questions fréquentes";
-  const noteTemoignages = locale === "en"
-    ? "Illustrative situations based on typical FEDPAWA use cases."
-    : "Situations illustratives construites à partir de cas d'usage typiques FEDPAWA.";
+  const noteTemoignages =
+    locale === "en"
+      ? "Illustrative situations based on typical FEDPAWA use cases."
+      : "Situations illustratives construites à partir de cas d'usage typiques FEDPAWA.";
+
+  // Défis : un seul ouvert à la fois (texte présent mais discret).
+  const [openDefi, setOpenDefi] = useState(0);
+  // Récit vertical : l'étape active suit le scroll.
+  const [activeStep, setActiveStep] = useState(0);
+  const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    const els = stepRefs.current.filter(Boolean) as HTMLElement[];
+    if (!els.length) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            const idx = els.indexOf(e.target as HTMLElement);
+            if (idx >= 0) setActiveStep(idx);
+          }
+        });
+      },
+      { rootMargin: "-42% 0px -48% 0px", threshold: 0 }
+    );
+    els.forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
+  }, []);
 
   return (
     <div className="sector-page">
-      {/* ============== HERO sectoriel (fond photo + voile bleu nuit) ============== */}
-      <section
-        className="sector-hero"
-        style={{
-          backgroundImage: [
-            "radial-gradient(1200px 500px at 15% -10%, rgba(212, 175, 55, 0.08), transparent 60%)",
-            "linear-gradient(115deg, rgba(7, 14, 29, 0.94) 0%, rgba(10, 20, 36, 0.82) 55%, rgba(7, 14, 29, 0.62) 100%)",
-            `url(${media.hero})`,
-          ].join(", "),
-          backgroundSize: "auto, cover, cover",
-          backgroundPosition: "top left, center, center",
-        }}
-      >
+      {/* ============== HERO ============== */}
+      <section className="sector-hero" style={{ backgroundImage: `url(${media.hero})` }}>
         <div className="container">
           <span className="section-kicker">{t.hero.kicker}</span>
           <h1>{t.hero.title}</h1>
@@ -185,7 +185,7 @@ export default function SectorSolution({
             ))}
           </div>
           <div className="sector-hero-actions">
-            <Link className="btn btn-primary" href={routes.souscription("domiciliation")}>
+            <Link className="btn btn-primary" href={routes.souscriptionDomiciliation}>
               {ctaSouscription}
             </Link>
             <Link className="btn btn-outline" href={routes.contact}>
@@ -205,129 +205,102 @@ export default function SectorSolution({
         </div>
       </section>
 
-      {/* ============== MOSAÏQUE PHOTOS (3 visuels du site) ============== */}
-      <Reveal as="div" className="sector-photo-band" variant="up">
-        {media.photos.slice(0, 3).map((src, i) => (
-          <figure key={src} className={`spb-item${i === 0 ? " spb-main" : ""}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- dimensions inconnues */}
-            <img src={src} alt={captions[i]} loading="lazy" />
-            <figcaption>
-              <span className="spb-caption">{captions[i]}</span>
-            </figcaption>
-          </figure>
-        ))}
-      </Reveal>
+      {/* ============== BANDEAU PHOTO ============== */}
+      <div className="sector-photo-band">
+        <figure className="spb-item spb-main">
+          {/* eslint-disable-next-line @next/next/no-img-element -- dimensions inconnues */}
+          <img src={media.band} alt={t.hero.title} loading="eager" />
+          <figcaption>
+            <span className="spb-caption">{locale === "en" ? "Your professional environment" : "Votre environnement professionnel"}</span>
+          </figcaption>
+        </figure>
+        <figure className="spb-item">
+          {/* eslint-disable-next-line @next/next/no-img-element -- dimensions inconnues */}
+          <img src={media.narrative} alt={t.hero.title} loading="lazy" />
+          <figcaption>
+            <span className="spb-caption">{locale === "en" ? "Detail of the setting" : "Détail du cadre"}</span>
+          </figcaption>
+        </figure>
+      </div>
 
-      {/* ============== DÉFIS DU MÉTIER ============== */}
+      {/* ============== DÉFIS — liste interactive ============== */}
       <Reveal as="section" className="sector-section" variant="up">
         <div className="container">
           <h2 className="sector-h2">{defisTitle}</h2>
-          <div className="sector-grid-4">
-            {t.defis.map((d) => (
-              <div key={d.titre} className="sector-card">
-                <span className="sector-card-icon">
-                  <Icon name="info" size={18} />
-                </span>
-                <h3>{d.titre}</h3>
-                <p>{d.texte}</p>
+          <p className="sector-section-intro">{defisIntro}</p>
+          <div className="sector-defis">
+            {t.defis.map((d, i) => (
+              <div key={d.titre} className={`sector-defi${openDefi === i ? " open" : ""}`}>
+                <button
+                  type="button"
+                  aria-expanded={openDefi === i}
+                  onClick={() => setOpenDefi(openDefi === i ? -1 : i)}
+                >
+                  <span className="sector-defi-num">{String(i + 1).padStart(2, "0")}</span>
+                  <h3>{d.titre}</h3>
+                  <span className="sector-defi-icon">
+                    <Icon name="plus" size={15} />
+                  </span>
+                </button>
+                <div className="sector-defi-body">
+                  <div>
+                    <p>{d.texte}</p>
+                  </div>
+                </div>
               </div>
             ))}
           </div>
         </div>
       </Reveal>
 
-      {/* ============== MAPPING SERVICES FEDPAWA ============== */}
-      <Reveal as="section" className="sector-section sector-section-alt" variant="up">
+      {/* ============== SERVICES — récit vertical + visuel collant ============== */}
+      <section className="sector-section sector-section-alt">
         <div className="container">
           <h2 className="sector-h2">{servicesTitle}</h2>
-          <div className="sector-grid-5">
-            {t.services.map((s) => (
-              <div key={s.service} className="sector-service-card">
-                <span className="sector-service-icon">
-                  <Icon name={SERVICE_ICONS[s.service] ?? "check"} size={20} />
-                </span>
-                <h3>{s.titre}</h3>
-                <p>{s.texte}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </Reveal>
-
-      {/* ============== SECTION ANIMÉE — VITRINE IMMERSIVE (fond photo
-          plein écran + voile bleu nuit, parallaxe desktop) — un composant
-          animé différent par secteur, mandat vague 3. ============== */}
-      {(() => {
-        let animItem: React.ReactNode = null;
-        if (t.anim === "timeline") animItem = <Timeline steps={t.animSection.steps as [string, string][]} />;
-        if (t.anim === "stepper") animItem = <ProcessStepper steps={stepperSteps} />;
-        if (t.anim === "beforeAfter")
-          animItem = (
-            <BeforeAfterSlider
-              before={t.animSection.before ?? ""}
-              after={t.animSection.after ?? ""}
-              locale={locale}
-            />
-          );
-        if (t.anim === "compare") animItem = <CompareToggle rows={t.animSection.rows as never} locale={locale} />;
-        if (t.anim === "checklist")
-          animItem = (
-            <SectorChecklist
-              title={t.animSection.titre}
-              items={t.animSection.checklistItems ?? []}
-            />
-          );
-        if (t.anim === "milestones")
-          animItem = <SectorMilestones milestones={t.animSection.milestones ?? []} />;
-        if (t.anim === "counter")
-          animItem = (
-            <div className="sector-counter-grid">
-              {(t.animSection.counters ?? []).map((c) => (
-                <div key={c.label} className="sector-counter">
-                  <Counter value={c.value} suffix={c.suffix ?? ""} prefix={c.prefix ?? ""} />
-                  <span>{c.label}</span>
+          <div className="sector-narrative">
+            <div className="sector-narrative-steps">
+              {t.services.map((s, i) => (
+                <div
+                  key={s.service}
+                  ref={(el) => {
+                    stepRefs.current[i] = el;
+                  }}
+                  className={`sector-nstep${activeStep === i ? " active" : ""}`}
+                >
+                  <span className="sector-nstep-num">{String(i + 1).padStart(2, "0")}</span>
+                  <div>
+                    <h3>
+                      <Icon name={SERVICE_ICONS[s.service] ?? "check"} size={16} /> {s.titre}
+                    </h3>
+                    <p>{s.texte}</p>
+                  </div>
                 </div>
               ))}
             </div>
-          );
-        if (t.anim === "carousel")
-          animItem = (
-            <TestimonialsCarousel
-              items={t.temoignages.map((tm) => ({
-                badge: tm.badge,
-                citation: tm.texte,
-                author: tm.auteur,
-                detail: tm.contexte,
-                date: "",
-              }))}
-              badges={[]}
-            />
-          );
-        return (
-          <Reveal as="section" className="sector-showcase" variant="up" style={{
-            backgroundImage: `linear-gradient(115deg, rgba(7, 14, 29, 0.95) 0%, rgba(7, 14, 29, 0.9) 45%, rgba(7, 14, 29, 0.82) 100%), url(${media.showcase})`,
-          }}>
-            <div className="container sector-showcase-inner">
-              <div className="sector-showcase-head">
-                <span className="sector-showcase-kicker">{t.hero.kicker}</span>
-                <h2 className="sector-h2 sector-showcase-title">{t.animSection.titre}</h2>
-                <p className="sector-anim-intro">{t.animSection.intro}</p>
-              </div>
-              <div className="sector-showcase-panel">{animItem}</div>
+            <div className="sector-narrative-visual">
+              {/* eslint-disable-next-line @next/next/no-img-element -- dimensions inconnues */}
+              <img src={media.narrative} alt={t.hero.title} loading="lazy" />
             </div>
-          </Reveal>
-        );
-      })()}
+          </div>
+        </div>
+      </section>
+
+      {/* ============== SCÈNE ANIMÉE PROPRE AU SECTEUR ============== */}
+      <section className="sector-scene">
+        <div className="container">
+          <Scene locale={locale} />
+        </div>
+      </section>
 
       {/* ============== AVANTAGES ============== */}
-      <Reveal as="section" className="sector-section sector-section-alt" variant="up">
+      <Reveal as="section" className="sector-section" variant="up">
         <div className="container">
           <h2 className="sector-h2">{avantagesTitle}</h2>
           <div className="sector-grid-3">
             {t.avantages.map((a) => (
               <div key={a.titre} className="sector-avantage">
                 <span className="sector-avantage-check">
-                  <Icon name="check" size={16} />
+                  <Icon name="check" size={15} />
                 </span>
                 <div>
                   <h3>{a.titre}</h3>
@@ -339,9 +312,9 @@ export default function SectorSolution({
         </div>
       </Reveal>
 
-      {/* ============== TÉMOIGNAGES ILLUSTRATIFS ============== */}
-      {t.anim !== "carousel" && t.temoignages.length > 0 && (
-        <Reveal as="section" className="sector-section" variant="up">
+      {/* ============== TÉMOIGNAGES ============== */}
+      {t.temoignages.length > 0 && (
+        <Reveal as="section" className="sector-section sector-section-alt" variant="up">
           <div className="container">
             <h2 className="sector-h2">{temoignagesTitle}</h2>
             <div className="sector-temoignages">
@@ -362,7 +335,7 @@ export default function SectorSolution({
       )}
 
       {/* ============== FAQ ============== */}
-      <Reveal as="section" className="sector-section sector-section-alt" variant="up">
+      <Reveal as="section" className="sector-section" variant="up">
         <div className="container sector-faq">
           <h2 className="sector-h2">{faqTitle}</h2>
           <Accordion items={t.faq.map((f) => ({ q: f.q, a: f.a }))} compact />
@@ -375,7 +348,7 @@ export default function SectorSolution({
           <h2>{t.cta.titre}</h2>
           <p>{t.cta.texte}</p>
           <div className="sector-hero-actions sector-hero-actions-center">
-            <Link className="btn btn-primary" href={routes.souscription("domiciliation")}>
+            <Link className="btn btn-primary" href={routes.souscriptionDomiciliation}>
               {t.cta.bouton}
             </Link>
             <Link className="btn btn-outline" href={routes.contact}>
