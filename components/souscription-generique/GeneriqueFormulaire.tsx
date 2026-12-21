@@ -1201,6 +1201,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                   role={isDone ? "button" : undefined}
                   tabIndex={isDone ? 0 : undefined}
                   aria-disabled={isDone ? undefined : true}
+                  aria-current={isActive ? "step" : undefined}
                   onClick={() => isDone && goToStep(n)}
                   onKeyDown={(e) => {
                     if (isDone && (e.key === "Enter" || e.key === " ")) {

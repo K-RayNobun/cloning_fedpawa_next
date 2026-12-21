@@ -299,6 +299,7 @@ export default function Auth({ locale = "fr" }: AuthProps) {
                   className="form-control"
                   placeholder="vous@entreprise.com"
                   autoComplete="email"
+                  autoFocus
                   required
                   value={login.email}
                   onChange={(e) => setPwd("email", e.target.value)}
