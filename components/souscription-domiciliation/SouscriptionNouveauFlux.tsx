@@ -35,13 +35,8 @@ import {
 import OpenSignCanvas from "./OpenSignCanvas";
 import { createAuditEntry } from "../../lib/audit";
 import { generateSignedPDF } from "../../lib/pdf-signature";
-import {
-  SIGNATURE_SIMULATION_DELAY_MS,
-  formatCountdown,
-  getRecetteOtp,
-  scheduleSignatureSuccessEvent,
-  storeRecetteOtp,
-} from "@/lib/recette-simulation";
+// (La simulation de signature 30 s et l'OTP sont supprimés du tunnel :
+//  la signature se fait directement sur le canevas intégré, mandat 2026-12-21.)
 
 export interface SouscriptionNouveauFluxProps {
   locale?: Locale;
@@ -181,7 +176,6 @@ export default function SouscriptionNouveauFlux({
   const [showSuccess, setShowSuccess] = useState(false);
 
   // États de signature et paiement
-  const [otp, setOtp] = useState("");
   const [phone, setPhone] = useState("");
   const [operator, setOperator] = useState("");
   const [loading, setLoading] = useState(false);
@@ -190,9 +184,8 @@ export default function SouscriptionNouveauFlux({
   const [draftId, setDraftId] = useState<number | null>(null);
   const [flowToken, setFlowToken] = useState<string | null>(null);
   const [hashSha256, setHashSha256] = useState<string | null>(null);
-  const [signedCompleted, setSignedCompleted] = useState(false);
+  const [signedCompleted, setSignedCompleted] = useState(false); // redirection espace client en cours
   const [prix, setPrix] = useState<number>(0);
-  const [otpSent, setOtpSent] = useState(false);
   const [invoice, setInvoice] = useState<{ dateStr: string; num: string } | null>(null);
   // Délai minimum de 30 secondes sur l'étape prévisualisation avant d'autoriser la suite
   const [previewStartTime, setPreviewStartTime] = useState<number | null>(null);
@@ -263,7 +256,6 @@ export default function SouscriptionNouveauFlux({
   // empêchant définitivement le restore par lien e-mail.
   const restoreStartedRef = useRef(false);
 
-  const otpTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // ------------------------------------------------------------------
   // Helpers
@@ -926,50 +918,14 @@ export default function SouscriptionNouveauFlux({
     }
   };
 
-  // Demande d'OTP pour la signature
-  const handleRequestOtp = async () => {
-    if (!draftId) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await apiAuthPost<{
-        status: string;
-        email: string;
-        ttl_secondes: number;
-        message: string;
-      }>(`/api/v1/souscription/${draftId}/request-otp`, {});
-      // Recette : si l'API renvoie l'OTP (certains environnements de recette),
-      // il est capturé ici pour permettre une signature réelle ; sinon
-      // l'événement de réussite simulé prendra le relais après 30 s.
-      storeRecetteOtp(res);
-      setOtpSent(true);
-      otpTimerRef.current = setTimeout(() => {
-        setError("Le code OTP a expiré. Demandez un nouveau code.");
-      }, res.ttl_secondes * 1000);
-    } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? resolveFormError(err, "souscription", {
-              validation_generic: "Veuillez vérifier les champs du formulaire.",
-              cat_unknown: "Erreur lors de l'envoi du code OTP.",
-            })
-          : "Erreur lors de l'envoi du code OTP."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Signature électronique (OpenSign + OTP)
+  // Signature électronique intégrée (mandat 2026-12-21) : PLUS d'OTP —
+  // l'utilisateur dessine sa signature sur le canevas intégré à la page
+  // (même URL que l'aperçu) puis valide directement.
   const handleSign = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!draftId) return;
     if (!signatureImage || !signatureMetadata) {
       setError("Veuillez apposer votre signature avant de valider.");
-      return;
-    }
-    if (!otp || otp.length !== 6) {
-      setError("Veuillez saisir le code OTP à 6 chiffres avant de valider.");
       return;
     }
     setLoading(true);
@@ -981,7 +937,6 @@ export default function SouscriptionNouveauFlux({
         hash_sha256: string;
         message: string;
       }>(`/api/v1/souscription/${draftId}/sign`, {
-        otp,
         signature_image: signatureImage,
         signature_metadata: signatureMetadata,
       });
@@ -996,7 +951,7 @@ export default function SouscriptionNouveauFlux({
         action: "CONTRACT_SIGNED",
         ip: signatureMetadata.ip,
         details: {
-          otp_verified: true,
+          signature_canvas: true,
           signature_method: signatureMetadata.method,
           signature_timestamp: signatureMetadata.timestamp,
           pack: form.pack,
@@ -1039,9 +994,20 @@ export default function SouscriptionNouveauFlux({
       } catch {
         /* génération PDF non bloquante */
       }
-      // Après signature : reste sur l'étape de signature
-      setStep("sign");
-      saveStep("sign");
+      // Après signature validée : redirection IMMÉDIATE vers l'espace client
+      // (mandat 2026-12-21) — pas d'écran « félicitations » intermédiaire :
+      // la célébration (Lottie agrandie) accueille le client DANS l'espace
+      // client, avec le service, la facture et le contrat déjà visibles.
+      setSignedCompleted(true);
+      try {
+        localStorage.setItem("fedpawa_celebration", "1");
+        localStorage.setItem("fedpawa_celebration_service", service);
+      } catch { /* localStorage indisponible */ }
+      setTimeout(() => {
+        // Onglet par défaut (dashboard) : c'est là que la célébration
+        // grand format et le récapitulatif du service accueillent le client.
+        window.location.href = "/espace-client";
+      }, 600);
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -1084,154 +1050,6 @@ export default function SouscriptionNouveauFlux({
       setLoading(false);
     }
   };
-
-  // ------------------------------------------------------------------
-    // Nettoyage du timer OTP à la démontage
-    // ------------------------------------------------------------------
-    useEffect(() => {
-      return () => {
-        if (otpTimerRef.current) clearTimeout(otpTimerRef.current);
-      };
-    }, []);
-
-  // ------------------------------------------------------------------
-  // Recette : événement de réussite de la signature (30 s après certitude
-  // 100 % que tout est prêt pour la signature manuelle). Prérequis tous
-  // obligatoires (aucune approximation 80 %/95 %) : étape signature active,
-  // paiement confirmé, OTP demandé avec succès (l'e-mail est supposé
-  // fonctionnel), signature dessinée et métadonnées capturées.
-  // ------------------------------------------------------------------
-  const [sigCountdown, setSigCountdown] = useState<number | null>(null);
-  const sigStartedAtRef = useRef<number | null>(null);
-  const sigCancelRef = useRef<(() => void) | null>(null);
-  const sigFiredRef = useRef(false);
-
-  const simulerEvenementReussite = async () => {
-    if (sigFiredRef.current || !draftId || !signatureImage || !signatureMetadata) return;
-    sigFiredRef.current = true;
-    setSigCountdown(null);
-    // 1) Tentative réelle : si un OTP est disponible (saisi par le client ou
-    //    renvoyé par l'API de recette), on signe vraiment côté backend.
-    const otpToUse = otp.length === 6 ? otp : getRecetteOtp();
-    if (otpToUse) {
-      try {
-        const res = await apiAuthPost<{
-          status: string;
-          statut: string;
-          hash_sha256: string;
-        }>(`/api/v1/souscription/${draftId}/sign`, {
-          otp: otpToUse,
-          signature_image: signatureImage,
-          signature_metadata: signatureMetadata,
-        });
-        setHashSha256(res.hash_sha256);
-        setSignedCompleted(true);
-        setStep("sign");
-        saveStep("sign");
-        return;
-      } catch {
-        /* OTP refusé par le backend -> simulation de recette ci-dessous */
-      }
-    }
-    // 2) Événement de réussite simulé : poursuite de la procédure avec une
-    //    empreinte locale calculée sur les données réelles du dossier.
-    const payload = JSON.stringify({
-      draft_id: draftId,
-      pack: form.pack,
-      prix,
-      client: form.nomComplet,
-      entreprise: form.denomination,
-      signe_le: new Date().toISOString(),
-    });
-    let hash = "";
-    try {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
-      hash = Array.from(new Uint8Array(buf))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-    } catch {
-      hash = `RECETTE-${draftId}-${Date.now()}`;
-    }
-    setHashSha256(hash);
-    try {
-      createAuditEntry(
-        String(draftId),
-        "CONTRACT_SIGNED",
-        {
-          otp_verified: false,
-          simulated_event: true,
-          signature_method: signatureMetadata.method,
-          signature_timestamp: signatureMetadata.timestamp,
-          pack: form.pack,
-          prix,
-          email: paymentEmail || form.email,
-          hash_sha256: hash,
-        },
-        {
-          ip: signatureMetadata.ip,
-          userAgent: signatureMetadata.userAgent,
-          sessionId: draftId.toString(),
-        },
-      );
-    } catch {
-      /* journal d'audit non bloquant */
-    }
-    try {
-      generateSignedPDF(
-        {
-          pack: form.pack,
-          prix,
-          nomComplet: form.nomComplet,
-          denomination: form.denomination,
-          email: paymentEmail || form.email,
-        },
-        signatureImage,
-        { transactionId: null, montant: prix },
-        auditEntries,
-        hash,
-      );
-    } catch {
-      /* génération PDF non bloquante */
-    }
-    setSignedCompleted(true);
-    setStep("sign");
-    saveStep("sign");
-  };
-
-  useEffect(() => {
-    sigCancelRef.current?.();
-    sigCancelRef.current = null;
-    // Certitude 100 % : tous les prérequis sont réunis, sans exception.
-    const fullyReady =
-      step === "sign" &&
-      !signedCompleted &&
-      !loading &&
-      otpSent &&
-      paymentConfirmed &&
-      !!signatureImage &&
-      !!signatureMetadata &&
-      !!draftId;
-    if (!fullyReady) {
-      sigStartedAtRef.current = null;
-      return;
-    }
-    sigFiredRef.current = false;
-    sigStartedAtRef.current = Date.now();
-    setSigCountdown(SIGNATURE_SIMULATION_DELAY_MS);
-    sigCancelRef.current = scheduleSignatureSuccessEvent(() => {
-      simulerEvenementReussite();
-    });
-    const tick = setInterval(() => {
-      if (sigStartedAtRef.current === null) return;
-      const elapsed = Date.now() - sigStartedAtRef.current;
-      setSigCountdown(Math.max(0, SIGNATURE_SIMULATION_DELAY_MS - elapsed));
-    }, 1000);
-    return () => {
-      clearInterval(tick);
-      sigCancelRef.current?.();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, signedCompleted, otpSent, paymentConfirmed, signatureImage, signatureMetadata, loading]);
 
   // 🔔 Polling Campay : vérifie le statut paiement toutes les 15s
     // Après initiation du paiement, attend confirmation avant de passer à la signature
@@ -1276,32 +1094,6 @@ export default function SouscriptionNouveauFlux({
         if (interval) clearInterval(interval);
       };
     }, [paymentInitiated, paymentConfirmed, draftId]);
-
-  // 🔔 Polling de l'étape signature : détecte l'événement de réussite simulé
-  // (« signature manuelle prête à 100 % » → événement de réussite lancé 30 s
-  // après côté serveur, le dossier passe en « completed » sans action
-  // utilisateur supplémentaire). Affiche l'écran de félicitations dès que le
-  // statut « completed » est observé. Inoffensif pour le chemin réel : si
-  // l'utilisateur signe normalement (OTP + canvas), signedCompleted est déjà
-  // posé par handleSign et le polling s'arrête.
-    useEffect(() => {
-      if (step !== 'sign' || !otpSent || signedCompleted || !draftId) return;
-      const SIGN_POLL_INTERVAL_MS = 10_000;
-      const interval = setInterval(async () => {
-        try {
-          const data = await apiAuthGet<{
-            status: string;
-            statut: string;
-          }>(`/api/v1/souscription/${draftId}`);
-          if (data.statut === 'completed' || data.status === 'completed') {
-            setSignedCompleted(true);
-          }
-        } catch {
-          // Erreur réseau transitoire : le prochain tick retentera.
-        }
-      }, SIGN_POLL_INTERVAL_MS);
-      return () => clearInterval(interval);
-    }, [step, otpSent, signedCompleted, draftId]);
 
   // ============================================================================
   // Rendu JSX
@@ -1712,209 +1504,104 @@ export default function SouscriptionNouveauFlux({
                     </div>
                   </section>
                 )}
-                {/* ÉTAPE SIGNATURE (étape 3, conservée) */}
-                {step === "sign" && signedCompleted && (
-                  <section className="tunnel-step-content active" data-step="success" aria-live="polite">
-                    <div className="congrats-card">
-                      {/* Animation de coche + confettis (substitut lottie, sans dépendance) */}
-                      <div className="congrats-check" aria-hidden="true">
-                        <svg viewBox="0 0 100 100">
-                          <circle className="cc-circle" cx="50" cy="50" r="40" />
-                          <polyline className="cc-tick" points="32,52 45,64 70,38" />
-                        </svg>
-                        {Array.from({ length: 12 }).map((_, i) => (
-                          <span
-                            key={i}
-                            className="congrats-particle"
-                            style={{
-                              left: `${8 + i * 7.5}%`,
-                              background: i % 2 === 0 ? "var(--color-primary)" : "var(--color-success)",
-                              animationDelay: `${0.55 + (i % 4) * 0.12}s`,
-                            }}
-                          />
-                        ))}
-                      </div>
-                      <h3 className="congrats-title">Félicitations, votre souscription est finalisée !</h3>
-                      <p className="congrats-text">
-                        Signature reçue et vérifiée — votre contrat est scellé.
-                        Votre paiement a été confirmé et un e-mail de confirmation
-                        vous a été envoyé.
-                      </p>
-                      <p className="congrats-text">
-                        Votre service <strong>{packLabel}</strong> est désormais activé
-                        dans votre espace client : vous y retrouverez votre contrat
-                        signé et vos documents.
-                      </p>
-                      {hashSha256 && (
-                        <p className="congrats-hash">
-                          Empreinte SHA-256 du contrat signé : {hashSha256}
-                        </p>
-                      )}
-                      <div className="congrats-actions">
-                        <a
-                          href="/espace-client?tab=contrats"
-                          className="btn btn-primary"
-                          style={{ textDecoration: "none" }}
-                        >
-                          Accéder à mon espace client
-                        </a>
-                      </div>
-                    </div>
-                  </section>
-                )}
-
+                {/* ÉTAPE 3 — SIGNATURE INTÉGRÉE (sans OTP, mandat 2026-12-21) :
+                    même URL que l'aperçu, canevas de signature directement
+                    intégré à la page. Après validation : redirection
+                    immédiate vers l'espace client (célébration agrandie). */}
                 {step === "sign" && !signedCompleted && (
-                  <div
-                    id="signature-modal-overlay"
-                    style={{
-                      position: "fixed",
-                      inset: 0,
-                      background: "rgba(8,12,24,0.55)",
-                      zIndex: 9999,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      padding: 20,
-                    }}
-                  >
-                    <div
-                      id="signature-modal"
-                      role="dialog"
-                      aria-modal="true"
-                      style={{
-                        background: "var(--color-bg-main)",
-                        borderRadius: 14,
-                        maxWidth: 640,
-                        width: "100%",
-                        maxHeight: "90vh",
-                        overflowY: "auto",
-                        padding: 32,
-                        boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-                        border: "1px solid var(--color-border)",
-                      }}
-                    >
-                      <h3 style={{ marginBottom: 10 }}>{t.signTitle || "Signature électronique"}</h3>
-                      <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.55, marginBottom: 20 }}>
-                        Un code OTP à 6 chiffres a été envoyé à {paymentEmail || form.email}. Il est valable 24 heures.
+                  <section className="tunnel-step-content active" data-step="sign" aria-live="polite">
+                    <div className="form-section">
+                      <h2 className="form-section-title">
+                        <span className="form-section-num">3</span> Signature électronique
+                      </h2>
+                      <p className="section-intro">
+                        Apposez votre signature dans le cadre ci-dessous puis validez :
+                        votre contrat sera scellé, votre service activé et votre espace
+                        client débloqué instantanément.
                       </p>
 
-                      {/* Contrat final (pré-rempli depuis le draft) */}
-                      <div style={{ marginBottom: 20, padding: 16, background: "#f8fafc", borderRadius: 8, border: "1px solid #e2e8f0" }}>
-                        <h4 style={{ fontSize: "0.9rem", marginBottom: 8, color: "#15294D" }}>Contrat à signer</h4>
-                        <p style={{ fontSize: "0.85rem", color: "#64748b", marginBottom: 6 }}>
+                      {/* Contrat récapitulatif (pré-rempli depuis le draft) */}
+                      <div style={{ marginBottom: 20, padding: 16, background: "var(--color-bg-section)", borderRadius: 8, border: "1px solid var(--color-border)" }}>
+                        <h4 style={{ fontSize: "0.9rem", marginBottom: 8, color: "var(--color-heading)" }}>Contrat à signer</h4>
+                        <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: 6 }}>
                           <strong>Forfait :</strong> {packLabel}
                         </p>
-                        <p style={{ fontSize: "0.85rem", color: "#64748b", marginBottom: 6 }}>
+                        <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: 6 }}>
                           <strong>Montant :</strong> {fmtFCFA(total)}
                         </p>
-                        <p style={{ fontSize: "0.85rem", color: "#64748b", marginBottom: 6 }}>
+                        <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: 6 }}>
                           <strong>Client :</strong> {form.nomComplet || "—"}
                         </p>
-                        <p style={{ fontSize: "0.85rem", color: "#64748b" }}>
+                        <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: 0 }}>
                           <strong>Entreprise :</strong> {form.denomination || "—"}
                         </p>
                       </div>
 
-                      {!otpSent && (
-                        <div className="flex justify-end">
-                          <button
-                            onClick={handleRequestOtp}
-                            disabled={loading}
-                            className={"text-sm bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50" + (loading ? " is-loading" : "")}
-                          >
-                            {loading && <span className="btn-spinner" />}
-                            {loading ? "Envoi…" : "Envoyer le code OTP"}
-                          </button>
-                        </div>
-                      )}
+                      {/* Canevas de signature intégré — ouvert d'emblée, sans
+                          OTP ni modal : l'utilisateur dessine puis valide. */}
+                      <OpenSignCanvas
+                        onComplete={(signatureDataUrl, metadata) => {
+                          setSignatureImage(signatureDataUrl);
+                          setSignatureMetadata(metadata);
+                        }}
+                        onCancel={() => {
+                          setSignatureImage(null);
+                          setSignatureMetadata(null);
+                        }}
+                        disabled={loading}
+                      />
 
-                      {otpSent && (
-                        <div style={{ marginTop: 16 }}>
-                          <OpenSignCanvas
-                            onComplete={(signatureDataUrl, metadata) => {
-                              setSignatureImage(signatureDataUrl);
-                              setSignatureMetadata(metadata);
-                            }}
-                            onCancel={() => {
-                              setSignatureImage(null);
-                              setSignatureMetadata(null);
-                            }}
-                            disabled={loading}
-                          />
-                        </div>
-                      )}
-
-                      {otpSent && signatureImage && (
-                        <div style={{ marginTop: 16, padding: 12, background: "#f0fdf4", borderRadius: 8, border: "1px solid #bbf7d0" }}>
-                          <p style={{ fontSize: "0.85rem", color: "#166534", margin: 0 }}>
-                            ✓ Signature capturée. Veuillez maintenant saisir le code OTP.
+                      {signatureImage && (
+                        <div style={{ marginTop: 16, padding: 12, background: "rgba(30,125,79,0.08)", borderRadius: 8, border: "1px solid var(--color-success)" }}>
+                          <p style={{ fontSize: "0.85rem", color: "var(--color-success)", margin: 0 }}>
+                            ✓ Signature capturée. Vous pouvez valider votre signature.
                           </p>
                         </div>
                       )}
 
-                      {sigCountdown !== null && (
-                        <div
-                          style={{
-                            marginTop: 16,
-                            padding: 12,
-                            background: "#fef9c3",
-                            borderRadius: 8,
-                            border: "1px solid #fde047",
-                          }}
-                          data-testid="recette-signature-countdown"
+                      {error && (
+                        <div className="st-banner st-error" role="alert" style={{ marginTop: 16 }}>
+                          <svg className="st-icon" viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M15 9l-6 6M9 9l6 6" />
+                          </svg>
+                          <div><strong>Signature refusée.</strong>{` ${error}`}</div>
+                        </div>
+                      )}
+
+                      <form onSubmit={handleSign} style={{ marginTop: 20 }}>
+                        <button
+                          type="submit"
+                          disabled={loading || !signatureImage}
+                          className={"btn btn-primary" + (loading ? " is-loading" : "")}
+                          style={{ width: "100%", padding: "16px 20px", fontSize: "1rem" }}
                         >
-                          <p style={{ fontSize: "0.85rem", color: "#854d0e", margin: 0 }}>
-                            <strong>Recette — signature prête à 100 %.</strong> L&apos;événement
-                            de réussite sera lancé automatiquement dans{" "}
-                            {formatCountdown(sigCountdown)} si vous ne validez pas le code OTP
-                            d&apos;ici là.
-                          </p>
-                        </div>
-                      )}
-
-                      {otpSent && (
-                        <form onSubmit={handleSign} className="space-y-4" style={{ marginTop: 16 }}>
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                              Code OTP à 6 chiffres
-                            </label>
-                            <input
-                              type="text"
-                              required
-                              maxLength={6}
-                              value={otp}
-                              onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                              className="w-full border border-gray-300 rounded px-3 py-2 text-center text-lg font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                              placeholder="123456"
-                              autoComplete="off"
-                            />
-                          </div>
-                          <div className="flex justify-between">
-                            <button
-                              type="button"
-                              onClick={handleRequestOtp}
-                              disabled={loading}
-                              className="text-sm text-gray-600 hover:underline disabled:opacity-50"
-                            >
-                              Renvoyer le code
-                            </button>
-                            <button
-                              type="submit"
-                              disabled={
-                                loading ||
-                                otp.length !== 6 ||
-                                !signatureImage
-                              }
-                              className={"bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 disabled:opacity-50" + (loading ? " is-loading" : "")}
-                            >
-                              {loading && <span className="btn-spinner" />}
-                              {loading ? "Vérification…" : "Valider et signer"}
-                            </button>
-                          </div>
-                        </form>
-                      )}
+                          {loading && <span className="btn-spinner" />}
+                          {loading ? "Scellement du contrat…" : "Valider ma signature"}
+                        </button>
+                        <p style={{ color: "var(--color-text-muted)", fontSize: "0.78rem", textAlign: "center", marginTop: 10, marginBottom: 0 }}>
+                          Votre contrat signé vous sera envoyé par e-mail et sera
+                          disponible dans votre espace client.
+                        </p>
+                      </form>
                     </div>
-                  </div>
+                  </section>
+                )}
+
+                {/* Signature validée : transition courte puis redirection
+                    AUTOMATIQUE vers l'espace client (célébration agrandie). */}
+                {step === "sign" && signedCompleted && (
+                  <section className="tunnel-step-content active" data-step="sign-done" aria-live="polite">
+                    <div style={{ textAlign: "center", padding: "48px 20px" }}>
+                      <span className="btn-spinner" style={{ width: 22, height: 22, borderWidth: 3, display: "inline-block", verticalAlign: "-4px", marginRight: 12 }} />
+                      <strong style={{ color: "var(--color-heading)", fontSize: "1.05rem" }}>
+                        Signature enregistrée — ouverture de votre espace client…
+                      </strong>
+                      <p style={{ color: "var(--color-text-muted)", fontSize: "0.9rem", marginTop: 8 }}>
+                        Votre contrat signé, votre facture et votre service vous y attendent.
+                      </p>
+                    </div>
+                  </section>
                 )}
               </>
             )}

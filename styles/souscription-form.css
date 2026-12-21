@@ -544,8 +544,60 @@
 
 .congrats-actions { display: flex; gap: 12px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
 
+/* ------------------------------------------------------------------ */
+/* 6.b CÉLÉBRATION GRAND FORMAT (espace client, mandat 2026-12-21) :  */
+/*     animation 3x plus grande (84px -> 252px), plus de confettis,   */
+/*     titres et textes agrandis.                                      */
+/* ------------------------------------------------------------------ */
+
+.congrats-card--grand {
+  padding: 64px 32px 52px;
+  border-width: 1px;
+}
+
+.congrats-check--grand {
+  width: 252px;   /* 3 x 84px */
+  height: 252px;
+  margin: 0 auto 28px;
+}
+
+.congrats-check--grand .cc-circle { stroke-width: 2.5; }
+.congrats-check--grand .cc-tick { stroke-width: 3; }
+
+.congrats-particle--grand {
+  width: 14px;
+  height: 14px;
+  top: 52px;
+}
+
+@keyframes cc-confetti-grand {
+  0% { opacity: 0; transform: translateY(0) rotate(0deg) scale(1); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(260px) rotate(340deg) scale(1.15); }
+}
+.congrats-particle--grand { animation-name: cc-confetti-grand; animation-duration: 2.1s; }
+
+.congrats-title--grand {
+  font-size: 2rem;
+  margin-bottom: 14px;
+}
+
+.congrats-text--grand {
+  font-size: 1.02rem;
+  max-width: 560px;
+  margin: 0 auto 12px;
+}
+
+@media (max-width: 640px) {
+  .congrats-check--grand { width: 200px; height: 200px; }
+  .congrats-title--grand { font-size: 1.5rem; }
+  .congrats-text--grand { font-size: 0.95rem; }
+  .congrats-card--grand { padding: 48px 18px 40px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .congrats-check .cc-circle,
   .congrats-check .cc-tick,
   .congrats-particle { animation: none; stroke-dashoffset: 0; opacity: 1; }
+  .congrats-particle--grand { animation: none; }
 }

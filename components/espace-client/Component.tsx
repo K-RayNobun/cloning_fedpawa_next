@@ -467,6 +467,18 @@ function useDashboardData(reloadKey: number): LoadState {
   return state;
 }
 
+/** Libellé lisible d'un service (message de célébration). */
+function serviceLabel(service: string): string {
+  const labels: Record<string, string> = {
+    "domiciliation": "domiciliation d'entreprise",
+    "creation-entreprise": "création d'entreprise",
+    "conseil-fiscal": "conseil juridique et fiscal",
+    "oapi": "protection OAPI (propriété intellectuelle)",
+    "contrats": "rédaction de contrats",
+  };
+  return labels[service] ?? service;
+}
+
 function LoadingLine() {
   return (
     <div className="db-section" style={{ color: "var(--color-text-muted)", padding: "28px 12px", textAlign: "center" }}>
@@ -488,22 +500,30 @@ function ErrorLine({ message }: { message: string }) {
 // ==========================================================
 
 function TabDashboard() {
-  const { data, loading, error } = useDashboardData(0);
-
   // Mandat phase 2 : félicitations à l'arrivée juste après une
-  // souscription finalisée (drapeau posé par le tunnel), avec
-  // l'animation de célébration type Lottie — affichée une seule fois.
+  // souscription finalisée (drapeau posé par le tunnel ou la page de
+  // paiement 2.B), avec l'animation de célébration type Lottie —
+  // affichée une seule fois, en GRAND FORMAT (mandat 2026-12-21 :
+  // 3 fois plus grande).
   const [celebration, setCelebration] = useState(false);
+  const [celebrationService, setCelebrationService] = useState<string>("");
   useEffect(() => {
     try {
       if (localStorage.getItem("fedpawa_celebration") === "1") {
         localStorage.removeItem("fedpawa_celebration");
+        setCelebrationService(localStorage.getItem("fedpawa_celebration_service") || "");
+        localStorage.removeItem("fedpawa_celebration_service");
         setCelebration(true);
       }
     } catch {
       /* localStorage indisponible */
     }
   }, []);
+
+  // Les nouveaux blocs (abonnement, facture, contrat) doivent apparaître
+  // SANS recharger la page : la célébration force un rechargement des
+  // données du dashboard (clé de rechargement 0 -> 1).
+  const { data, loading, error } = useDashboardData(celebration ? 1 : 0);
 
   if (error) return <ErrorLine message={error} />;
   if (!data) return null;
@@ -515,37 +535,44 @@ function TabDashboard() {
   return (
     <div className="db-tab-content active" id="tab-dashboard">
       {celebration && (
-        <div className="congrats-card" data-testid="espace-celebration">
-          {/* Animation de félicitations type Lottie (SVG + CSS, sans dépendance) */}
-          <div className="congrats-check" aria-hidden="true">
+        <div className="congrats-card congrats-card--grand" data-testid="espace-celebration">
+          {/* Animation de félicitations type Lottie (SVG + CSS, sans
+              dépendance) — GRAND FORMAT (mandat : 3 fois plus grande). */}
+          <div className="congrats-check congrats-check--grand" aria-hidden="true">
             <svg viewBox="0 0 100 100">
               <circle className="cc-circle" cx="50" cy="50" r="40" />
               <polyline className="cc-tick" points="32,52 45,64 70,38" />
             </svg>
-            {Array.from({ length: 12 }).map((_, i) => (
+            {Array.from({ length: 18 }).map((_, i) => (
               <span
                 key={i}
-                className="congrats-particle"
+                className="congrats-particle congrats-particle--grand"
                 style={{
-                  left: `${8 + i * 7.5}%`,
+                  left: `${4 + i * 5.4}%`,
                   background: i % 2 === 0 ? "var(--color-primary)" : "var(--color-success)",
-                  animationDelay: `${0.55 + (i % 4) * 0.12}s`,
+                  animationDelay: `${0.55 + (i % 6) * 0.12}s`,
                 }}
               />
             ))}
           </div>
-          <h3 className="congrats-title">Félicitations, votre souscription est finalisée !</h3>
-          <p className="congrats-text">
-            Votre service est désormais actif. Retrouvez vos documents,
-            votre contrat signé et vos factures dans cet espace.
+          <h3 className="congrats-title congrats-title--grand">
+            Félicitations{data.client?.nom ? `, ${data.client.nom}` : ""} !
+          </h3>
+          <p className="congrats-text congrats-text--grand">
+            {celebrationService === "domiciliation" || celebrationService === ""
+              ? "Votre souscription à la domiciliation d'entreprise"
+              : `Votre souscription au service ${serviceLabel(celebrationService)}`}{" "}
+            est finalisée. Vous pouvez désormais consulter les blocs
+            supplémentaires de cet espace : votre contrat signé, vos factures,
+            vos documents et votre abonnement actif.
           </p>
           <div className="congrats-actions">
             <button
               type="button"
-              className="btn btn-outline"
+              className="btn btn-primary"
               onClick={() => setCelebration(false)}
             >
-              Commencer à explorer
+              Découvrir mon espace
             </button>
           </div>
         </div>
