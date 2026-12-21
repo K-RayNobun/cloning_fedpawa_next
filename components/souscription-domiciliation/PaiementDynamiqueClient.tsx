@@ -4,7 +4,7 @@
 // FEDPAWA — Page de paiement dynamique (sous-étape 2.b du flux nominal)
 // Route : /souscription-nouveau-flux/paiement/[token]
 // Le client arrive ici via le lien reçu par e-mail (jeton à usage unique,
-// 30 minutes). Design fidèle à /paiement-conseil-fiscal (référence validée) :
+// 24 heures). Design fidèle à /paiement-conseil-fiscal (référence validée) :
 // facture (FactureDisplay) → formulaire Mobile Money → écran de statut.
 //
 // États gérés (couleurs de statut) :
@@ -184,7 +184,7 @@ export default function PaiementDynamiqueClient({ token }: { token: string }) {
           <div className="paiement-section-eyebrow">Souscription · Paiement</div>
           <h1 className="paiement-section-title">Paiement — <em>Domiciliation d&apos;Entreprise</em></h1>
           <p className="paiement-section-sub">
-            {entreprise || "Votre dossier de domiciliation"} — lien de paiement sécurisé à usage unique (30 minutes).
+            {entreprise || "Votre dossier de domiciliation"} — lien de paiement sécurisé valable 24 heures.
           </p>
         </div>
 
@@ -211,7 +211,7 @@ export default function PaiementDynamiqueClient({ token }: { token: string }) {
               </div>
             </div>
             <p style={{ color: "var(--color-text-muted)", fontSize: "0.92rem", lineHeight: 1.6 }}>
-              Ce lien est à usage unique et valable 30 minutes. Pour continuer :
+              Ce lien est valable 24 heures. Pour continuer :
               revenez sur votre page de souscription à l&apos;étape « Paiement »,
               saisissez à nouveau votre e-mail privé, puis ouvrez le nouveau lien
               reçu. Si le problème persiste, contactez notre support.
