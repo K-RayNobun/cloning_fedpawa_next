@@ -1183,7 +1183,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
               <div
                 className="gfs-mobile-fill"
                 id="genStepFill"
-                style={{ width: `${((step - 1) / Math.max(TOTAL_STEPS - 1, 1)) * 100}%` }}
+                style={{ width: `${(step / TOTAL_STEPS) * 100}%` }}
               />
             </div>
           </div>
@@ -1198,7 +1198,16 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                   key={n}
                   className={"gfs-step" + (isActive ? " is-active" : "") + (isDone ? " is-done" : "")}
                   data-step={n}
+                  role={isDone ? "button" : undefined}
+                  tabIndex={isDone ? 0 : undefined}
+                  aria-disabled={isDone ? undefined : true}
                   onClick={() => isDone && goToStep(n)}
+                  onKeyDown={(e) => {
+                    if (isDone && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      goToStep(n);
+                    }
+                  }}
                 >
                   <span className="gfs-dot">{isDone ? "✓" : n}</span>
                   <span className="gfs-label">{label}</span>

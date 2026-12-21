@@ -99,6 +99,7 @@ export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
           className={`nav-drop nav-mega${megaOpen ? " open" : ""}`}
           onMouseEnter={openMegaNow}
           onMouseLeave={scheduleMegaClose}
+          onFocus={openMegaNow}
         >
           <button
             type="button"
@@ -109,6 +110,13 @@ export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
             onClick={() => {
               clearMegaTimer();
               setMegaOpen((v) => !v);
+            }}
+            onBlur={(e) => {
+              // fermeture quand le focus quitte tout le méga-menu (onglet + panneau)
+              if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node)) {
+                clearMegaTimer();
+                setMegaOpen(false);
+              }
             }}
           >
             {solutionsI18n.menu}
