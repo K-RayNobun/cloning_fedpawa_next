@@ -45,8 +45,14 @@ export default function BeforeAfterSlider({ before, after, locale = "fr" }) {
   };
 
   const onKey = (e) => {
+    // Audit #40 : flèches = ±5 %, PageUp/PageDown = ±20 %, Home/End = extrêmes
+    // (0 % et 100 %) — le clavier doit atteindre les mêmes extrêmes que la souris.
     if (e.key === "ArrowLeft") setPos((p) => Math.max(0, p - 5));
     if (e.key === "ArrowRight") setPos((p) => Math.min(100, p + 5));
+    if (e.key === "PageUp") setPos((p) => Math.max(0, p - 20));
+    if (e.key === "PageDown") setPos((p) => Math.min(100, p + 20));
+    if (e.key === "Home") setPos(0);
+    if (e.key === "End") setPos(100);
   };
 
   const t = locale === "en" ? { before: "Before", after: "After", hint: "Drag the handle to compare." } : { before: "Avant", after: "Après", hint: "Faites glisser la poignée pour comparer." };
