@@ -73,6 +73,42 @@ const BAND_CAPTIONS: Record<string, { fr: [string, string]; en: [string, string]
   },
 };
 
+/** Mots-clés du bandeau défilant par métier (design copy du marquee). */
+const SECTOR_KEYWORDS: Record<string, { fr: string[]; en: string[] }> = {
+  "mental-health": {
+    fr: ["Cadre apaisé", "Confidentialité", "Courrier sécurisé", "Accueil soigné", "Concentration", "Sérénité administrative"],
+    en: ["Soothing setting", "Confidentiality", "Secure mail", "Caring reception", "Focus", "Administrative serenity"],
+  },
+  juristes: {
+    fr: ["Cabinet crédible", "Courrier horodaté", "Recevoir vos clients", "Confidentialité absolue", "Scan systématique", "Image d'expertise"],
+    en: ["Credible firm", "Timestamped mail", "Welcome your clients", "Absolute confidentiality", "Systematic scanning", "Expert image"],
+  },
+  associations: {
+    fr: ["Siège officiel", "Traçabilité bailleurs", "Coordination terrain", "Archivage numérique", "Gouvernance", "Confiance des partenaires"],
+    en: ["Official seat", "Donor traceability", "Field coordination", "Digital archiving", "Governance", "Partner trust"],
+  },
+  consultants: {
+    fr: ["Base d'opérations", "Image professionnelle", "Courrier traité", "Rendez-vous clients", "Mobilité", "Zéro friction administrative"],
+    en: ["Operations base", "Professional image", "Handled mail", "Client meetings", "Mobility", "Zero admin friction"],
+  },
+  commercants: {
+    fr: ["Siège derrière la boutique", "Factures centralisées", "Courrier trié", "Inventaires administrés", "Sérénité fiscale", "Image sérieuse"],
+    en: ["Seat behind the shop", "Centralised invoices", "Sorted mail", "Managed inventories", "Tax peace of mind", "Serious image"],
+  },
+  startups: {
+    fr: ["Adresse de croissance", "Investisseurs rassurés", "Domiciliation légale", "Courrier scanné", "Mentions conformes", "Rapidité"],
+    en: ["Growth address", "Reassured investors", "Legal domicile", "Scanned mail", "Compliant mentions", "Speed"],
+  },
+  "marches-publics": {
+    fr: ["Siège conforme", "Dossiers d'appels d'offres", "Réception garantie", "Éligibilité vérifiée", "Traçabilité", "Professionnalisme"],
+    en: ["Compliant seat", "Tender files", "Guaranteed reception", "Verified eligibility", "Traceability", "Professionalism"],
+  },
+  remote: {
+    fr: ["Siège à Douala", "Travailler de loin", "Courrier digitalisé", "Conformité OHADA", "Réexpédition", "Ligne locale"],
+    en: ["Douala seat", "Work from afar", "Digitised mail", "OHADA compliance", "Forwarding", "Local line"],
+  },
+};
+
 /** Visuels HD par métier (téléchargés depuis le web, optimisés, locaux). */
 const SECTOR_MEDIA: Record<string, { hero: string; narrative: string; band: string }> = {
   "mental-health": {
@@ -211,6 +247,8 @@ export default function SectorSolution({
     <div className="sector-page">
       {/* ============== HERO ============== */}
       <section className="sector-hero" style={{ backgroundImage: `url(${media.hero})` }}>
+        <span className="sector-hero-grain" aria-hidden="true" />
+        <span className="sector-scroll-cue" aria-hidden="true" />
         <div className="container">
           <span className="section-kicker">{t.hero.kicker}</span>
           <h1>{t.hero.title}</h1>
@@ -267,12 +305,34 @@ export default function SectorSolution({
         </figure>
       </div>
 
+      {/* ============== BANDEAU DÉFILANT — mots-clés du métier ============== */}
+      <div className="sector-marquee" aria-hidden="true">
+        <div className="sector-marquee-track">
+          {[0, 1].map((dup) => (
+            <div key={dup} style={{ display: "flex" }}>
+              {(SECTOR_KEYWORDS[sectorSlug] ?? SECTOR_KEYWORDS.startups)[locale].map((k) => (
+                <span key={dup + k} className="sector-marquee-item">{k}</span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* ============== DÉFIS — liste interactive ============== */}
       <Reveal as="section" className="sector-section" variant="up">
         <div className="container">
           <h2 className="sector-h2">{defisTitle}</h2>
           <p className="sector-section-intro">{defisIntro}</p>
           <div className="sector-defis">
+            <span
+              className="sector-defis-rail"
+              aria-hidden="true"
+              style={{
+                height: t.defis.length
+                  ? `${((openDefi + 1) / t.defis.length) * 100}%`
+                  : 0,
+              }}
+            />
             {t.defis.map((d, i) => (
               <div key={d.titre} className={`sector-defi${openDefi === i ? " open" : ""}`}>
                 <button
@@ -324,15 +384,34 @@ export default function SectorSolution({
             <div className="sector-narrative-visual">
               {/* eslint-disable-next-line @next/next/no-img-element -- dimensions inconnues */}
               <img src={media.narrative} alt={t.hero.title} loading="lazy" />
+              <div className="sector-narrative-progress" aria-hidden="true">
+                <div
+                  className="sector-narrative-fill"
+                  style={{
+                    width: t.services.length
+                      ? `${((activeStep + 1) / t.services.length) * 100}%`
+                      : 0,
+                  }}
+                />
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ============== SCÈNE ANIMÉE PROPRE AU SECTEUR ============== */}
+      {/* ============== SCÈNE ANIMÉE PROPRE AU SECTEUR (cadre HUD) ============== */}
       <section className="sector-scene">
         <div className="container">
-          <Scene locale={locale} />
+          <div className="scene-hud">
+            <span className="scene-hud-corner tl" aria-hidden="true" />
+            <span className="scene-hud-corner tr" aria-hidden="true" />
+            <span className="scene-hud-corner bl" aria-hidden="true" />
+            <span className="scene-hud-corner br" aria-hidden="true" />
+            <span className="scene-hud-tag" aria-hidden="true">
+              {locale === "en" ? "Live — your daily flow" : "En direct — votre quotidien"}
+            </span>
+            <Scene locale={locale} />
+          </div>
         </div>
       </section>
 

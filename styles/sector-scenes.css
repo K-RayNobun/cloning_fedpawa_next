@@ -436,6 +436,360 @@
 .sector-cta h2 { font-family: var(--font-serif); color: #f2efe6; font-size: clamp(1.5rem, 3vw, 2.2rem); margin-bottom: 14px; }
 .sector-cta p { color: rgba(242, 239, 230, 0.8); max-width: 62ch; margin: 0 auto 28px; line-height: 1.75; }
 
+/* ==========================================================
+   COUCHE V2 (mandat 2026-12-21) — design et animations PLUS COMPLEXES :
+   grain argentique, halo doré animé, cue de scroll, bandeau marquee
+   défilant, HUD autour de la scène animée, progression du récit,
+   cartes avantages magnétiques, CTA à liseré animé.
+   ========================================================== */
+
+/* --- Hero : grain argentique + halo doré qui dérive lentement --- */
+.sector-hero::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(560px 380px at 22% 30%, rgba(212, 175, 55, 0.13), transparent 62%);
+  animation: sectorHaloDrift 14s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes sectorHaloDrift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(9%, -7%, 0) scale(1.18); }
+}
+.sector-hero-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+.sector-hero .container { z-index: 2; }
+/* Entrée majestueuse du contenu hero */
+.sector-hero .section-kicker,
+.sector-hero h1,
+.sector-hero-lead,
+.sector-price-chips,
+.sector-hero-actions,
+.sector-hero-stats {
+  opacity: 0;
+  animation: sectorHeroIn 0.9s cubic-bezier(0.231, 0.553, 0.353, 1) forwards;
+}
+.sector-hero .section-kicker { animation-delay: 0.05s; }
+.sector-hero h1 { animation-delay: 0.16s; }
+.sector-hero-lead { animation-delay: 0.28s; }
+.sector-hero .sector-price-chips { animation-delay: 0.4s; }
+.sector-hero .sector-hero-actions { animation-delay: 0.5s; }
+.sector-hero .sector-hero-stats { animation-delay: 0.62s; }
+@keyframes sectorHeroIn {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* Titre : liseré doré animé sous le mot clé */
+.sector-hero h1 {
+  position: relative;
+  padding-bottom: 10px;
+  background-image: linear-gradient(92deg, #f2efe6 30%, #e6d2a3 50%, #f2efe6 70%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: sectorTitleSheen 9s ease-in-out infinite;
+}
+@keyframes sectorTitleSheen {
+  0%, 100% { background-position: 0% 0; }
+  50% { background-position: 100% 0; }
+}
+/* Cue de scroll : filet doré qui coule */
+.sector-scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  width: 1px;
+  height: 54px;
+  overflow: hidden;
+  z-index: 2;
+}
+.sector-scroll-cue::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -60%;
+  width: 100%;
+  height: 60%;
+  background: linear-gradient(180deg, transparent, #d4af37);
+  animation: sectorCueDrop 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes sectorCueDrop {
+  to { top: 110%; }
+}
+
+/* --- Bandeau marquee : mots-clés du métier en défilement continu --- */
+.sector-marquee {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 0;
+  background: #070e1d;
+  border-top: 1px solid rgba(212, 175, 55, 0.22);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+}
+.sector-marquee::before,
+.sector-marquee::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 120px;
+  z-index: 2;
+  pointer-events: none;
+}
+.sector-marquee::before { left: 0; background: linear-gradient(90deg, #070e1d, transparent); }
+.sector-marquee::after { right: 0; background: linear-gradient(270deg, #070e1d, transparent); }
+.sector-marquee-track {
+  display: flex;
+  gap: 0;
+  width: max-content;
+  animation: sectorMarquee 30s linear infinite;
+}
+.sector-marquee:hover .sector-marquee-track { animation-play-state: paused; }
+@keyframes sectorMarquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.sector-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 22px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(230, 210, 163, 0.75);
+  white-space: nowrap;
+}
+.sector-marquee-item::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(212, 175, 55, 0.55);
+}
+
+/* --- Défis : rail de progression verticale + numéro magnétique --- */
+.sector-defis { position: relative; padding-left: 26px; }
+.sector-defis::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--color-border);
+  border-radius: 2px;
+}
+.sector-defis-rail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 0;
+  background: linear-gradient(180deg, #d4af37, rgba(212, 175, 55, 0.25));
+  border-radius: 2px;
+  transition: height 0.55s cubic-bezier(0.231, 0.553, 0.353, 1);
+}
+.sector-defi-num {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  height: 34px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: rgba(212, 175, 55, 0.06);
+  transition: background 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.sector-defi:hover .sector-defi-num { transform: translateX(4px); }
+.sector-defi.open .sector-defi-num {
+  background: rgba(212, 175, 55, 0.16);
+  transform: translateX(6px) scale(1.06);
+}
+
+/* --- Récit : barre de progression dorée sur le visuel collant --- */
+.sector-narrative-visual { position: sticky; }
+.sector-narrative-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(7, 14, 29, 0.55);
+  z-index: 2;
+}
+.sector-narrative-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #d4af37, #e6d2a3);
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.8);
+  transition: width 0.5s cubic-bezier(0.231, 0.553, 0.353, 1);
+}
+/* Pastille de l'étape active : anneau pulsé */
+.sector-nstep-num {
+  position: relative;
+  display: inline-block;
+  padding: 6px 2px;
+}
+.sector-nstep.active .sector-nstep-num::after {
+  content: "";
+  position: absolute;
+  inset: -6px -2px;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  border-radius: 10px;
+  animation: sectorRing 2.4s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes sectorRing {
+  0% { opacity: 0.9; transform: scale(0.94); }
+  70% { opacity: 0; transform: scale(1.14); }
+  100% { opacity: 0; }
+}
+
+/* --- Scène animée : cadre HUD + quadrillage technique + coins animés --- */
+.sector-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(212, 175, 55, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212, 175, 55, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(900px 520px at 60% 40%, #000 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(900px 520px at 60% 40%, #000 30%, transparent 75%);
+  pointer-events: none;
+}
+.scene-hud { position: relative; padding: clamp(10px, 2vw, 22px); }
+.scene-hud-corner {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 2px solid rgba(212, 175, 55, 0.65);
+}
+.scene-hud-corner.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+.scene-hud-corner.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+.scene-hud-corner.bl { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+.scene-hud-corner.br { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+.scene-hud-corner.tl, .scene-hud-corner.br { animation: sectorCornerA 5s ease-in-out infinite alternate; }
+.scene-hud-corner.tr, .scene-hud-corner.bl { animation: sectorCornerB 5s ease-in-out infinite alternate; }
+@keyframes sectorCornerA {
+  from { transform: translate(0, 0); opacity: 0.65; }
+  to { transform: translate(-5px, -5px); opacity: 1; }
+}
+@keyframes sectorCornerB {
+  from { transform: translate(0, 0); opacity: 0.65; }
+  to { transform: translate(5px, -5px); opacity: 1; }
+}
+.scene-hud-tag {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 12px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(230, 210, 163, 0.9);
+  background: #0b1526;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* --- Avantages : cartes avec élévation et liseré doré au survol --- */
+.sector-avantage {
+  position: relative;
+  padding: 22px 20px 20px 22px;
+  border-radius: 14px;
+  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.231, 0.553, 0.353, 1), border-color 0.3s ease, box-shadow 0.4s ease;
+}
+.sector-avantage::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, #d4af37, transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.sector-avantage:hover {
+  transform: translateY(-5px);
+  border-color: rgba(212, 175, 55, 0.45);
+  box-shadow: 0 18px 40px rgba(7, 14, 29, 0.45);
+}
+.sector-avantage:hover::before { opacity: 1; }
+.sector-avantage-check {
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
+}
+.sector-avantage:hover .sector-avantage-check {
+  transform: scale(1.12) rotate(-6deg);
+  background: rgba(212, 175, 55, 0.24);
+}
+
+/* --- Témoignages : guillemet flottant + liseré au survol --- */
+.sector-temoignage { position: relative; transition: transform 0.4s cubic-bezier(0.231, 0.553, 0.353, 1), border-color 0.3s ease; }
+.sector-temoignage:hover { transform: translateY(-4px); border-color: rgba(212, 175, 55, 0.4); }
+.sector-temoignage > svg { animation: sceneFloat 5s ease-in-out infinite; }
+
+/* --- CTA : liseré conique animé --- */
+.sector-cta { position: relative; }
+.sector-cta::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--sector-cta-angle, 0deg), transparent 12%, rgba(212, 175, 55, 0.75) 22%, transparent 34%, transparent 62%, rgba(212, 175, 55, 0.4) 74%, transparent 88%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: sectorCtaAngle 9s linear infinite;
+  pointer-events: none;
+}
+@property --sector-cta-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes sectorCtaAngle {
+  to { --sector-cta-angle: 360deg; }
+}
+
+/* --- Responsive v2 --- */
+@media (max-width: 767px) {
+  .sector-defis { padding-left: 14px; }
+  .sector-scroll-cue { display: none; }
+  .sector-marquee-item { padding: 0 14px; letter-spacing: 0.14em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sector-hero::after,
+  .sector-hero h1,
+  .sector-scroll-cue::before,
+  .sector-marquee-track,
+  .scene-hud-corner,
+  .sector-temoignage > svg,
+  .sector-cta::before { animation: none !important; }
+  .sector-hero .section-kicker, .sector-hero h1, .sector-hero-lead,
+  .sector-hero .sector-price-chips, .sector-hero .sector-hero-actions,
+  .sector-hero .sector-hero-stats { opacity: 1 !important; }
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 991px) {
   .sector-narrative { grid-template-columns: 1fr; }
