@@ -6,6 +6,7 @@ export const ui = {
     brand: { name: "FEDPAWA", tagline: "Corporate Solutions" },
     nav: {
       home: "Accueil",
+      aboutUs: "Qui sommes-nous ?",
       profils: "Profils",
       services: "Nos services",
       temoignages: "Témoignages",
@@ -124,6 +125,7 @@ export const ui = {
     brand: { name: "FEDPAWA", tagline: "Corporate Solutions" },
     nav: {
       home: "Home",
+      aboutUs: "About us",
       profils: "Client profiles",
       services: "Our services",
       temoignages: "Testimonials",

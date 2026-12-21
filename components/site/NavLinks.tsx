@@ -240,6 +240,24 @@ export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
             {t.nav.faq}
           </Link>
         </li>
+        {/* Qui sommes-nous ? — libellé long rendu sur deux lignes (mandat
+            2026-12) : une ligne au-dessus, une en dessous, pour ne pas
+            élargir la barre de navigation outre mesure. */}
+        <li>
+          <Link
+            href={routes.aboutUs}
+            className={`nav-link nav-link-stack${isActive(routes.aboutUs) ? " is-active" : ""}`}
+          >
+            {locale === "en" ? (
+              t.nav.aboutUs
+            ) : (
+              <>
+                <span className="nav-link-stack-line">Qui</span>
+                <span className="nav-link-stack-line">sommes-nous&nbsp;?</span>
+              </>
+            )}
+          </Link>
+        </li>
         <li>
           <Link href={routes.contact} className={`nav-link${isActive(routes.contact) ? " is-active" : ""}`}>
             {t.nav.contact}

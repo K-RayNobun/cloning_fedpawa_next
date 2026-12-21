@@ -159,6 +159,8 @@ export default function Header({ locale: localeProp }: HeaderProps) {
     // Publications : visible connecté ou non (mandat 2026-12).
     { href: routes.publications, label: t.nav.publications },
     { href: routes.faq, label: t.nav.faq },
+    // Qui sommes-nous ? ajouté à la navigation (mandat 2026-12).
+    { href: routes.aboutUs, label: t.nav.aboutUs },
     { href: routes.contact, label: t.nav.contact },
   ];
 

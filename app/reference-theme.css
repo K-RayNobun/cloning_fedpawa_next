@@ -67,6 +67,11 @@ h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 700; color: var(--
 .main-nav { display: flex; align-items: center; gap: 22px; }
 .nav-list { display: flex; gap: 16px; align-items: center; }
 .nav-link { font-size: 0.73rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.045em; color: var(--color-text-main); padding: 8px 0; position: relative; white-space: nowrap; }
+/* Onglet « Qui sommes-nous ? » (mandat 2026-12) : libellé long rendu sur
+   deux lignes empilées — une au-dessus, une en dessous — pour limiter la
+   largeur prise dans la barre. Le soulignement doré (::after) reste actif. */
+.nav-link-stack { white-space: normal; line-height: 1.25; text-align: left; }
+.nav-link-stack .nav-link-stack-line { display: block; }
 .top-bar-demo { color: #8FA0BC; letter-spacing: 0.04em; }
 .nav-link:hover { color: #fff; }
 .nav-link::after { content: ""; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--color-gold); transition: var(--transition-fast); }
