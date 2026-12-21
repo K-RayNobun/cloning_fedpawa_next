@@ -71,7 +71,7 @@ h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 700; color: var(--
    deux lignes empilées — une au-dessus, une en dessous — pour limiter la
    largeur prise dans la barre. Le soulignement doré (::after) reste actif. */
 .nav-link-stack { white-space: normal; line-height: 1.25; text-align: left; }
-.nav-link-stack .nav-link-stack-line { display: block; }
+.nav-link-stack .nav-link-stack-line { display: block; white-space: nowrap; }
 .top-bar-demo { color: #8FA0BC; letter-spacing: 0.04em; }
 .nav-link:hover { color: #fff; }
 .nav-link::after { content: ""; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--color-gold); transition: var(--transition-fast); }
@@ -559,6 +559,15 @@ textarea.form-control { min-height: 120px; resize: vertical; }
 
 /* (6) Sommaire scrollspy */
 .toc-layout { display: grid; grid-template-columns: 240px 1fr; gap: 44px; align-items: start; }
+/* Mandat 2026-12 (responsivité /profils) : les enfants des grilles de mise
+   en page doivent pouvoir rétrécir. Par défaut, un élément de grille a
+   min-width:auto — la largeur min-content de ses contenus (images JPEG de
+   la simulation, JourneyPlayer…) remontait jusqu'à la grille .toc-layout et
+   forçait des sections entières à ~830px sur écran 320px, coupées à l'écran
+   par le overflow-x: clip du body. */
+.toc-layout > *, .situation-layout > *, .obstacle-row > *, .obstacle-list > *,
+.proof-band > *, .case-card > *, .calc-grid > *, .faq-form-card > *,
+.situation-layout, .obstacle-row, .obstacle-list, .proof-band, .case-card { min-width: 0; }
 .toc { position: sticky; top: 110px; background: var(--glass-bg); border: 1px solid var(--color-border); border-radius: 10px; padding: 22px 18px; backdrop-filter: blur(10px); }
 .toc-title { display: flex; align-items: center; gap: 8px; font-family: var(--font-sans); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-gold); margin-bottom: 14px; }
 .toc ol { display: flex; flex-direction: column; gap: 4px; }
@@ -856,6 +865,8 @@ textarea.form-control { min-height: 120px; resize: vertical; }
   .whatsapp-float { width: 50px; height: 50px; bottom: 18px; right: 18px; }
   .back-to-top { bottom: 18px; left: 16px; width: 42px; height: 42px; }
   .profile-grid, .services-grid, .home-grid, .rings-band { grid-template-columns: 1fr; }
+  /* Mandat 2026-12 : les témoignages en 2 colonnes dépassaient de ~30px à 320px (cartes coupées à droite). */
+  .testimonials-grid { grid-template-columns: 1fr; }
   .testimonial-card { padding: 28px 24px; }
   .service-detail, .parcours-box, .contact-form, .faq-form-card, .quiz, .calc { padding: 24px 20px; border-radius: 10px; }
   .stats-wrap { grid-template-columns: 1fr; }
