@@ -1105,6 +1105,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                   onClick={creerCategorie}
                   disabled={busy || !nouvelleCategorie.nom.trim()}
                 >
+                  {busy && <span className="btn-spinner" />}
                   {busy ? "Création…" : "Créer"}
                 </button>
               </div>
@@ -1131,6 +1132,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                   onClick={confirmerSuppressionCategorie}
                   disabled={busy}
                 >
+                  {busy && <span className="btn-spinner" />}
                   {busy ? "Suppression…" : "Supprimer"}
                 </button>
               </div>

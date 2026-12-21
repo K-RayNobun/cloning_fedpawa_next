@@ -955,6 +955,7 @@ function TabDocuments() {
   const [dragOver, setDragOver] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [downloadingZip, setDownloadingZip] = useState(false);
+  const [uploadingKyc, setUploadingKyc] = useState(false);
 
   const kyc: ApiKyc | null = liveData?.kyc ?? data?.kyc ?? null;
   const approuve = kyc?.statuts === "approuvé";
@@ -977,15 +978,19 @@ function TabDocuments() {
       // le backend attend exactement ces deux champs (KycService)
       if (list[0]) fd.append("piece_identite", list[0], list[0].name || "identite.pdf");
       if (list[1]) fd.append("justificatif_domicile", list[1], list[1].name || "justificatif.pdf");
+      setUploadingKyc(true);
       try {
         await apiAuthPostForm("/api/v1/kyc/submit", fd);
         toast("Documents transmis. Validation en cours.", "success");
+        setSelectedFiles([]);
         setReloadKey((k) => k + 1);
       } catch (err) {
         toast(err instanceof Error ? err.message : "Erreur de téléversement.", "error");
+      } finally {
+        setUploadingKyc(false);
       }
     },
-    [toast],
+    [toast, selectedFiles],
   );
 
   const downloadKycZip = async () => {
@@ -1115,16 +1120,16 @@ function TabDocuments() {
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={() => {
-                  submitKyc();
-                  setSelectedFiles([]);
-                }}
+                disabled={uploadingKyc}
+                onClick={() => submitKyc()}
               >
-                Soumettre ces fichiers
+                {uploadingKyc && <span className="btn-spinner" />}
+                {uploadingKyc ? "Téléversement…" : "Soumettre ces fichiers"}
               </button>
               <button
                 type="button"
                 className="btn btn-outline"
+                disabled={uploadingKyc}
                 onClick={() => setSelectedFiles([])}
               >
                 Tout supprimer

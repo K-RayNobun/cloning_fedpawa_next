@@ -38,44 +38,44 @@ const SERVICE_ICONS: Record<string, string> = {
 /** Visuels HD par métier (téléchargés depuis le web, optimisés, locaux). */
 const SECTOR_MEDIA: Record<string, { hero: string; narrative: string; band: string }> = {
   "mental-health": {
-    hero: "/assets/solutions/mental-health/hero.jpg",
-    narrative: "/assets/solutions/mental-health/a.jpg",
-    band: "/assets/solutions/mental-health/b.jpg",
+    hero: "/assets/solutions/mental-health/hero.webp",
+    narrative: "/assets/solutions/mental-health/a.webp",
+    band: "/assets/solutions/mental-health/b.webp",
   },
   juristes: {
-    hero: "/assets/solutions/juristes/hero.jpg",
-    narrative: "/assets/solutions/juristes/a.jpg",
-    band: "/assets/solutions/juristes/b.jpg",
+    hero: "/assets/solutions/juristes/hero.webp",
+    narrative: "/assets/solutions/juristes/a.webp",
+    band: "/assets/solutions/juristes/b.webp",
   },
   associations: {
-    hero: "/assets/solutions/associations/hero.jpg",
-    narrative: "/assets/solutions/associations/a.jpg",
-    band: "/assets/solutions/associations/b.jpg",
+    hero: "/assets/solutions/associations/hero.webp",
+    narrative: "/assets/solutions/associations/a.webp",
+    band: "/assets/solutions/associations/b.webp",
   },
   consultants: {
-    hero: "/assets/solutions/consultants/hero.jpg",
-    narrative: "/assets/solutions/consultants/a.jpg",
-    band: "/assets/solutions/consultants/b.jpg",
+    hero: "/assets/solutions/consultants/hero.webp",
+    narrative: "/assets/solutions/consultants/a.webp",
+    band: "/assets/solutions/consultants/b.webp",
   },
   commercants: {
-    hero: "/assets/solutions/commercants/hero.jpg",
-    narrative: "/assets/solutions/commercants/a.jpg",
-    band: "/assets/solutions/commercants/b.jpg",
+    hero: "/assets/solutions/commercants/hero.webp",
+    narrative: "/assets/solutions/commercants/a.webp",
+    band: "/assets/solutions/commercants/b.webp",
   },
   startups: {
-    hero: "/assets/solutions/startups/hero.jpg",
-    narrative: "/assets/solutions/startups/a.jpg",
-    band: "/assets/solutions/startups/b.jpg",
+    hero: "/assets/solutions/startups/hero.webp",
+    narrative: "/assets/solutions/startups/a.webp",
+    band: "/assets/solutions/startups/b.webp",
   },
   "marches-publics": {
-    hero: "/assets/solutions/marches-publics/hero.jpg",
-    narrative: "/assets/solutions/marches-publics/a.jpg",
-    band: "/assets/solutions/marches-publics/b.jpg",
+    hero: "/assets/solutions/marches-publics/hero.webp",
+    narrative: "/assets/solutions/marches-publics/a.webp",
+    band: "/assets/solutions/marches-publics/b.webp",
   },
   remote: {
-    hero: "/assets/solutions/remote/hero.jpg",
-    narrative: "/assets/solutions/remote/a.jpg",
-    band: "/assets/solutions/remote/b.jpg",
+    hero: "/assets/solutions/remote/hero.webp",
+    narrative: "/assets/solutions/remote/a.webp",
+    band: "/assets/solutions/remote/b.webp",
   },
 };
 
