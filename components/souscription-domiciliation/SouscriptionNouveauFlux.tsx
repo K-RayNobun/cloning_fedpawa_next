@@ -441,6 +441,17 @@ export default function SouscriptionNouveauFlux({
             setPaymentConfirmed(true);
             setEmailPaymentState("sent");
             setEmailPaymentSuccessMsg("Paiement déjà confirmé. Vous pouvez passer à la signature.");
+            // Mandat phase 2 : au retour après paiement du lien e-mail (2.B),
+            // la page 1 doit afficher le message de réussite + le bouton
+            // « Procéder à la signature » — on restaure donc l'étape paiement
+            // (2.A) plutôt que l'aperçu (qui relancerait le délai de 30 s).
+            // Dossier déjà signé (statut completed) : directement l'étape 3.
+            if (d.statut === 'completed') {
+              setStep("sign");
+            } else {
+              setStep("payment");
+            }
+            saveStep("payment");
           }
         }
       } catch (err: any) {

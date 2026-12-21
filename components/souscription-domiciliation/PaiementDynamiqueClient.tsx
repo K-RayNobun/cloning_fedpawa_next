@@ -39,7 +39,22 @@ interface ConsumeResponse {
 }
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-const REDIRECT_SIGNATURE = "/souscription/signature-paiement?service=domiciliation";
+const REDIRECT_SIGNATURE = "/souscription/signature-paiement";
+
+/**
+ * Déduit le service depuis le préfixe du pack du dossier (source unique
+ * lib/tarifs.ts) — le tunnel /souscription/signature-paiement adapte son
+ * flux (contrat + signature pour la domiciliation, paiement seul pour les
+ * 4 autres services) au service passé en ?service=.
+ */
+function serviceDepuisPack(pack?: string | null): string {
+  if (!pack) return "domiciliation";
+  if (pack.startsWith("fiscalite-")) return "conseil-fiscal";
+  if (pack.startsWith("creation-")) return "creation-entreprise";
+  if (pack.startsWith("oapi-")) return "oapi";
+  if (pack.startsWith("contrats-")) return "contrats";
+  return "domiciliation";
+}
 
 export default function PaiementDynamiqueClient({ token }: { token: string }) {
   const [state, setState] = useState<
@@ -82,6 +97,14 @@ export default function PaiementDynamiqueClient({ token }: { token: string }) {
       setClientNom(String(data.client_nom || ""));
       setEntreprise(String(data.entreprise || ""));
       setDraftId(Number(data.draft_id));
+      // Persiste le draftId : au retour après paiement, le tunnel le relit
+      // (mécanisme fedpawa_redirect_draft_id) même si la clé posée par le
+      // formulaire générique a disparu (autre onglet, rechargement).
+      try {
+        if (data.draft_id) {
+          localStorage.setItem("fedpawa_redirect_draft_id", String(data.draft_id));
+        }
+      } catch { /* localStorage indisponible */ }
       // Dossier déjà payé : message final SEUL (integrité du dossier protégée).
       if (data.deja_paye) {
         setState("paid");
@@ -127,9 +150,12 @@ export default function PaiementDynamiqueClient({ token }: { token: string }) {
           "Paiement confirmé. Votre dossier attend désormais votre signature.",
       );
       setState("success");
-      // Redirection vers la signature électronique après 2,5 s
+      // Redirection vers la page 1 du tunnel (2.A) après 2,5 s — service
+      // déduit du pack pour que les 4 services sans contrat retombent sur
+      // leur tunnel « paiement seul » avec les félicitations.
+      const service = serviceDepuisPack(pack);
       setTimeout(() => {
-        window.location.href = REDIRECT_SIGNATURE;
+        window.location.href = `${REDIRECT_SIGNATURE}?service=${service}`;
       }, 2500);
     } catch (e: unknown) {
       setErrorMsg(e instanceof Error ? e.message : "Le paiement a échoué.");
