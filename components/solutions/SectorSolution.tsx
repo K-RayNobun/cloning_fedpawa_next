@@ -35,6 +35,44 @@ const SERVICE_ICONS: Record<string, string> = {
   contrats: "pen",
 };
 
+/** Légendes spécifiques du bandeau photo par métier (audit #25 : les
+    légendes génériques « Votre environnement professionnel » / « Détail du
+    cadre » étaient quasi identiques sur les 8 pages). [bandeau, détail]. */
+const BAND_CAPTIONS: Record<string, { fr: [string, string]; en: [string, string] }> = {
+  "mental-health": {
+    fr: ["Un cadre apaisant, pensé pour la thérapie", "L'espace de consultation, loin de l'agitation"],
+    en: ["A soothing setting designed for therapy", "The consulting room, away from the noise"],
+  },
+  juristes: {
+    fr: ["Le bureau de consultation de votre cabinet", "Recevoir vos clients en toute confiance"],
+    en: ["Your firm's consultation office", "Meet your clients with confidence"],
+  },
+  associations: {
+    fr: ["Vos équipes réunies au siège social", "La coordination de vos projets terrain"],
+    en: ["Your teams gathered at headquarters", "Coordinating your field projects"],
+  },
+  consultants: {
+    fr: ["Votre base d'opérations à Douala", "L'escale entre deux missions client"],
+    en: ["Your operations base in Douala", "The stopover between client assignments"],
+  },
+  commercants: {
+    fr: ["Le siège social derrière votre boutique", "Vos marchandises administrées au siège"],
+    en: ["The registered office behind your shop", "Your inventory administered at headquarters"],
+  },
+  startups: {
+    fr: ["Le QG de votre jeune pousse", "Là où votre croissance se pilote"],
+    en: ["The HQ of your early-stage company", "Where your growth is steered"],
+  },
+  "marches-publics": {
+    fr: ["Le siège social exigé par les appels d'offres", "Un bureau où préparer vos offres"],
+    en: ["The registered office required by tenders", "An office to prepare your bids"],
+  },
+  remote: {
+    fr: ["Votre base arrière au Cameroun", "Travailler de loin, siéger en règle"],
+    en: ["Your back office base in Cameroon", "Work from afar, stay compliant"],
+  },
+};
+
 /** Visuels HD par métier (téléchargés depuis le web, optimisés, locaux). */
 const SECTOR_MEDIA: Record<string, { hero: string; narrative: string; band: string }> = {
   "mental-health": {
@@ -211,14 +249,20 @@ export default function SectorSolution({
           {/* eslint-disable-next-line @next/next/no-img-element -- dimensions inconnues */}
           <img src={media.band} alt={t.hero.title} loading="eager" />
           <figcaption>
-            <span className="spb-caption">{locale === "en" ? "Your professional environment" : "Votre environnement professionnel"}</span>
+            <span className="spb-caption">
+              {BAND_CAPTIONS[sectorSlug]?.[locale]?.[0] ??
+                (locale === "en" ? "Your professional environment" : "Votre environnement professionnel")}
+            </span>
           </figcaption>
         </figure>
         <figure className="spb-item">
           {/* eslint-disable-next-line @next/next/no-img-element -- dimensions inconnues */}
           <img src={media.narrative} alt={t.hero.title} loading="lazy" />
           <figcaption>
-            <span className="spb-caption">{locale === "en" ? "Detail of the setting" : "Détail du cadre"}</span>
+            <span className="spb-caption">
+              {BAND_CAPTIONS[sectorSlug]?.[locale]?.[1] ??
+                (locale === "en" ? "Detail of the setting" : "Détail du cadre")}
+            </span>
           </figcaption>
         </figure>
       </div>

@@ -291,7 +291,14 @@ class H(BaseHTTPRequestHandler):
         if p.startswith("/api/v1/mail/thread"):
             return self._send(200, [])
         if p.startswith("/api/v1/publications"):
-            return self._send(200, {"data": [], "last_page": 1, "current_page": 1})
+            # 1 publication de démo : vérifie le rendu des cartes
+            # (partage social audit #28, médaillons, pagination)
+            return self._send(200, {"data": [{
+                "id": 1, "titre": "Publication de démonstration",
+                "chapeau": "Contenu de test pour la recette E2E.",
+                "type": "texte", "statut": "publie",
+                "publie_le": "2026-12-20T09:00:00Z", "vues": 12,
+            }], "last_page": 1, "current_page": 1})
         if p.startswith("/api/v1/notifications"):
             return self._send(200, {"nonLues": 0})
         if p == "/api/v1/souscription/draft/restore":

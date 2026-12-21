@@ -34,6 +34,12 @@ export const publicationsFr: PageDict = {
   galleryOpen: "Galerie d'images",
   videoLabel: "Vidéo",
   imageLabel: "Image",
+  shareLabel: "Partager :",
+  shareWhatsapp: "Partager sur WhatsApp",
+  shareLinkedin: "Partager sur LinkedIn",
+  shareFacebook: "Partager sur Facebook",
+  shareCopy: "Copier le lien de la publication",
+  shareCopied: "Lien copié.",
 };
 
 export const publicationsEn: PageDict = {
@@ -65,6 +71,12 @@ export const publicationsEn: PageDict = {
   galleryOpen: "Image gallery",
   videoLabel: "Video",
   imageLabel: "Image",
+  shareLabel: "Share:",
+  shareWhatsapp: "Share on WhatsApp",
+  shareLinkedin: "Share on LinkedIn",
+  shareFacebook: "Share on Facebook",
+  shareCopy: "Copy the publication link",
+  shareCopied: "Link copied.",
 };
 
 export const adminPublicationsFr: PageDict = {

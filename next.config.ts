@@ -60,6 +60,15 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   experimental: {},
+  // Redirection de la page legacy de paiement conseil fiscal (audit #26) :
+  // l'ancien flux statique est remplacé par le tunnel phase 2 unique
+  // (/souscription/conseil-fiscal -> 2.A e-mail -> 2.B paiement dynamique).
+  async redirects() {
+    return [
+      { source: "/paiement-conseil-fiscal", destination: "/souscription/conseil-fiscal", permanent: false },
+      { source: "/en/paiement-conseil-fiscal", destination: "/en/souscription/conseil-fiscal", permanent: false },
+    ];
+  },
   // Proxy API local UNIQUEMENT pour l'e2e hors ligne (worker A) :
   // actif seulement si E2E_PROXY_API=1 au build — jamais en prod/test
   // (où NEXT_PUBLIC_API_URL pointe déjà vers l'API, même origine via Caddy
@@ -71,7 +80,6 @@ const nextConfig: NextConfig = {
       return [{ source: "/api/v1/:path*", destination: `${target}/api/v1/:path*` }];
     }
     return [
-      { source: "/paiement-conseil-fiscal", destination: "/paiement-conseil-fiscal.html" },
       // FIX : les rewrites /souscription-nouveau-flux/{paiement,signature}/:token*
       // réécrivaient vers "/[token]" LITTÉRAL — la page dynamique recevait
       // params.token="[token]" et le lien e-mail était toujours "invalide".

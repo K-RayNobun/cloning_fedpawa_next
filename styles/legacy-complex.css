@@ -1364,6 +1364,26 @@ html[data-theme="navy"] .pack-detail-price { color: var(--color-gold); }
 
 .pub-card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 
+/* Partage social d'une publication (audit #28) */
+.pub-share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+
+.pub-share-label { font-size: 0.78rem; color: var(--color-text-muted); }
+
+.pub-share-btn {
+  display: inline-flex; align-items: center;
+  font-size: 0.76rem; font-weight: 600;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-main); text-decoration: none;
+  background: transparent; cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.pub-share-btn:hover, .pub-share-btn:focus-visible {
+  border-color: var(--color-gold); color: var(--color-gold);
+  background: rgba(212, 175, 55, 0.08);
+}
+
 .pub-vues { font-size: 0.78rem; color: var(--color-text-muted); }
 
 .pub-card-body { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--color-border); }

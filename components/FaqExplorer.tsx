@@ -1,17 +1,25 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Accordion from "./Accordion";
 import ContactForm from "./site/ContactForm";
 import { Icon } from "./icons";
 
-// Page /faq : B1 recherche instantanée, B2 accordéons thématiques,
-// B3 formulaire de relance, état « aucun résultat » proposant B3.
+// Page /faq : B1 recherche instantanée (avec debounce 250 ms — audit #27 :
+// le filtrage complet des thèmes s'exécutait à chaque frappe), B2 accordéons
+// thématiques, B3 formulaire de relance, état « aucun résultat » proposant B3.
 export default function FaqExplorer({ themes, page, ui }) {
   const [query, setQuery] = useState("");
+  const [debounced, setDebounced] = useState("");
+
+  // Debounce : la saisie reste instantanée à l'écran, le filtrage suit à 250 ms.
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(query), 250);
+    return () => clearTimeout(id);
+  }, [query]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = debounced.trim().toLowerCase();
     if (!q) return themes.map((t) => ({ ...t, items: t.items }));
     return themes
       .map((t) => ({
@@ -19,10 +27,10 @@ export default function FaqExplorer({ themes, page, ui }) {
         items: t.items.filter((it) => it.q.toLowerCase().includes(q) || it.a.toLowerCase().includes(q)),
       }))
       .filter((t) => t.items.length > 0);
-  }, [query, themes]);
+  }, [debounced, themes]);
 
   const totalResults = filtered.reduce((n, t) => n + t.items.length, 0);
-  const empty = query.trim() && totalResults === 0;
+  const empty = debounced.trim() && totalResults === 0;
 
   return (
     <>

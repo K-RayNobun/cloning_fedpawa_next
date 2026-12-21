@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { type Locale, getPageDictionary } from "@/lib/i18n";
+import { SITE_URL } from "@/lib/seo";
 import { routesFor } from "@/lib/routes";
 import { getToken } from "@/lib/auth";
 import {
@@ -101,6 +102,69 @@ function MediaPreview({
     );
   }
   return null; // texte seul
+}
+
+type PubDict = Record<string, string>;
+
+/** Lien ancré d'une publication (URL absolue pour les partages). */
+function pubLink(pubId: number): string {
+  try {
+    return new URL(`/publications#pub-${pubId}`, SITE_URL).toString();
+  } catch {
+    return `/publications#pub-${pubId}`;
+  }
+}
+
+/** Boutons de partage social d'une publication (audit #28). */
+function PubShare({ pubId, pubTitre, t }: { pubId: number; pubTitre: string; t: PubDict }) {
+  const [copied, setCopied] = useState(false);
+  const link = pubLink(pubId);
+  const u = encodeURIComponent(link);
+  const txt = encodeURIComponent(pubTitre);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      /* presse-papiers indisponible (navigation privée) */
+    }
+  };
+  return (
+    <div className="pub-share" role="group" aria-label={t.shareLabel}>
+      <span className="pub-share-label">{t.shareLabel}</span>
+      <a
+        className="pub-share-btn"
+        href={`https://wa.me/?text=${txt}%20${u}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${t.shareWhatsapp} — ${pubTitre}`}
+      >
+        WhatsApp
+      </a>
+      <a
+        className="pub-share-btn"
+        href={`https://www.linkedin.com/sharing/share-offsite/?url=${u}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${t.shareLinkedin} — ${pubTitre}`}
+      >
+        LinkedIn
+      </a>
+      <a
+        className="pub-share-btn"
+        href={`https://www.facebook.com/sharer/sharer.php?u=${u}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${t.shareFacebook} — ${pubTitre}`}
+      >
+        Facebook
+      </a>
+      <button type="button" className="pub-share-btn pub-share-copy" onClick={copy}>
+        {copied ? t.shareCopied : t.shareCopy}
+      </button>
+    </div>
+  );
 }
 
 export default function PublicationsFeed({ locale = "fr" }: PublicationsFeedProps) {
@@ -263,6 +327,10 @@ export default function PublicationsFeed({ locale = "fr" }: PublicationsFeedProp
                       </span>
                     )}
                   </div>
+
+                  {/* Partage social (audit #28) : WhatsApp / LinkedIn / Facebook
+                      + copie du lien ancré — la page est publique. */}
+                  <PubShare pubId={pub.id} pubTitre={pub.titre} t={t} />
 
                   {expanded && (
                     <div className="pub-card-body">
