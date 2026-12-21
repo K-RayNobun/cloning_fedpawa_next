@@ -1,9 +1,15 @@
-/* paiement-dynamique.css — extrait du design system de /paiement-conseil-fiscal (référence validée par le client), partagé avec la page de paiement dynamique du lien e-mail (PaiementDynamiqueClient). */
-/* ===== Paiement Conseil Fiscal — Style conforme au design system FEDPAWA ===== */
-/* Toutes les couleurs, ombres et rayons proviennent de globals.css */
+/* paiement-dynamique.css — page de paiement du lien e-mail (2.B, PaiementDynamiqueClient).
+   Mandat 2026-12-21 :
+   - PALETTE ALIGNÉE SUR LE SITE (fond crème, cartes blanches, marine + doré) :
+     la page n'est plus une « île » sombre, le rendu est celui du reste du site ;
+   - PADDING MOBILE DIVISÉ PAR DEUX (bords d'écran ↔ carte facture ↔ composant
+     interne) : la facture ne compacte plus sur petit écran ;
+   - grand toggle de MODE (Mobile Money par défaut / Virement bancaire) +
+   panneaux virement (coordonnées, preuve, statut) et écrans de gate d'auth. */
+
 .paiement-page {
   min-height: 100vh;
-  background-color: var(--color-surface-dark);
+  background-color: var(--color-bg-alt);
   color: var(--color-text-main);
   font-family: var(--font-sans);
   line-height: 1.6;
@@ -15,20 +21,6 @@
   margin: 0 auto;
   padding: 0 24px;
 }
-/* Bannière d'avertissement — style sobre */
-.paiement-warning-banner {
-  background: rgba(212, 175, 55, 0.1);
-  border: 1px solid var(--color-border-strong);
-  color: var(--color-text-muted);
-  border-radius: var(--radius);
-  padding: 12px 18px;
-  margin-bottom: 28px;
-  font-size: 0.82rem;
-  line-height: 1.5;
-  display: flex; align-items: center; gap: 12px;
-  font-weight: 500;
-}
-.paiement-warning-banner svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--color-gold); }
 /* En-tête */
 .paiement-section-header { text-align: center; margin-bottom: 28px; }
 .paiement-section-eyebrow {
@@ -55,66 +47,6 @@
   font-size: 0.92rem; color: var(--color-text-muted);
   max-width: 540px; margin: 0 auto;
 }
-/* Stepper à 2 étapes — comme dans le FormulaireGenerique */
-.paiement-stepper {
-  display: flex; align-items: center; justify-content: center;
-  gap: 0; margin: 28px 0 32px;
-}
-.paiement-step {
-  display: flex; align-items: center; gap: 10px;
-  font-size: 0.78rem; font-weight: 600; color: var(--color-text-muted);
-}
-.paiement-step.active { color: var(--color-text-main); }
-.paiement-step-num {
-  width: 28px; height: 28px; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--color-bg-main); border: 1px solid var(--color-border);
-  font-size: 0.78rem; font-weight: 700; color: var(--color-text-muted);
-}
-.paiement-step.active .paiement-step-num {
-  background: var(--color-primary);
-  color: var(--color-on-primary); border-color: var(--color-primary);
-}
-.paiement-step.completed .paiement-step-num {
-  background: var(--color-success);
-  color: var(--color-on-primary); border-color: var(--color-success);
-}
-.paiement-step.completed { color: var(--color-success); }
-.paiement-step-divider {
-  width: 40px; height: 1px;
-  background: var(--color-border);
-  margin: 0 10px;
-}
-/* Toggle de mode de paiement — style sobre */
-.paiement-mode-toggle {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 4px;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  padding: 5px;
-  margin-bottom: 22px;
-}
-.paiement-mode-btn {
-  flex: 1;
-  padding: 10px 22px;
-  font-size: 0.84rem; font-weight: 700;
-  border: none; border-radius: 999px;
-  cursor: pointer;
-  transition: color 0.25s, background 0.25s;
-  color: var(--color-text-muted);
-  background: transparent;
-  letter-spacing: 0.2px;
-  display: inline-flex; align-items: center; gap: 8px;
-}
-.paiement-mode-btn .mode-ico { width: 15px; height: 15px; }
-.paiement-mode-btn:hover:not(.active) { color: var(--color-text-main); }
-.paiement-mode-btn.active {
-  color: var(--color-gold);
-  background: var(--color-primary);
-}
 /* Instruction courte */
 .paiement-intro {
   font-size: 0.88rem; color: var(--color-text-muted);
@@ -136,6 +68,11 @@
   padding: 24px;
   box-shadow: var(--shadow-card);
 }
+/* Bouton sous la facture */
+.paiement-invoice-cta {
+  margin-top: 18px;               /* moitié de l'ancien 24px entre carte et CTA */
+  display: flex; justify-content: flex-end;
+}
 /* Formulaire de paiement (étape 2) */
 .paiement-payment-card {
   background: var(--color-bg-main);
@@ -144,56 +81,39 @@
   padding: 24px;
   box-shadow: var(--shadow-card);
 }
-.paiement-operators {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-  margin-bottom: 20px;
-}
-.paiement-operator-btn {
-  position: relative;
-  padding: 13px 12px;
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-bg-alt);
-  cursor: pointer;
-  transition: all 0.2s;
+/* ===== GRAND TOGGLE DE MODE — Mobile Money (défaut) / Virement ===== */
+.paiement-mode-toggle {
   display: flex;
+  width: 100%;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-.paiement-operator-btn:hover {
-  transform: translateY(-2px);
-  border-color: var(--color-primary);
+  gap: 4px;
   background: var(--color-bg-section);
-}
-.paiement-operator-btn .op-logo {
-  width: 32px; height: 32px;
-  border-radius: 8px;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--color-bg-main);
   border: 1px solid var(--color-border);
-  flex-shrink: 0;
+  border-radius: 999px;
+  padding: 5px;
+  margin-bottom: 22px;
 }
-.paiement-operator-btn .op-logo img { width: 22px; height: 22px; border-radius: 50%; }
-.paiement-operator-btn .op-name { font-weight: 700; color: var(--color-text-main); font-size: 0.86rem; line-height: 1; }
-.paiement-operator-btn .op-check {
-  position: absolute; top: 8px; right: 8px;
-  width: 16px; height: 16px; border-radius: 50%;
-  background: var(--color-gold); color: var(--color-surface-dark);
-  display: none; align-items: center; justify-content: center;
+.paiement-mode-btn {
+  flex: 1;
+  padding: 13px 22px;
+  font-size: 0.9rem; font-weight: 700;
+  border: none; border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.25s, background 0.25s, box-shadow 0.25s;
+  color: var(--color-text-muted);
+  background: transparent;
+  letter-spacing: 0.2px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
 }
-.paiement-operator-btn .op-check svg { width: 10px; height: 10px; stroke-width: 3.5; }
-.paiement-operator-btn.active {
-  border-color: var(--color-primary);
-  background: rgba(212,175,55,0.1);
-  box-shadow: inset 0 1px 0 rgba(212,175,55,0.15);
+.paiement-mode-btn .mode-ico { width: 16px; height: 16px; }
+.paiement-mode-btn:hover:not(.active) { color: var(--color-heading); }
+.paiement-mode-btn.active {
+  /* Thème navy sombre : --color-primary VAUT le doré — utiliser
+     --color-on-primary pour le texte sinon « doré sur doré » invisible. */
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  box-shadow: var(--shadow-btn);
 }
-.paiement-operator-btn.active .op-logo {
-  background: rgba(212,175,55,0.14);
-  border-color: var(--color-primary);
-}
-.paiement-operator-btn.active .op-name { color: var(--color-gold); }
-.paiement-operator-btn.active .op-check { display: flex; }
 /* Form — style conforme au site */
 .paiement-form-group { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
 .paiement-form-label {
@@ -202,6 +122,9 @@
   display: flex; align-items: center; gap: 6px;
 }
 .paiement-form-label .req { color: var(--color-gold); }
+.paiement-form-help {
+  font-size: 0.78rem; color: var(--color-text-muted); line-height: 1.5;
+}
 .paiement-input-wrap { position: relative; display: flex; align-items: center; }
 .paiement-input-ico {
   position: absolute; left: 16px;
@@ -219,6 +142,11 @@
   transition: all 0.2s;
   letter-spacing: 0.4px;
   font-family: var(--font-sans);
+  box-sizing: border-box;
+}
+.paiement-form-control.paiement-form-control--text {
+  padding: 12px 14px;
+  font-size: 0.95rem; font-weight: 600; letter-spacing: 0;
 }
 .paiement-form-control::placeholder { color: var(--color-text-muted); font-weight: 600; }
 .paiement-form-control:hover { border-color: var(--color-primary); }
@@ -229,11 +157,30 @@
   box-shadow: 0 0 0 4px rgba(212,175,55,0.12);
 }
 .paiement-input-wrap:focus-within .paiement-input-ico { color: var(--color-gold); }
+.paiement-form-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+}
+.paiement-file-input {
+  width: 100%;
+  padding: 11px 14px;
+  font-size: 0.88rem;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-bg-input);
+  color: var(--color-text-main);
+  box-sizing: border-box;
+}
+.paiement-file-input::file-selector-button {
+  margin-right: 14px;
+  border: none; border-radius: 999px; cursor: pointer;
+  padding: 8px 16px; font-weight: 700; font-size: 0.78rem;
+  background: var(--color-primary); color: var(--color-on-primary);
+}
 /* Ligne montant — style sobre */
 .paiement-amount-row {
   display: flex; justify-content: space-between; align-items: center;
   padding: 13px 16px;
-  background: var(--color-bg-alt);
+  background: var(--color-bg-section);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   margin-bottom: 18px;
@@ -247,7 +194,7 @@
   font-size: 1.15rem; font-weight: 800; color: var(--color-gold);
   letter-spacing: 0.5px;
 }
-/* Bouton valider — style conforme au site (pas d'effet néon) */
+/* Bouton valider — style .btn-primary du site (uni, plus de gradient criard) */
 .paiement-btn-pay {
   width: 100%;
   padding: 16px;
@@ -256,13 +203,15 @@
   border-radius: var(--radius-lg);
   cursor: pointer;
   transition: all 0.2s;
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+  background: var(--color-primary);
   color: var(--color-on-primary);
   box-shadow: var(--shadow-btn);
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   letter-spacing: 0.3px;
+  text-decoration: none;
 }
 .paiement-btn-pay:hover:not(:disabled) {
+  background: var(--color-primary-hover);
   transform: translateY(-2px);
   box-shadow: var(--shadow-btn-hover);
 }
@@ -271,22 +220,23 @@
 /* Bouton retour */
 .paiement-btn-back {
   width: 100%;
-  padding: 16px;
-  font-size: 1rem; font-weight: 800;
-  border: none;
+  padding: 15px;
+  font-size: 0.95rem; font-weight: 800;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   cursor: pointer;
   transition: all 0.2s;
-  background: var(--color-bg-alt);
+  background: var(--color-bg-main);
   color: var(--color-text-main);
-  box-shadow: var(--shadow-card);
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   letter-spacing: 0.3px;
+  text-decoration: none;
 }
 .paiement-btn-back:hover {
+  border-color: var(--color-primary);
   transform: translateY(-2px);
-  box-shadow: var(--shadow-card-hover);
 }
+.paiement-back-row { margin-top: 18px; text-align: left; }
 /* Texte demande de retrait — style sobre */
 .paiement-demande-retrait {
   font-size: 0.78rem; color: var(--color-text-muted);
@@ -300,6 +250,54 @@
   font-size: 0.7rem; color: var(--color-text-muted); font-weight: 500;
 }
 .paiement-secure-line svg { width: 12px; height: 12px; color: var(--color-success); }
+/* ===== GATE D'AUTHENTIFICATION ===== */
+.paiement-gate-card { text-align: center; padding: 44px 28px; }
+.paiement-gate-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 64px; height: 64px;
+  background: rgba(212,175,55,0.1);
+  border: 1px solid var(--color-gold);
+  border-radius: 50%;
+  color: var(--color-gold); margin-bottom: 20px;
+}
+.paiement-gate-icon svg { width: 28px; height: 28px; }
+.paiement-gate-title {
+  font-family: var(--font-serif);
+  font-size: 1.6rem; font-weight: 800; color: var(--color-heading);
+  margin-bottom: 10px;
+}
+.paiement-gate-text {
+  font-size: 0.92rem; color: var(--color-text-muted);
+  line-height: 1.7; max-width: 520px; margin: 0 auto;
+}
+/* ===== VIREMENT BANCAIRE ===== */
+.paiement-virement-intro {
+  font-size: 0.88rem; color: var(--color-text-muted);
+  line-height: 1.65; margin-bottom: 18px;
+}
+.paiement-bank-details {
+  background: var(--color-bg-section);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 18px;
+}
+.paiement-bank-details h4 {
+  font-family: var(--font-serif);
+  font-size: 0.98rem; font-weight: 800; color: var(--color-heading);
+  margin-bottom: 12px;
+}
+.paiement-bank-details dl {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; margin: 0;
+}
+.paiement-bank-details dt {
+  font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--color-text-muted);
+  margin-bottom: 2px;
+}
+.paiement-bank-details dd { margin: 0; font-size: 0.88rem; font-weight: 600; color: var(--color-text-main); }
+.paiement-virement-form { margin-top: 18px; }
+.paiement-virement-statut { margin-top: 6px; }
 /* Succès — style sobre */
 .paiement-success-card {
   text-align: center; padding: 80px 24px; max-width: 520px; margin: 0 auto;
@@ -314,13 +312,13 @@
 .paiement-success-icon svg { width: 32px; height: 32px; }
 .paiement-success-title {
   font-family: var(--font-serif);
-  font-size: 1.7rem; font-weight: 800; color: var(--color-gold); margin-bottom: 12px;
+  font-size: 1.7rem; font-weight: 800; color: var(--color-heading); margin-bottom: 12px;
 }
 .paiement-success-text { font-size: 0.92rem; color: var(--color-text-muted); margin-bottom: 24px; line-height: 1.6; }
 .paiement-transaction-id {
   display: inline-flex; align-items: center; gap: 10px;
   font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 24px;
-  background: rgba(255,255,255,0.03); padding: 10px 16px; border-radius: var(--radius);
+  background: var(--color-bg-section); padding: 10px 16px; border-radius: var(--radius);
   border: 1px dashed var(--color-border);
 }
 .paiement-transaction-id .label { font-weight: 700; color: var(--color-text-muted); text-transform: uppercase; font-size: 0.64rem; letter-spacing: 0.5px; }
@@ -328,16 +326,47 @@
 .paiement-btn-reset {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 13px 26px; font-size: 0.9rem; font-weight: 700;
-  color: var(--color-gold);
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+  color: var(--color-on-primary);
+  background: var(--color-primary);
   border: none; border-radius: var(--radius); cursor: pointer; text-decoration: none;
   transition: all 0.2s;
+  font-family: var(--font-sans);
 }
-.paiement-btn-reset:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.paiement-btn-reset:hover { background: var(--color-primary-hover); transform: translateY(-2px); box-shadow: var(--shadow-btn-hover); }
+
+/* ===== RESPONSIVE — padding réduit de moitié sur mobile (mandat) ===== */
 @media (max-width: 880px) {
   .paiement-section-title { font-size: 1.7rem; }
+  .paiement-form-row { grid-template-columns: 1fr; gap: 0; }
+  .paiement-bank-details dl { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .paiement-page { padding: 22px 0 36px; }
+  /* bords d'écran ↔ conteneur : 24px -> 10px */
+  .paiement-container { padding: 0 10px; }
+  /* bords d'écran ↔ carte : 24px -> 12px */
+  .paiement-invoice-card,
+  .paiement-payment-card { padding: 12px; border-radius: 14px; }
+  /* carte facture ↔ composant interne (FactureDisplay .fd-inner) : 28/26/24 -> 14/12/10 */
+  .fd-inner { padding: 14px 12px 10px !important; }
+  .fd-header { padding-bottom: 12px; margin-bottom: 12px; }
+  .fd-meta { gap: 8px; margin-bottom: 12px; }
+  .fd-meta-box { padding: 8px 10px; }
+  .fd-line-items { padding: 10px 12px; margin-bottom: 12px; }
+  .fd-total-row.fd-grand { margin-top: 8px; padding: 10px 12px; }
+  .fd-total-row.fd-grand .fd-t-value { font-size: 1.3rem; }
+  .fd-footer { margin-top: 12px; padding-top: 12px; }
+  .fd-brand { font-size: 1.3rem; }
+  .fd-mark { width: 38px; height: 38px; }
+  /* facture ↔ bouton : 18px -> 10px */
+  .paiement-invoice-cta { margin-top: 10px; }
+  .paiement-success-card { padding: 44px 10px; }
+  .paiement-gate-card { padding: 30px 14px; }
+  .paiement-section-title { font-size: 1.35rem; }
+  .paiement-section-header { margin-bottom: 18px; }
+  .paiement-intro.amount-line { margin-bottom: 18px; }
 }
 @media (max-width: 520px) {
-  .paiement-operators { grid-template-columns: 1fr; }
-  .paiement-section-title { font-size: 1.5rem; }
+  .paiement-mode-btn { padding: 12px 8px; font-size: 0.8rem; }
+  .paiement-mode-btn .mode-ico { display: none; }
 }

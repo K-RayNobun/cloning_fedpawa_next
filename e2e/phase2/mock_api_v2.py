@@ -230,10 +230,14 @@ class H(BaseHTTPRequestHandler):
             return self._send(410, {"error": "Lien invalide ou déjà utilisé."})
         d = STATE["draft"]
         cd = d.get("contrat_data") or {}
+        cd_email = (d.get("payer_email") or d.get("email")
+                    or cd.get("email") or "jean.naif@fedpawa.test")
         return self._send(200, {"status": "ok",
                                 "draft_id": d["id"],
                                 "flow_token": d.get("flow_token", "flow-1"),
                                 "montant": d.get("prix", 70000),
+                                "client_id": 4,
+                                "client_email": cd_email,
                                 "pack": d.get("pack", "national-essential"),
                                 "client_nom": cd.get("nomComplet") or cd.get("representant") or cd.get("nom") or "",
                                 "entreprise": cd.get("denomination") or cd.get("entreprise") or "",
@@ -245,6 +249,10 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         p, _, qs = self.path.partition("?")
         if p == "/api/v1/auth/me":
+            # Gate d'auth de la page de paiement : /tmp/mock_logged_out présent
+            # -> session absente (recette de l'écran « Connexion requise »).
+            if os.path.exists("/tmp/mock_logged_out"):
+                return self._send(200, {"authenticated": False})
             # Rôle admin si le token e2e le porte (recette des gardes admin)
             role = "admin" if "admin" in (self.headers.get("Authorization") or "") else "client"
             return self._send(200, {"authenticated": True, "role": role,
@@ -478,9 +486,16 @@ class H(BaseHTTPRequestHandler):
                 pl = {}
             phone = pl.get("phone") or pl.get("telephone")
             operator = pl.get("operator") or pl.get("operateur")
-            if not phone or not operator:
-                return self._send(422, {"message": "Numéro et opérateur requis",
+            if not phone:
+                return self._send(422, {"message": "Numéro requis",
                                         "errors": {"phone": ["requis"]}})
+            if not operator:
+                # L'opérateur est déduit du numéro côté front ; si absent,
+                # on le devine ici (MoMo MTN/Orange — parité front).
+                digits = re.sub(r"\D", "", phone)
+                local = digits[3:] if digits.startswith("237") else digits
+                operator = "MTN" if local[:2] in ("67", "68") else "Orange"
+                pl["operateur"] = operator
             tx = "TX-" + hash256()[:10].upper()
             d = STATE["draft"]
             d["paiement_transaction_id"] = tx
@@ -514,26 +529,17 @@ class H(BaseHTTPRequestHandler):
                                     "preuve_path": v["preuve_path"],
                                     "message": "Preuve reçue, en attente de validation"})
         if action == "request-otp":
-            ensure_draft()
-            otp = new_otp()
-            return self._send(200, {"status": "ok",
-                                    "email": STATE["draft"].get("email"),
-                                    "ttl_secondes": 86400,
-                                    "message": "Code OTP envoyé à votre adresse (démo: " + otp + ")"})
+            # Route supprimée du produit (plus d'OTP de signature).
+            return self._send(410, {"error": "Plus d'OTP : signature directe."})
+
         if action == "sign":
             ensure_draft()
             try:
                 pl = json.loads(body or b"{}")
             except Exception:
                 pl = {}
-            otp_attendu = ""
-            try:
-                otp_attendu = open(OTP_FILE).read().strip()
-            except Exception:
-                pass
-            if not pl.get("otp") or pl.get("otp") != otp_attendu:
-                return self._send(422, {"message": "Code OTP invalide ou expiré.",
-                                        "errors": {"otp": ["invalide"]}})
+            # Mandat 2026-12-21 : plus d'OTP de signature (le champ est
+            # ignoré s'il est envoyé) — le canevas suffit.
             if not pl.get("signature_image"):
                 return self._send(422, {"message": "Signature manquante."})
             d = STATE["draft"]
