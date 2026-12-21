@@ -35,15 +35,6 @@
           "hint": "Nom officiel de votre société"
         },
         {
-          "name": "siegeSocial",
-          "label": "Siège social de l'entreprise (dont le siège social est situé à…)",
-          "type": "text",
-          "placeholder": "Exemple : Immeuble X, Quartier Y, Douala, Cameroun",
-          "required": true,
-          "errorRequired": "Le siège social est requis",
-          "hint": "Adresse complète du siège social, telle qu'elle apparaîtra dans le contrat"
-        },
-        {
           "name": "formeJuridique",
           "label": "Forme juridique",
           "type": "select",

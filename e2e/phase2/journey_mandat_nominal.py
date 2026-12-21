@@ -54,7 +54,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(1500)
     check("form ouverte", page.locator("#generiqueForm").count() > 0, page.url)
 
-    fill_visible(page, 1, {"denomination": "SARL Naif & Cie", "siegeSocial": "Rue 1.234 Logpom",
+    fill_visible(page, 1, {"denomination": "SARL Naif & Cie", 
                            "formeJuridique": "SARL", "rccm": "RC/DLA/2026/B/123", "niu": "M0126000012345",
                            "secteur": "Services aux entreprises / Conseil", "description": "Négoce général"})
     page.locator("button:has-text('Suivant')").first.click(); page.wait_for_timeout(600)

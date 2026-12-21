@@ -60,7 +60,6 @@ type Step = "preview" | "payment" | "sign" | "formulaire";
 interface SouscriptionState {
   statutStructure: "existante" | "creation";
   denomination: string;
-  siegeSocial: string;
   formeJuridique: string;
   formeAutre: string;
   rccm: string;
@@ -114,7 +113,6 @@ const REDIRECT_DRAFT_ID_KEY = "fedpawa_redirect_draft_id";
 const INITIAL: SouscriptionState = {
   statutStructure: "existante",
   denomination: "",
-  siegeSocial: "",
   formeJuridique: "",
   formeAutre: "",
   rccm: "",
@@ -399,7 +397,6 @@ export default function SouscriptionNouveauFlux({
           setForm({
             statutStructure: (d.statutStructure as "existante" | "creation") ?? "existante",
             denomination: (d.contrat_data?.nom || d.contrat_data?.denomination || "") as string,
-            siegeSocial: (d.contrat_data?.siegeSocial || d.contrat_data?.siege || "") as string,
             formeJuridique: (d.contrat_data?.formeJuridique || "") as string,
             formeAutre: (d.contrat_data?.formeAutre || "") as string,
             rccm: (d.contrat_data?.rccm || "") as string,
@@ -1644,7 +1641,7 @@ export default function SouscriptionNouveauFlux({
                           </p>
                           <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: 6 }}>
                             <strong>Siège social :</strong>{" "}
-                            {form.siegeSocial || [form.adresse, form.ville].filter(Boolean).join(", ") || "—"}
+                            {[form.adresse, form.ville].filter(Boolean).join(", ") || "—"}
                           </p>
                           <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: 6 }}>
                             <strong>RCCM :</strong> {form.rccm || "—"} &nbsp;|&nbsp;{" "}
