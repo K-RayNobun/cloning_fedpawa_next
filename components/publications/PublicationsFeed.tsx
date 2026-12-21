@@ -303,12 +303,12 @@ export default function PublicationsFeed({ locale = "fr" }: PublicationsFeedProp
           </div>
 
           {/* ============== PAGINATION ============== */}
-          {resp && resp.meta.derniere_page > 1 && (
+          {resp?.meta && (resp.meta.derniere_page ?? 1) > 1 && (
             <nav className="pub-pagination" aria-label="Pagination">
-              {resp.meta.page > 1 && (
+              {(resp.meta?.page ?? 1) > 1 && (
                 <Link
                   className="btn btn-outline"
-                  href={`${routes.publications}?page=${resp.meta.page - 1}`}
+                  href={`${routes.publications}?page=${(resp.meta?.page ?? 2) - 1}`}
                 >
                   {t.paginationPrev}
                 </Link>
@@ -317,10 +317,10 @@ export default function PublicationsFeed({ locale = "fr" }: PublicationsFeedProp
                 {t.paginationPage} {resp.meta.page} {t.paginationOf}{" "}
                 {resp.meta.derniere_page}
               </span>
-              {resp.meta.page < resp.meta.derniere_page && (
+              {(resp.meta?.page ?? 1) < (resp.meta?.derniere_page ?? 1) && (
                 <Link
                   className="btn btn-primary"
-                  href={`${routes.publications}?page=${resp.meta.page + 1}`}
+                  href={`${routes.publications}?page=${(resp.meta?.page ?? 1) + 1}`}
                 >
                   {t.paginationNext}
                 </Link>

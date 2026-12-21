@@ -9,12 +9,26 @@ export const SITE_URL = "https://www.fedpawa.com";
  * @param {"fr"|"en"} locale
  * @param {{title: string, description: string}} seo
  */
+/**
+ * Retire un éventuel suffixe de marque déjà présent dans le titre :
+ * le template de layout ajoute « | FEDPAWA CORPORATE SOLUTIONS », or
+ * certains titres de contenu embarquent déjà « | FEDPAWA » → double
+ * suffixe « … | FEDPAWA | FEDPAWA CORPORATE SOLUTIONS » (13 pages).
+ */
+export function stripBrandSuffix(title: string): string {
+  return title
+    .replace(/\s*\|\s*FEDPAWA\s+CORPORATE\s+SOLUTIONS\s*$/i, "")
+    .replace(/\s*\|\s*FEDPAWA\s+Corporate\s+Solutions\s*$/i, "")
+    .replace(/\s*\|\s*FEDPAWA\s*$/i, "")
+    .trimEnd();
+}
+
 export function buildMetadata(path: string, locale: "fr" | "en", seo: { title: string; description: string }) {
   const frPath = path || "/";
   const enPath = `/en${path}`;
   const canonical = locale === "fr" ? frPath : enPath;
   return {
-    title: seo.title,
+    title: stripBrandSuffix(seo.title),
     description: seo.description,
     alternates: {
       canonical: `${SITE_URL}${canonical}`,
@@ -25,7 +39,7 @@ export function buildMetadata(path: string, locale: "fr" | "en", seo: { title: s
       },
     },
     openGraph: {
-      title: seo.title,
+      title: stripBrandSuffix(seo.title),
       description: seo.description,
       url: `${SITE_URL}${canonical}`,
       siteName: "FEDPAWA Corporate Solutions",

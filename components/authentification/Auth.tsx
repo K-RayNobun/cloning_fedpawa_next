@@ -374,10 +374,11 @@ export default function Auth({ locale = "fr" }: AuthProps) {
                             )}
                             <button
                               type="submit"
-                              className="btn btn-primary btn-block"
+                              className={"btn btn-primary btn-block" + (loading ? " is-loading" : "")}
                               disabled={loading}
                             >
-                              {t.btnLogin}
+                              {loading && <span className="btn-spinner" />}
+                              {loading ? (locale === "en" ? "Signing in…" : "Connexion…") : t.btnLogin}
                             </button>
             </form>
             <p className="form-switch">
@@ -569,10 +570,11 @@ export default function Auth({ locale = "fr" }: AuthProps) {
                               )}
                               <button
                                 type="submit"
-                                className="btn btn-primary btn-block"
+                                className={"btn btn-primary btn-block" + (loading ? " is-loading" : "")}
                                 disabled={loading}
                               >
-                                {t.btnSignup}
+                                {loading && <span className="btn-spinner" />}
+                                {loading ? (locale === "en" ? "Creating…" : "Création…") : t.btnSignup}
                               </button>
             </form>
             <p className="form-switch">

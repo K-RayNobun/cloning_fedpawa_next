@@ -98,7 +98,22 @@ export function fetchPublicationsPage(
 ): Promise<PublicationsPage<PublicationSummary>> {
   return apiGet<PublicationsPage<PublicationSummary>>(
     `/api/v1/publications?page=${page}&par_page=${parPage}`,
-  ).catch(() => demoPage(page, parPage));
+  )
+    .then((r) => {
+      // Robustesse : certaines variantes de l'API renvoient la pagination
+      // à plat (last_page/current_page) sans objet meta — sans cette
+      // normalisation, resp.meta.derniere_page faisait planter la page.
+      if (!r || !Array.isArray(r.data)) throw new Error("publications : réponse inattendue");
+      const flat = r as unknown as { last_page?: number; current_page?: number };
+      const meta = r.meta ?? {
+        page: flat.current_page ?? page,
+        par_page: parPage,
+        total: r.data.length,
+        derniere_page: flat.last_page ?? 1,
+      };
+      return { ...r, meta: { ...meta, derniere_page: meta.derniere_page ?? flat.last_page ?? 1 } };
+    })
+    .catch(() => demoPage(page, parPage));
 }
 
 /** GET /publications/{id} — 404 si non publiée. Repli démo. */

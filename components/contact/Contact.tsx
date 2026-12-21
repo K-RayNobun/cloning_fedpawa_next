@@ -319,9 +319,10 @@ export default function Contact({ locale = "fr" }: ContactProps) {
                 </p>
                 <button
                   type="submit"
-                  className="btn btn-primary btn-block"
+                  className={"btn btn-primary btn-block" + (status === "sending" ? " is-loading" : "")}
                   disabled={status === "sending"}
                 >
+                  {status === "sending" && <span className="btn-spinner" />}
                   {status === "sending" ? t.sending : t.sendButton}
                 </button>
               </form>

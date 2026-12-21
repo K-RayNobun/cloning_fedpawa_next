@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import SectorSolution from "@/components/solutions/SectorSolution";
 import { getSectors, getSectorContent } from "@/content/solutions-metiers/index";
 import { routesFor, type RouteMap } from "@/lib/routes";
+import { stripBrandSuffix } from "@/lib/seo";
 import { SITE_URL } from "@/lib/seo";
 
 export const dynamicParams = false;
@@ -26,7 +27,7 @@ export async function generateMetadata({
   const content = getSectorContent(slug, "fr");
   if (!content) return {};
   return {
-    title: content.metaTitle,
+    title: stripBrandSuffix(content.metaTitle),
     description: content.metaDescription,
     alternates: {
       canonical: `${SITE_URL}/solutions/${slug}`,
@@ -36,7 +37,7 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: content.metaTitle,
+      title: stripBrandSuffix(content.metaTitle),
       description: content.metaDescription,
       url: `${SITE_URL}/solutions/${slug}`,
       type: "website",
