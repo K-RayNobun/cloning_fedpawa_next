@@ -5,6 +5,23 @@ Méthode : balayage dual-end-sharking (39 routes FR/EN, liens internes, déborde
 titres SEO, sitemap, guards) sur build production local + API mock 8000.
 Gravités : CRITIQUE / MAJEURE / MINEURE.
 
+## Vérification méticuleuse des modifications du mandat (2026-12-21, d53aea4 + b42cf74)
+
+- Navbar compactée : padding header 20px (reste du site 24px), police 0.73rem,
+  interlettrage 0.05em, groupe actions 9px — 0 débordement à 1280/1440. PASS.
+- Méga-menu : panneau pleine largeur (1440/1440), grille 4 colonnes, 8 secteurs. PASS.
+- 8 pages secteurs FR + EN : 200, 0 image cassée, 0 overflow, hero + bandeau 2 photos
+  + défis interactifs (1 seul ouvert) + récit vertical + scène animée par métier. PASS.
+- Flux Phase 2 (E2E Playwright, mock v2) : domiciliation **22/22 PASS** (formulaire →
+  aperçu iframe PDF + téléchargement + délai 30 s → 2.A e-mail → lien 24 h → page 2.B
+  facture + Mobile Money → retour page 1 avec message de réussite + bouton signature →
+  signature OTP + canevas → statut backend completed → félicitations Lottie espace
+  client) ; autres services **12/12 PASS** (2.A → 2.B → félicitations, sans contrat).
+  3 écarts réels trouvés et corrigés : retour sur l'étape paiement (d53aea4),
+  service déduit du pack dans la redirection 2.B (d53aea4), consume enrichi
+  pack/client/état (b42cf74 côté API).
+- Fiscalité mobile 390px : packs empilés verticalement (1 colonne), desktop 2. PASS.
+
 ## Corrigées et vérifiées (16)
 
 | # | Gravité | Défaillance | Correctif (commit) |
