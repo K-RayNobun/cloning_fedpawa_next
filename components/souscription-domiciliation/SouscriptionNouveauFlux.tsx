@@ -1116,51 +1116,56 @@ export default function SouscriptionNouveauFlux({
 
   return (
     <>
-      {/* STEPPER */}
-      <div className="progress-wrapper" id="domStepper">
-        <div className="container">
-          <div className="dom-step-mobile" id="domStepMobile">
-            <div className="dom-step-mobile-txt">
-              <span id="domStepCount">
+      {/* STEPPER — même design que le stepper de la phase 1 (mandat
+          2026-12-21 : le stepper du formulaire générique est LA référence,
+          réutilise ses classes gfs-*) */}
+      <div className="gen-form-stepper" id="domStepper">
+        <div className="gfs-inner">
+          {/* Mobile : compteur + libellé courant + barre de progression */}
+          <div className="gfs-mobile" id="domStepMobile">
+            <div className="gfs-mobile-head">
+              <span className="gfs-mobile-count">
                 {t.stepLabel} {currentStepIndex + 1}/{totalSteps}
               </span>
-              <strong id="domStepTitle">{stepLabels[currentStepIndex]}</strong>
+              <span className="gfs-mobile-label">{stepLabels[currentStepIndex]}</span>
             </div>
-            <div className="dom-step-mobile-bar">
+            <div className="gfs-mobile-bar">
               <div
-                className="dom-step-mobile-fill"
+                className="gfs-mobile-fill"
                 id="domStepFill"
-                style={{ width: `${(currentStepIndex / Math.max(totalSteps - 1, 1)) * 100}%` }}
+                style={{ width: `${((currentStepIndex + 1) / totalSteps) * 100}%` }}
               />
             </div>
           </div>
-          <div className="progress-container">
-            <div className="progress-line">
-              <div
-                className="progress-line-fill"
-                id="progressFill"
-                style={{ width: `${(currentStepIndex / Math.max(totalSteps - 1, 1)) * 100}%` }}
-              />
-            </div>
+          {/* Desktop : pastilles numérotées reliées, libellés toujours visibles,
+              étapes terminées cliquables (reprise) */}
+          <ol className="gfs-steps">
             {stepLabels.map((label, i) => {
               const n = i + 1;
+              const isActive = n === currentStepIndex + 1;
+              const isDone = n < currentStepIndex + 1;
               return (
-                <div
+                <li
                   key={n}
-                  className={
-                    "progress-step" +
-                    (n === currentStepIndex + 1 ? " active" : n < currentStepIndex + 1 ? " completed" : "")
-                  }
+                  className={"gfs-step" + (isActive ? " is-active" : "") + (isDone ? " is-done" : "")}
                   data-step={n}
-                  onClick={() => n < currentStepIndex + 1 && goToStep(n)}
-                  style={{ cursor: n < currentStepIndex + 1 ? "pointer" : "default" }}
+                  role={isDone ? "button" : undefined}
+                  tabIndex={isDone ? 0 : undefined}
+                  aria-current={isActive ? "step" : undefined}
+                  onClick={() => isDone && goToStep(n)}
+                  onKeyDown={(e) => {
+                    if (isDone && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      goToStep(n);
+                    }
+                  }}
                 >
-                  <div className="progress-dot">{n}</div>
-                  <span className="progress-label">{label}</span>
-                </div>
+                  <span className="gfs-dot">{isDone ? "✓" : n}</span>
+                  <span className="gfs-label">{label}</span>
+                </li>
               );
             })}
-          </div>
+          </ol>
         </div>
       </div>
 
