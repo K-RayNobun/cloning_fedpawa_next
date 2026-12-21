@@ -21,7 +21,7 @@ export const profileMedia = {
         note: "Agence FEDPAWA, Logpom — Douala. Visite possible les jours ouvrés ou en visioconférence.",
         items: [
           { src: "/images/profils/accueil-logpom.jpg", alt: "L'accueil de l'agence FEDPAWA à Logpom, Douala", caption: "Votre siège social", sub: "Une adresse commerciale crédible que votre banque et vos clients visitent sans hésiter." },
-          { src: "/images/profils/signature-electronique.jpg", alt: "Signature électronique des statuts d'entreprise", caption: "Statuts signés à distance", sub: "Mandats et actes signés électroniquement depuis Paris ou Montréal, valables devant le greffe." },
+          { src: "/images/profils/signature-electronique.jpg", alt: "Préparation des statuts d'entreprise", caption: "Statuts préparés à distance", sub: "Mandats et actes transmis depuis Paris ou Montréal, valables devant le greffe." },
           { src: "/images/profils/salle-reunion.jpg", alt: "La salle de réunion de l'agence FEDPAWA", caption: "La salle de réunion", sub: "Réservable à la demande pour vos rendez-vous, les jours où vous êtes au pays." },
         ],
       },
@@ -48,15 +48,15 @@ export const profileMedia = {
         },
         {
           q: "Qui crée son entreprise au Cameroun depuis la diaspora ?",
-          a: "84 travailleurs de la diaspora — informaticiens, infirmiers, commerçants, enseignants, chauffeurs — ont déjà créé leur SARL ou leur SA avec FEDPAWA depuis la France, la Belgique, le Canada, les États-Unis ou Dubaï. La plupart n'ont pas voyagé pendant la procédure : signature électronique, dossier instruit à Douala, suivi dans l'espace client.",
+          a: "84 travailleurs de la diaspora — informaticiens, infirmiers, commerçants, enseignants, chauffeurs — ont déjà créé leur SARL ou leur SA avec FEDPAWA depuis la France, la Belgique, le Canada, les États-Unis ou Dubaï. La plupart n'ont pas voyagé pendant la procédure : actes préparés par nos équipes, dossier instruit à Douala, suivi dans l'espace client.",
         },
         {
-          q: "Comment signer les statuts sans venir au Cameroun ?",
-          a: "Par signature électronique. Nos équipes préparent les mandats et les statuts, vous les signez en ligne avec une signature juridiquement valable, puis nous déposons le dossier au greffe. Les originaux sont conservés à l'agence ; si votre banque ou une administration les réclame, des copies légalisées vous sont envoyées ou remises lors de votre prochain retour au pays.",
+          q: "Comment valider les statuts sans venir au Cameroun ?",
+          a: "Sans déplacement. Nos équipes préparent les mandats et les statuts ; vous nous donnez procuration — un acte préparé par nos équipes et conforme au droit OHADA — puis nous déposons le dossier au greffe. Les originaux sont conservés à l'agence ; si votre banque ou une administration les réclame, des copies légalisées vous sont envoyées ou remises lors de votre prochain retour au pays.",
         },
       ],
       resources: [
-        { title: "Guide : créer une SARL depuis l'étranger", desc: "Les 8 pièces du dossier, la signature électronique et le calendrier pas à pas, écrits pour la diaspora.", linkLabel: "Lire le guide", href: "/nos-services#creation" },
+        { title: "Guide : créer une SARL depuis l'étranger", desc: "Les 8 pièces du dossier, la procuration à distance et le calendrier pas à pas, écrits pour la diaspora.", linkLabel: "Lire le guide", href: "/nos-services#creation" },
         { title: "Domiciliation ou bureau dédié ?", desc: "Comparatif chiffré pour choisir l'adresse adaptée à une activité pilotée à distance.", linkLabel: "Comparer les options", href: "/nos-services#domiciliation" },
         { title: "Rapatrier des fonds vers votre entreprise", desc: "Justificatifs bancaires, réglementation des changes et bonnes pratiques de transfert.", linkLabel: "Lire le guide", href: "/faq" },
         { title: "Étude de cas : une SARL de conseil depuis Lyon", desc: "11 jours ouvrés du premier appel à la première facture émise.", linkLabel: "Lire l'étude de cas", href: "/temoignages#etude-diaspora" },
@@ -80,7 +80,7 @@ export const profileMedia = {
         note: "FEDPAWA agency, Logpom — Douala. Visit on business days or by video call.",
         items: [
           { src: "/images/profils/accueil-logpom.jpg", alt: "The reception of the FEDPAWA agency in Logpom, Douala", caption: "Your registered office", sub: "A credible business address your bank and your clients can visit without hesitation." },
-          { src: "/images/profils/signature-electronique.jpg", alt: "Electronic signing of articles of association", caption: "Articles signed remotely", sub: "Mandates and acts signed electronically from Paris or Montreal, valid before the registry." },
+          { src: "/images/profils/signature-electronique.jpg", alt: "Preparation of articles of association", caption: "Articles prepared remotely", sub: "Mandates and acts submitted from Paris or Montreal, valid before the registry." },
           { src: "/images/profils/salle-reunion.jpg", alt: "The meeting room of the FEDPAWA agency", caption: "The meeting room", sub: "Bookable on demand for your appointments, on the days you are back home." },
         ],
       },
@@ -107,15 +107,15 @@ export const profileMedia = {
         },
         {
           q: "Who starts a company in Cameroon from the diaspora?",
-          a: "84 diaspora professionals — IT consultants, nurses, traders, teachers, drivers — have already created their SARL or SA with FEDPAWA from France, Belgium, Canada, the United States or Dubai. Most did not travel during the procedure: electronic signature, file processed in Douala, tracking in the client area.",
+          a: "84 diaspora professionals — IT consultants, nurses, traders, teachers, drivers — have already created their SARL or SA with FEDPAWA from France, Belgium, Canada, the United States or Dubai. Most did not travel during the procedure: acts prepared by our teams, file processed in Douala, tracking in the client area.",
         },
         {
           q: "How do I sign the articles without coming to Cameroon?",
-          a: "By electronic signature. Our teams prepare the mandates and the articles, you sign online with a legally valid signature, then we file the application with the registry. Originals are kept at the agency; if your bank or an administration requests them, legalised copies are sent to you or handed over on your next trip home.",
+          a: "Without travelling. Our teams prepare the mandates and the articles; you grant us a power of attorney — an act prepared by our teams and compliant with OHADA law — then we file the application with the registry. Originals are kept at the agency; if your bank or an administration requests them, legalised copies are sent to you or handed over on your next trip home.",
         },
       ],
       resources: [
-        { title: "Guide: incorporate a SARL from abroad", desc: "The 8 documents of the file, electronic signature and the step-by-step timeline, written for the diaspora.", linkLabel: "Read the guide", href: "/nos-services#creation" },
+        { title: "Guide: incorporate a SARL from abroad", desc: "The 8 documents of the file, the remote power of attorney and the step-by-step timeline, written for the diaspora.", linkLabel: "Read the guide", href: "/nos-services#creation" },
         { title: "Domiciliation or dedicated office?", desc: "A costed comparison to pick the right address for a remotely run business.", linkLabel: "Compare options", href: "/nos-services#domiciliation" },
         { title: "Sending funds to your company", desc: "Bank justifications, exchange regulations and transfer best practices.", linkLabel: "Read the guide", href: "/faq" },
         { title: "Case study: a consulting SARL from Lyon", desc: "11 business days from the first call to the first invoice issued.", linkLabel: "Read the case study", href: "/temoignages#etude-diaspora" },
@@ -142,7 +142,7 @@ export const profileMedia = {
         note: "Agence FEDPAWA, Logpom — Douala. Venez rencontrer un conseiller les jours ouvrés.",
         items: [
           { src: "/images/profils/commerce-formalise.jpg", alt: "Un commerçant camerounais dans sa boutique désormais formalisée", caption: "Votre commerce, formalisé", sub: "Des factures conformes, un compte professionnel, des marchés jusqu'ici inaccessibles." },
-          { src: "/images/profils/dossier-greffe.jpg", alt: "Dépôt et signature du dossier d'immatriculation au greffe", caption: "Votre dossier, déposé au greffe", sub: "Un dossier unique préparé et déposé par FEDPAWA — vous ne faites la queue nulle part." },
+          { src: "/images/profils/dossier-greffe.jpg", alt: "Dépôt du dossier d'immatriculation au greffe", caption: "Votre dossier, déposé au greffe", sub: "Un dossier unique préparé et déposé par FEDPAWA — vous ne faites la queue nulle part." },
           { src: "/images/profils/accueil-clients.jpg", alt: "L'accueil clients de l'agence FEDPAWA", caption: "Un accueil crédible pour vos clients", sub: "Votre attestation d'adresse et votre siège : deux arguments qui rassurent banques et partenaires." },
         ],
       },
@@ -262,7 +262,7 @@ export const profileMedia = {
         text: "Les actes, l'adresse et les espaces de travail de votre filiale, avant même le premier jour d'activité.",
         note: "Agence FEDPAWA, Logpom — Douala. Visites et réunions sur rendez-vous, en français ou en anglais.",
         items: [
-          { src: "/images/profils/actes-signes.jpg", alt: "Signature des actes constitutifs de la filiale", caption: "Actes constitutifs signés", sub: "Statuts et déclarations rédigés par nos équipes juridiques, en français et en anglais." },
+          { src: "/images/profils/actes-signes.jpg", alt: "Rédaction des actes constitutifs de la filiale", caption: "Actes constitutifs rédigés", sub: "Statuts et déclarations rédigés par nos équipes juridiques, en français et en anglais." },
           { src: "/images/profils/accueil-logpom.jpg", alt: "L'accueil de l'agence FEDPAWA, siège social des filiales domiciliées", caption: "Votre siège social à Logpom", sub: "Une adresse professionnelle pour votre filiale, avec courrier numérisé et accueil en permanence." },
           { src: "/images/profils/salle-reunion.jpg", alt: "La salle de réunion réservable par les clients investisseurs", caption: "Vos réunions locales", sub: "Pilotez vos rendez-vous locaux sans louer un bureau dès le premier jour." },
         ],
@@ -294,7 +294,7 @@ export const profileMedia = {
         },
         {
           q: "Faut-il résider au Cameroun pour diriger une filiale ?",
-          a: "Non. Un gérant non résident est parfaitement possible : les actes sont signés par voie électronique ou par procuration, et la direction reste à l'étranger. Beaucoup de nos clients ne viennent que pour les décisions structurantes ; le quotidien (courrier, déclarations, reporting) est tenu par nos équipes à Douala.",
+          a: "Non. Un gérant non résident est parfaitement possible : les actes sont passés par procuration — préparée par nos équipes — et la direction reste à l'étranger. Beaucoup de nos clients ne viennent que pour les décisions structurantes ; le quotidien (courrier, déclarations, reporting) est tenu par nos équipes à Douala.",
         },
       ],
       resources: [

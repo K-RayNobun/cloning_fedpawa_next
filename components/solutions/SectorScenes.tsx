@@ -339,7 +339,7 @@ function StartupsScene({ locale }: { locale: Locale }) {
       : {
           kicker: "De l'idée au premier client",
           title: "Une société enregistrée avant votre première facture.",
-          lead: "Immatriculation, siège et régime fiscal réglés en quelques jours pour pitcher, signer et encaisser.",
+          lead: "Immatriculation, siège et régime fiscal réglés en quelques jours pour pitcher, facturer et encaisser.",
           bullets: [
             { label: "Immatriculation", value: "RCCM et NIU remis" },
             { label: "Siège enregistré", value: "Crédible auprès des investisseurs" },
@@ -442,20 +442,20 @@ function RemoteScene({ locale }: { locale: Locale }) {
       ? {
           kicker: "Your address, anywhere",
           title: "A Douala address that follows you wherever you work.",
-          lead: "Mail received, scanned and forwarded; contracts signed online; your company stays registered while you travel.",
+          lead: "Mail received, scanned and forwarded; contracts drafted online; your company stays registered while you travel.",
           bullets: [
             { label: "Mail scanned", value: "Read it from any timezone" },
-            { label: "Online signature", value: "Contracts signed remotely" },
+            { label: "Contracts", value: "Drafted and sent remotely" },
             { label: "Registered company", value: "Compliant while you travel" },
           ],
         }
       : {
           kicker: "Votre adresse, où que vous soyez",
           title: "Une adresse à Douala qui vous suit partout.",
-          lead: "Courrier reçu, scanné et réexpédié ; contrats signés en ligne ; votre société reste en règle pendant vos déplacements.",
+          lead: "Courrier reçu, scanné et réexpédié ; contrats rédigés et négociés en ligne ; votre société reste en règle pendant vos déplacements.",
           bullets: [
             { label: "Courrier scanné", value: "Lisible depuis n'importe quel fuseau" },
-            { label: "Signature en ligne", value: "Des contrats signés à distance" },
+            { label: "Contrats", value: "Rédigés et négociés à distance" },
             { label: "Société enregistrée", value: "Conforme pendant vos voyages" },
           ],
         };

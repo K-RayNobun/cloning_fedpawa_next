@@ -1162,6 +1162,14 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
   const showResumeModal =
     resumePending && smartModal === "closed";
 
+  // Mentions « signature » (mandat 2026-12) : seul le service domiciliation
+  // comporte une signature dans son protocole. Pour les 4 autres services
+  // le CTA final parle de paiement — plus de « Procéder à la Signature ».
+  // Le serviceId de la spec pilote le libellé.
+  const HAS_SIGNATURE = spec.serviceId === "domiciliation";
+  const CTA_FINAL_LABEL = HAS_SIGNATURE ? "Procéder à la Signature →" : "Procéder au Paiement →";
+  const STEP_FINAL_FALLBACK = HAS_SIGNATURE ? "Validation & Signature" : "Validation & Paiement";
+
   // ============================================================================
   // RENDU
   // ============================================================================
@@ -1732,7 +1740,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                             className="btn btn-primary btn-block"
                             onClick={handleSubmit}
                           >
-                            Procéder à la Signature →
+                            {CTA_FINAL_LABEL}
                           </button>
                         </div>
                       )}
@@ -1744,7 +1752,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                       <section className="form-section">
                         <h2 className="form-section-title">
                           <span className="form-section-num">{TOTAL_STEPS}</span>
-                          {spec.steps.find((s) => s.id === TOTAL_STEPS)?.title || "Validation & Signature"}
+                          {spec.steps.find((s) => s.id === TOTAL_STEPS)?.title || STEP_FINAL_FALLBACK}
                         </h2>
 
                         <div className="checkbox-group">
@@ -1933,7 +1941,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                           disabled={submitting}
                         >
                           {submitting && <span className="btn-spinner" />}
-                          {submitting ? "Création du dossier en cours…" : "Procéder à la Signature →"}
+                          {submitting ? "Création du dossier en cours…" : CTA_FINAL_LABEL}
                         </button>
                       </section>
                     </div>

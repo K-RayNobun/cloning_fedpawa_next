@@ -29,14 +29,14 @@ export const profiles = [
         ],
       },
       obstacles: [
-        ["Impossibilité de signer et de déposer sur place", "Signature des mandats par voie électronique et procuration préparée par nos équipes ; aucun déplacement n'est requis pour la constitution du dossier."],
+        ["Impossibilité de se déplacer et de déposer sur place", "Mandats et procuration préparés par nos équipes ; aucun déplacement n'est requis pour la constitution du dossier."],
         ["Peur des intermédiaires malhonnêtes", "Entreprise immatriculée au Registre du commerce, documents officiels remis et vérifiables, paiement par étapes : 40 % au démarrage, 30 % au dépôt, 30 % à la remise des documents."],
         ["Formalités méconnues depuis l'étranger", "Dossier instruit par des spécialistes du droit des sociétés camerounais ; vous n'avez à comprendre que votre projet, pas la procédure."],
         ["Gestion de l'entreprise après la création", "Domiciliation au siège de Logpom, réception et numérisation du courrier, espace client en ligne et interlocuteur dédié joignable par WhatsApp ou e-mail."],
       ],
       steps: [
         ["Diagnostic en visioconférence", "30 minutes pour cadrer le projet : forme juridique, activité, capital, calendrier. Vous repartez avec un plan écrit et un devis détaillé."],
-        ["Préparation à distance", "Vous transmettez vos documents numérisés ; nous préparons les statuts, le mandat et les déclarations. Tout se valide par signature électronique."],
+        ["Préparation à distance", "Vous transmettez vos documents numérisés ; nous préparons les statuts, le mandat et les déclarations, puis nous les déposons pour vous."],
         ["Formalités au Cameroun", "Nous déposons et suivons le dossier (immatriculation, registre du commerce, déclarations initiales). Vous suivez l'avancement dans votre espace client."],
         ["Remise des clés", "Vous recevez votre kit complet : documents d'immatriculation, adresse de domiciliation, accès à l'espace client. Votre entreprise peut facturer."],
       ],
@@ -44,7 +44,7 @@ export const profiles = [
         statLabel: "entreprises créées pour des clients de la diaspora",
         statValue: 84,
         testimonial:
-          "Statuts signés depuis Paris un mardi, société immatriculée en 11 jours ouvrés. J'ai suivi chaque étape depuis mon espace client comme on suit un colis.",
+          "Statuts préparés depuis Paris un mardi, société immatriculée en 11 jours ouvrés. J'ai suivi chaque étape depuis mon espace client comme on suit un colis.",
         testimonialAuthor: "Emmanuel T. — Paris, conseil en informatique",
       },
       ctaFinal: {
@@ -84,7 +84,7 @@ export const profiles = [
       ],
       steps: [
         ["Diagnostic by video call", "30 minutes to frame the project: legal form, activity, capital, timeline. You leave with a written plan and a detailed quote."],
-        ["Remote preparation", "You send your scanned documents; we prepare the articles of association, the mandate and the declarations. Everything is validated by electronic signature."],
+        ["Remote preparation", "You send your scanned documents; we prepare the articles of association, the mandate and the declarations, and we file them on your behalf."],
         ["Formalities in Cameroon", "We file and follow up the application (incorporation, trade register, initial declarations). You track progress in your client area."],
         ["Handover", "You receive your full kit: incorporation documents, domiciliation address, client area access. Your company can start invoicing."],
       ],

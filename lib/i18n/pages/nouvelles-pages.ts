@@ -43,9 +43,9 @@ export const profilsDiasporaFr: PageDict = {
   situationPuce3: "Vous voulez des documents officiels vérifiables, pas des promesses.",
 
   // B4 Obstacles / Réponses
-  obstacle1: "Impossibilité de signer et de déposer sur place",
+  obstacle1: "Impossibilité de se déplacer et de déposer sur place",
   reponse1:
-    "Signature des mandats par voie électronique et procuration préparée par nos équipes ; aucun déplacement n'est requis pour la constitution du dossier.",
+    "Mandats et procuration préparés par nos équipes ; aucun déplacement n'est requis pour la constitution du dossier.",
   obstacle2: "Peur des intermédiaires malhonnêtes",
   reponse2:
     "Entreprise immatriculée au Registre du commerce, documents officiels remis et vérifiables, paiement par étapes : 40 % au démarrage, 30 % au dépôt, 30 % à la remise des documents.",
@@ -63,7 +63,7 @@ export const profilsDiasporaFr: PageDict = {
     "30 minutes pour cadrer le projet : forme juridique, activité, capital, calendrier. Vous repartez avec un plan écrit et un devis détaillé.",
   parcoursEtape2Title: "Préparation à distance",
   parcoursEtape2Text:
-    "Vous transmettez vos documents numérisés ; nous préparons les statuts, le mandat et les déclarations. Tout se valide par signature électronique.",
+    "Vous transmettez vos documents numérisés ; nous préparons les statuts, le mandat et les déclarations, puis nous les déposons pour vous.",
   parcoursEtape3Title: "Formalités au Cameroun",
   parcoursEtape3Text:
     "Nous déposons et suivons le dossier (immatriculation, registre du commerce, déclarations initiales). Vous suivez l'avancement dans votre espace client.",
@@ -321,7 +321,7 @@ export const nosServicesFr: PageDict = {
   creEtape1Text: "Appel de cadrage et recommandation écrite de la forme juridique.",
   creEtape2: "Constitution du dossier",
   creEtape2Text:
-    "Statuts, déclarations et pièces préparés par nos équipes, validés par signature électronique.",
+    "Statuts, déclarations et pièces préparés puis validés par nos équipes avant dépôt.",
   creEtape3: "Dépôt et immatriculation",
   creEtape3Text:
     "Dépôt au greffe, suivi du registre du commerce, publications requises.",
@@ -447,7 +447,7 @@ export const faqFr: PageDict = {
   // Q7
   q7: "Peut-on créer son entreprise sans venir au Cameroun ?",
   a7:
-    "Oui : signature électronique des mandats et des statuts, dossier instruit à distance, suivi dans l'espace client. La plupart de nos clients de la diaspora n'ont pas voyagé pendant la procédure.",
+    "Oui : mandats et actes préparés puis validés par nos équipes, dossier instruit à distance, suivi dans l'espace client. La plupart de nos clients de la diaspora n'ont pas voyagé pendant la procédure.",
   // Q8
   q8: "Quels documents dois-je fournir ?",
   a8:
@@ -525,9 +525,9 @@ export const profilsDiasporaEn: PageDict = {
   situationPuce2: "You have heard stories of files disappearing along with the funds.",
   situationPuce3: "You want official, verifiable documents, not promises.",
 
-  obstacle1: "Inability to sign and deposit in person",
+  obstacle1: "Inability to travel and deposit in person",
   reponse1:
-    "Mandates signed electronically and a power of attorney prepared by our teams; no travel is required to put the file together.",
+    "Mandates and a power of attorney prepared by our teams; no travel is required to put the file together.",
   obstacle2: "Fear of dishonest middlemen",
   reponse2:
     "Company registered in the Trade Register, official documents handed over and verifiable, payment as milestones are reached: 40% on commencement, 30% on filing, 30% on handover.",
@@ -544,7 +544,7 @@ export const profilsDiasporaEn: PageDict = {
     "30 minutes to frame the project: legal form, activity, capital, timeline. You leave with a written plan and a detailed quote.",
   parcoursEtape2Title: "Remote preparation",
   parcoursEtape2Text:
-    "You send your scanned documents; we prepare the articles of association, the mandate and the declarations. Everything is validated by electronic signature.",
+    "You send your scanned documents; we prepare the articles of association, the mandate and the declarations, and we file them on your behalf.",
   parcoursEtape3Title: "Formalities in Cameroon",
   parcoursEtape3Text:
     "We file and follow up the application (incorporation, trade register, initial declarations). You track progress in your client area.",
@@ -789,7 +789,7 @@ export const nosServicesEn: PageDict = {
   creEtape1Text: "Framing call and written recommendation of the legal form.",
   creEtape2: "File constitution",
   creEtape2Text:
-    "Articles of association, declarations and documents prepared by our teams, validated by electronic signature.",
+    "Articles of association, declarations and documents prepared and validated by our teams before filing.",
   creEtape3: "Filing and registration",
   creEtape3Text:
     "Filing at the registry, trade registry follow-up, required publications.",
@@ -890,7 +890,7 @@ export const faqEn: PageDict = {
     "The time depends on the registry and the completeness of your documents; the client area shows progress in real time.",
   q7: "Can I create my company without coming to Cameroon?",
   a7:
-    "Yes: electronic signature of mandates and articles of association, file handled remotely, follow-up in the client area. Most of our diaspora clients did not travel during the procedure.",
+    "Yes: mandates and legal acts are prepared and validated by our teams, the file is handled remotely, and you follow up in the client area. Most of our diaspora clients did not travel during the procedure.",
   q8: "What documents do I need to provide?",
   a8:
     "A valid ID, an ID document adapted to your situation, and information on activity and partners. The exact list is given to you after the diagnostic.",

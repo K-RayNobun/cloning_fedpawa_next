@@ -67,7 +67,7 @@ export const extendedProfiles = {
           { title: "Rendez-vous pris", sub: "Créneau de diagnostic de 30 minutes confirmé par e-mail." },
           { title: "Devis détaillé reçu", sub: "Plan écrit et devis poste par poste, sous 24 heures." },
           { title: "Documents transmis", sub: "Vos pièces numérisées sont déposées dans l'espace sécurisé." },
-          { title: "Actes signés", sub: "Statuts et mandats validés par signature électronique." },
+          { title: "Actes constitués", sub: "Statuts et mandats préparés et validés par nos équipes juridiques." },
           { title: "Dépôt au greffe", sub: "Immatriculation engagée ; l'avancement s'affiche en temps réel." },
           { title: "Kit remis", sub: "Documents officiels et attestation d'adresse disponibles au téléchargement." },
         ],
@@ -77,7 +77,7 @@ export const extendedProfiles = {
     en: {
       heroKicker: "Remote company formation, designed for the diaspora",
       heroBullets: [
-        "Electronic signature of mandates and articles, no travel required",
+        "Mandates and articles prepared and validated by our legal team, no travel required",
         "File handled in Cameroon by OHADA company-law specialists",
         "Step-by-step tracking in your client area, like a parcel",
         "Registered domiciliation address in Logpom, Douala",
@@ -135,7 +135,7 @@ export const extendedProfiles = {
           { title: "Appointment booked", sub: "30-minute diagnostic slot confirmed by email." },
           { title: "Detailed quote received", sub: "Written plan and line-by-line quote, within 24 hours." },
           { title: "Documents submitted", sub: "Your scanned documents are uploaded to the secure space." },
-          { title: "Acts signed", sub: "Articles and mandates validated by electronic signature." },
+          { title: "Acts constituted", sub: "Articles and mandates prepared and validated by our legal team." },
           { title: "Filed with the registry", sub: "Incorporation underway; progress shows in real time." },
           { title: "Kit handed over", sub: "Official documents and address certificate available for download." },
         ],

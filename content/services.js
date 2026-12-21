@@ -68,7 +68,7 @@ const services = [
       livrable: "Documents d'immatriculation",
       parcours: [
         ["Diagnostic", "Appel de cadrage et recommandation écrite de la forme juridique."],
-        ["Constitution du dossier", "Statuts, déclarations et pièces préparés par nos équipes, validés par signature électronique."],
+        ["Constitution du dossier", "Statuts, déclarations et pièces préparés par nos équipes et validés avant dépôt."],
         ["Dépôt et immatriculation", "Dépôt au greffe, suivi du registre du commerce, publications requises."],
         ["Remise du kit", "Documents officiels, attestation d'adresse si domicilié, accès espace client et calendrier fiscal de première année."],
       ],
@@ -89,7 +89,7 @@ const services = [
       livrable: "Incorporation documents",
       parcours: [
         ["Diagnostic", "Scoping call and written recommendation of the legal form."],
-        ["Building the file", "Articles of association, declarations and documents prepared by our teams, validated by electronic signature."],
+        ["Building the file", "Articles of association, declarations and documents prepared and validated by our teams before filing."],
         ["Filing and incorporation", "Filing with the registry, trade register follow-up, required publications."],
         ["Kit handover", "Official documents, address certificate if domiciled, client area access and first-year tax calendar."],
       ],
@@ -200,12 +200,12 @@ const services = [
       delai: "3 à 10 jours ouvrés",
       prix: "Dès 50 000 FCFA",
       pourQui: "Toutes entreprises",
-      livrable: "Contrat prêt à signer",
+      livrable: "Contrat finalisé prêt à l'emploi",
       parcours: [
         ["Cadrage", "Identification du contrat nécessaire et des clauses à sécuriser."],
         ["Rédaction", "Projet de contrat rédigé par nos équipes juridiques, adapté au droit OHADA."],
         ["Aller-retour de correction", "Une série de retours intégrée, jusqu'à validation."],
-        ["Version finale", "Contrat prêt à signer, archivé dans votre espace client."],
+        ["Version finale", "Contrat finalisé, archivé dans votre espace client."],
       ],
     },
     en: {
@@ -220,12 +220,12 @@ const services = [
       delai: "3 to 10 business days",
       prix: "From 50,000 FCFA",
       pourQui: "All companies",
-      livrable: "Contract ready to sign",
+      livrable: "Finalised contract ready to use",
       parcours: [
         ["Scoping", "Identification of the contract needed and the clauses to secure."],
         ["Drafting", "Draft contract written by our legal teams, adapted to OHADA law."],
         ["Correction round", "One round of feedback included, up to validation."],
-        ["Final version", "Contract ready to sign, archived in your client area."],
+        ["Final version", "Finalised contract, archived in your client area."],
       ],
     },
   },

@@ -102,7 +102,7 @@ export const testimonialSkeletons = [
   {
     badge: "diaspora",
     citation:
-      "J'ai créé ma SARL de conseil depuis Paris sans prendre un seul jour de congé. Statuts signés électroniquement, dossier suivi dans l'espace client, registre du commerce reçu en 11 jours.",
+      "J'ai créé ma SARL de conseil depuis Paris sans prendre un seul jour de congé. Statuts préparés par leurs équipes, dossier suivi dans l'espace client, registre du commerce reçu en 11 jours.",
     author: "Emmanuel T. — Paris",
     detail: "Conseil en informatique",
     date: "mars 2025",
@@ -200,7 +200,7 @@ export const caseStudies = [
     titleEn: "Incorporating a consulting SARL from Lyon",
     contexte: "Ingénieur informaticien à Lyon, Emmanuel voulait une SARL de conseil à Douala sans quitter son poste ni multiplier les intermédiaires.",
     besoin: "Création sans déplacement, délai cible inférieur à un mois, documents officiels vérifiables et adresse crédible pour la banque.",
-    reponse: "Parcours diaspora complet : statuts préparés et signés à distance, immatriculation suivie au greffe, domiciliation Logpom, espace client activé dès la première semaine.",
+    reponse: "Parcours diaspora complet : statuts préparés à distance, immatriculation suivie au greffe, domiciliation Logpom, espace client activé dès la première semaine.",
     resultat: "SARL immatriculée en 11 jours ouvrés, compte bancaire professionnel ouvert la semaine suivante, première facture émise 4 semaines après le premier contact.",
   },
   {
