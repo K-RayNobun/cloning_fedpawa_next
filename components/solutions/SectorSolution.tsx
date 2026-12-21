@@ -24,6 +24,7 @@ import Accordion from "@/components/Accordion";
 import Reveal from "@/components/Reveal";
 import { SECTOR_SCENES } from "./SectorScenes";
 import { fmtTarifFCFA, TARIF_CREATION, TARIF_FISCALITE, TARIF_OAPI, TARIF_CONTRATS } from "@/lib/tarifs";
+import { souscriptionHref } from "@/lib/routes";
 import type { SectorContent } from "@/content/solutions-metiers/sectors/types";
 import "../../styles/sector-scenes.css";
 
@@ -377,6 +378,15 @@ export default function SectorSolution({
                       <Icon name={SERVICE_ICONS[s.service] ?? "check"} size={16} /> {s.titre}
                     </h3>
                     <p>{s.texte}</p>
+                    {/* Mandat 2026-12 : chaque service présenté sur un secteur
+                        est directement souscriptible — domiciliation comprise
+                        pour TOUS les secteurs, et pas seulement pour un seul. */}
+                    <Link
+                      className="sector-nstep-cta"
+                      href={souscriptionHref(locale, s.service)}
+                    >
+                      {locale === "en" ? "Subscribe to this service →" : "Souscrire à ce service →"}
+                    </Link>
                   </div>
                 </div>
               ))}
