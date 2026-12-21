@@ -1412,7 +1412,8 @@ function TabProfil() {
                 />
               </div>
             </div>
-            <button type="submit" className="btn btn-primary" style={{ marginTop: 10 }} disabled={saving}>
+            <button type="submit" className={"btn btn-primary" + (saving ? " is-loading" : "")} style={{ marginTop: 10 }} disabled={saving}>
+              {saving && <span className="btn-spinner" />}
               {saving ? "Enregistrement…" : "Enregistrer les modifications"}
             </button>
           </form>
@@ -1616,9 +1617,9 @@ function TabSupport() {
               onChange={(e) => setMessage(e.target.value)}
             />
           </div>
-          <button type="submit" className="btn btn-primary" disabled={sending}>
-            {sending ? "Envoi..." : "Envoyer"}
-          </button>
+          <button type="submit" className={"btn btn-primary" + (sending ? " is-loading" : "")} disabled={sending}>
+            {sending && <span className="btn-spinner" />}
+            {sending ? "Envoi..." : "Envoyer"}</button>
         </form>
 
         {/* L020: messages directs de l'administration (messagerie interne) */}

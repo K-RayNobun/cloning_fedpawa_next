@@ -1569,9 +1569,10 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                 </button>
                 <button
                   type="submit"
-                  className="btn btn-primary"
+                  className={"btn btn-primary" + (busy ? " is-loading" : "")}
                   disabled={busy || !replyDraft.sujet || !replyDraft.corps}
                 >
+                  {busy && <span className="btn-spinner" />}
                   {busy ? "Envoi en cours..." : "Envoyer la réponse"}
                 </button>
               </div>
@@ -1797,7 +1798,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                   </button>
                   <button
                     type="submit"
-                    className="btn btn-primary mail-btn-send"
+                    className={"btn btn-primary mail-btn-send" + (busy ? " is-loading" : "")}
                     disabled={
                       busy ||
                       !formSujet ||
@@ -1806,6 +1807,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                     }
                     style={busy ? { opacity: 0.6 } : undefined}
                   >
+                    {busy && <span className="btn-spinner" />}
                     {busy ? "Envoi en cours…" : "Envoyer"}
                   </button>
                 </div>

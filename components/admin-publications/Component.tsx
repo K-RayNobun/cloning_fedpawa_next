@@ -446,10 +446,11 @@ export default function AdminPublications({
           <div className="apub-actions">
             <button
               type="button"
-              className="btn btn-primary"
+              className={"btn btn-primary" + (busy ? " is-loading" : "")}
               onClick={save}
               disabled={busy || !form.titre}
             >
+              {busy && <span className="btn-spinner" />}
               {busy ? t.saving : editing === "new" ? t.create : t.save}
             </button>
             <button
@@ -542,20 +543,22 @@ export default function AdminPublications({
                     {pub.statut !== "publie" && (
                       <button
                         type="button"
-                        className="btn btn-primary apub-btn-sm"
+                        className={"btn btn-primary apub-btn-sm" + (busy ? " is-loading" : "")}
                         onClick={() => onPublier(pub.id)}
                         disabled={busy}
                       >
+                        {busy && <span className="btn-spinner" />}
                         {t.publier}
                       </button>
                     )}
                     {pub.statut === "publie" && (
                       <button
                         type="button"
-                        className="btn btn-outline apub-btn-sm"
+                        className={"btn btn-outline apub-btn-sm" + (busy ? " is-loading" : "")}
                         onClick={() => onDepublier(pub.id)}
                         disabled={busy}
                       >
+                        {busy && <span className="btn-spinner" />}
                         {t.depublier}
                       </button>
                     )}
