@@ -134,10 +134,16 @@ def draft_payload():
     }
 
 PRIX_PACKS = {
-    "national-essential": 25000, "national-business": 45000,
-    "national-premium": 70000,
-    "international-essential": 40000, "international-business": 70000,
-    "international-premium": 100000,
+    # miroir lib/tarifs.ts + config/tarifs.php (source unique, aligné 2026-12-21)
+    "national-essential": 20000, "national-business": 35000,
+    "national-premium": 50000,
+    "international-essential": 50000, "international-business": 110000,
+    "international-premium": 175000,
+    # autres services (phase 2 : paiement seul)
+    "creation-standard": 100000,
+    "fiscalite-simplifie": 35000,
+    "oapi-standard": 200000,
+    "contrats-standard": 50000,
 }
 
 def build_draft_from_submission(pl):
@@ -157,7 +163,7 @@ def build_draft_from_submission(pl):
     if fd.get("nomComplet") and not fd.get("representant"):
         cd["representant"] = fd["nomComplet"]
     pack = fd.get("pack") or fd.get("packCode") or fd.get("pack_code") \
-        or "national-essential"
+        or ("creation-standard" if pl.get("service") == "creation-entreprise" else "national-essential")
     if pack not in PRIX_PACKS:
         pack = "national-essential"
     per = (fd.get("periodicite") or "mensuel").lower()
@@ -210,6 +216,30 @@ class H(BaseHTTPRequestHandler):
 
     def do_OPTIONS(self):
         self._send(200, {})
+
+    def _consume(self, body):
+        """POST /api/v1/souscription/payment-link/consume — facture 2.B.
+        Renvoie pack/client/entreprise/état de paiement (mandat phase 2)."""
+        ensure_draft()
+        try:
+            pl = json.loads(body or b"{}")
+        except Exception:
+            pl = {}
+        attendu = (STATE.get("draft") or {}).get("payment_link_token")
+        if not attendu or pl.get("token") != attendu:
+            return self._send(410, {"error": "Lien invalide ou déjà utilisé."})
+        d = STATE["draft"]
+        cd = d.get("contrat_data") or {}
+        return self._send(200, {"status": "ok",
+                                "draft_id": d["id"],
+                                "flow_token": d.get("flow_token", "flow-1"),
+                                "montant": d.get("prix", 70000),
+                                "pack": d.get("pack", "national-essential"),
+                                "client_nom": cd.get("nomComplet") or cd.get("representant") or cd.get("nom") or "",
+                                "entreprise": cd.get("denomination") or cd.get("entreprise") or "",
+                                "deja_paye": d.get("statut") in ("completed", "paid_awaiting_signature")
+                                            or bool(d.get("paiement_transaction_id")),
+                                "message": "Facture chargée"})
 
     # ------------------------------------------------------------------ GET
     def do_GET(self):
@@ -365,6 +395,21 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {"ok": True,
                                     "draft_id": STATE["draft"]["id"],
                                     "message": "Souscription enregistrée"})
+        # Endpoints des 4 services sans contrat (phase 2 : paiement seul)
+        if re.match(r"^/api/v1/souscription/(creation-entreprise|conseil-fiscal|oapi|contrats)$", p):
+            try:
+                pl = json.loads(body or b"{}")
+            except Exception:
+                pl = {}
+            try:
+                open("/tmp/mock_post_souscription.json", "wb").write(body or b"")
+            except Exception:
+                pass
+            pl.setdefault("service", p.rsplit("/", 1)[1])
+            build_draft_from_submission(pl)
+            return self._send(200, {"ok": True,
+                                    "draft_id": STATE["draft"]["id"],
+                                    "message": "Souscription enregistrée"})
         if p == "/api/v1/souscription/draft":
             ensure_draft()
             d = STATE["draft"]
@@ -379,19 +424,7 @@ class H(BaseHTTPRequestHandler):
 
         # Lien de paiement : consommer le jeton (sans auth, page dédiée)
         if p == "/api/v1/souscription/payment-link/consume":
-            ensure_draft()
-            try:
-                pl = json.loads(body or b"{}")
-            except Exception:
-                pl = {}
-            attendu = (STATE.get("draft") or {}).get("payment_link_token")
-            if not attendu or pl.get("token") != attendu:
-                return self._send(410, {"error": "Lien invalide ou déjà utilisé."})
-            return self._send(200, {"status": "ok",
-                                    "draft_id": STATE["draft"]["id"],
-                                    "flow_token": STATE["draft"].get("flow_token", "flow-1"),
-                                    "montant": STATE["draft"].get("prix", 70000),
-                                    "message": "Facture chargée"})
+            return self._consume(body)
 
         m = re.match(r"^/api/v1/souscription/(\d+)/(.+)$", p)
         if not m:
@@ -424,19 +457,7 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {"status": "ok", "email": pl.get("email"),
                                     "message": "Lien de paiement envoyé"})
         if action == "payment-link/consume":
-            ensure_draft()
-            try:
-                pl = json.loads(body or b"{}")
-            except Exception:
-                pl = {}
-            attendu = (STATE.get("draft") or {}).get("payment_link_token")
-            if not attendu or pl.get("token") != attendu:
-                return self._send(410, {"error": "Lien invalide ou déjà utilisé."})
-            return self._send(200, {"status": "ok",
-                                    "draft_id": STATE["draft"]["id"],
-                                    "flow_token": STATE["draft"].get("flow_token", "flow-1"),
-                                    "montant": STATE["draft"].get("prix", 70000),
-                                    "message": "Facture chargée"})
+            return self._consume(json.dumps({"token": (json.loads(body or b"{}") or {}).get("token", "")} if True else {}))
         if action == "pay":
             # Campay Mobile Money — confirmation synchrone (mode démo test)
             # NB : le front envoie {phone, operator} (flux intégré) OU
