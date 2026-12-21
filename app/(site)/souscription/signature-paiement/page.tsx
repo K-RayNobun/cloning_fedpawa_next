@@ -20,6 +20,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function SignaturePaiementPage() {
-  return <SouscriptionNouveauFlux locale="fr" />;
+export default async function SignaturePaiementPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  // Le service détermine le tunnel : seule la DOMICILIATION a un contrat
+  // (aperçu + signature) — les 4 autres services passent directement au
+  // paiement puis aux félicitations (mandat phase 2).
+  const sp = await searchParams;
+  const service = typeof sp.service === "string" && sp.service ? sp.service : "domiciliation";
+  return <SouscriptionNouveauFlux locale="fr" service={service} />;
 }

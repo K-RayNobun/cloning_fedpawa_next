@@ -45,6 +45,10 @@ import {
 
 export interface SouscriptionNouveauFluxProps {
   locale?: Locale;
+  /** Service souscrit — seule la DOMICILIATION a un contrat (mandat
+   *  phase 2) : les 4 autres services passent directement au paiement
+   *  puis aux félicitations, sans aperçu ni signature. */
+  service?: string;
 }
 
 // ============================================================================
@@ -106,7 +110,6 @@ interface Draft {
 const DRAFT_KEY = "souscription_domiciliation_draft_v1";
 const REDIRECT_DRAFT_ID_KEY = "fedpawa_redirect_draft_id";
 
-const TOTAL_STEPS = 4;
 
 const INITIAL: SouscriptionState = {
   statutStructure: "existante",
@@ -145,7 +148,10 @@ const INITIAL: SouscriptionState = {
 
 export default function SouscriptionNouveauFlux({
   locale = "fr",
+  service = "domiciliation",
 }: SouscriptionNouveauFluxProps) {
+  // Seule la domiciliation a un contrat : aperçu + signature.
+  const hasContract = service === "domiciliation";
   /**
    * ============================================================================
    * DRAFT RECOVERY (Signature → Paiement) — voir DRAFT_RECOVERY.md dans ce
@@ -171,7 +177,7 @@ export default function SouscriptionNouveauFlux({
   // ------------------------------------------------------------------
   // États de flux (signature → paiement)
   // ------------------------------------------------------------------
-  const [step, setStep] = useState<Step>("preview");
+  const [step, setStep] = useState<Step>(hasContract ? "preview" : "payment");
   const [form, setForm] = useState<SouscriptionState>(INITIAL);
   const [errors, setErrors] = useState<string[]>([]);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -326,8 +332,19 @@ export default function SouscriptionNouveauFlux({
             try {
               localStorage.setItem(REDIRECT_DRAFT_ID_KEY, String(d.draft_id));
             } catch { /* localStorage indisponible */ }
-            if (d.current_step && (d.current_step === "preview" || d.current_step === "sign" || d.current_step === "pay" || d.current_step === "success")) {
-              setStep(d.current_step as Step);
+            if (d.current_step) {
+              // Normalisation de l'étape backend (pay → payment, success → sign)
+              // puis clamp : sans contrat, seul le paiement existe.
+              const raw = String(d.current_step);
+              const restored: Step | null =
+                raw === "preview"
+                  ? "preview"
+                  : raw === "pay"
+                    ? "payment"
+                    : raw === "sign" || raw === "success"
+                      ? "sign"
+                      : null;
+              if (restored) setStep(hasContract ? restored : "payment");
             }
             // Ne PAS nettoyer l'URL : garder le token pour permettre les rechargements de page
           }
@@ -461,19 +478,10 @@ export default function SouscriptionNouveauFlux({
     };
   }, [step]);
 
-  // Redirection automatique vers l'étape signature 3 secondes après confirmation du paiement
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    if (paymentConfirmed) {
-      timer = setTimeout(() => {
-          setStep("sign");
-          saveStep("sign");
-      }, 5000);
-    }
-    return () => {
-      if (timer) clearTimeout(timer);
-    };
-  }, [paymentConfirmed]);
+  // Mandat phase 2 : plus de redirection automatique — le client clique
+  // lui-même sur « Procéder à la signature » après son paiement réussi
+  // (domiciliation uniquement ; les autres services passent directement
+  // aux félicitations dans l'étape paiement).
 
   // Charge le PDF d'aperçu du contrat avec authentification (pour l'iframe — le src direct sur l'API renvoie 401 car l'iframe n'envoie pas le header Bearer)
   useEffect(() => {
@@ -558,22 +566,9 @@ export default function SouscriptionNouveauFlux({
     }
   }, [step, draftId, form]);
 
-  // Restauration de l'étape formulaire depuis localStorage
-  useEffect(() => {
-    if (!draftId) return;
-    try {
-      const stored = localStorage.getItem("fedpawa_formulaire_state_");
-      const storedState = stored ? JSON.parse(stored) : null;
-      if (storedState && storedState.step === "formulaire") {
-        // Restaurer les données du formulaire si elles existent
-        setForm(prev => ({ ...prev, ...storedState.formData }));
-        // Se positionner à l'étape formulaire
-        setStep("formulaire");
-      }
-    } catch {
-      /* erreur de lecture de localStorage : ignorer */
-    }
-  }, [draftId]);
+  // (La restauration de l'étape « formulaire » est retirée : cette étape
+  //  n'existe plus dans le tunnel — le formulaire générique est rempli
+  //  en amont, seule la saisie du brouillon est conservée.)
 
   useEffect(() => {
     document.body.style.overflow = showSuccess ? "hidden" : "";
@@ -1438,13 +1433,16 @@ export default function SouscriptionNouveauFlux({
   // Rendu JSX
   // ============================================================================
 
-  const stepOrder: Step[] = ["formulaire", "preview", "payment", "sign"];
-  const stepLabels = [
-    "Formulaire",
-    "Aperçu du contrat",
-    "Paiement",
-    "Signature électronique",
-  ];
+  // Mandat phase 2 : l'étape « formulaire » est retirée (le formulaire
+  // générique est déjà rempli en amont). Domiciliation = 3 étapes
+  // (aperçu → paiement → signature) ; les autres services = paiement seul.
+  const stepOrder: Step[] = hasContract
+    ? ["preview", "payment", "sign"]
+    : ["payment"];
+  const stepLabels = hasContract
+    ? ["Aperçu du contrat", "Paiement", "Signature électronique"]
+    : ["Paiement"];
+  const totalSteps = stepOrder.length;
   const currentStepIndex = stepOrder.indexOf(step);
   const gateModalOpen =
     verif.status === "unverified" ||
@@ -1458,7 +1456,7 @@ export default function SouscriptionNouveauFlux({
           <div className="dom-step-mobile" id="domStepMobile">
             <div className="dom-step-mobile-txt">
               <span id="domStepCount">
-                {t.stepLabel} {currentStepIndex + 1}/{TOTAL_STEPS}
+                {t.stepLabel} {currentStepIndex + 1}/{totalSteps}
               </span>
               <strong id="domStepTitle">{stepLabels[currentStepIndex]}</strong>
             </div>
@@ -1466,7 +1464,7 @@ export default function SouscriptionNouveauFlux({
               <div
                 className="dom-step-mobile-fill"
                 id="domStepFill"
-                style={{ width: `${(currentStepIndex / (TOTAL_STEPS - 1)) * 100}%` }}
+                style={{ width: `${(currentStepIndex / Math.max(totalSteps - 1, 1)) * 100}%` }}
               />
             </div>
           </div>
@@ -1475,7 +1473,7 @@ export default function SouscriptionNouveauFlux({
               <div
                 className="progress-line-fill"
                 id="progressFill"
-                style={{ width: `${(currentStepIndex / (TOTAL_STEPS - 1)) * 100}%` }}
+                style={{ width: `${(currentStepIndex / Math.max(totalSteps - 1, 1)) * 100}%` }}
               />
             </div>
             {stepLabels.map((label, i) => {
@@ -1501,7 +1499,7 @@ export default function SouscriptionNouveauFlux({
       </div>
 
       <div className="nav-actions" style={{ marginTop: "1rem", display: "flex", justifyContent: "flex-end" }}>
-        {step !== "sign" && (
+        {currentStepIndex > 0 && (
           <button className="btn btn-outline" onClick={domPrev}>
             {t.prev}
           </button>
@@ -1509,42 +1507,6 @@ export default function SouscriptionNouveauFlux({
       </div>
 
       <div className="container" style={{ padding: "32px 16px 64px" }}>
-                {/* ÉTAPE FORMULAIRE (étape 1) */}
-                {step === "formulaire" && (
-                  <div className="tunnel-step-content active" data-step="formulaire">
-                    <div className="form-section">
-                      <h2 className="form-section-title">
-                        <span className="form-section-num">1</span> Formulaire
-                      </h2>
-                      <p className="section-intro">
-                        Veuillez remplir le formulaire de souscription.
-                      </p>
-                      <div style={{background: "#f8fafc", borderRadius: 8, border: "1px solid #e2e8f0", padding: 24, marginBottom: 24}}>
-                        <div style={{marginBottom: 20}}>
-                          <h3 style={{fontSize: '1rem', marginBottom: 12, color: '#15294D'}}>
-                            Informations générales
-                          </h3>
-                        </div>
-                        <form onSubmit={(e) => e.preventDefault()} className="space-y-4" noValidate>
-                          {/* Form fields would go here */}
-                          <div className="form-group">
-                            <label>Type de structure</label>
-                            <select>
-                              <option>Existentielle</option>
-                              <option>Création</option>
-                            </select>
-                          </div>
-                          <div className="form-group">
-                            <label>Nom ou raison sociale</label>
-                            <input type="text" placeholder="Nom de l'entreprise" />
-                          </div>
-                          {/* ... other form fields ... */}
-                          <button type="submit" className="btn btn-primary">Continuer vers l'aperçu</button>
-                        </form>
-                      </div>
-                    </div>
-                  </div>
-                )}
         <div className="tunnel-layout-v2">
           <div
             className="tunnel-card"
@@ -1592,23 +1554,12 @@ export default function SouscriptionNouveauFlux({
                   <div className="tunnel-step-content active" data-step="preview">
                     <section className="form-section">
                       <h2 className="form-section-title">
-                        <span className="form-section-num">1</span> Aperçu du contrat
+                        <span className="form-section-num">{currentStepIndex + 1}</span> Aperçu du contrat
                       </h2>
                       <p className="section-intro">
                         Vérifiez votre contrat de domiciliation avant de le
                         signer. Vous pouvez le télécharger.
                       </p>
-
-                      {/* En-tête de marque du contrat : logo à gauche, titre à droite */}
-                      <div className="contract-brand-head">
-                        <span className="cbh-logo">
-                          <span className="cbh-mark">FC</span>
-                          FEDPAWA<br />CORPORATE SOLUTIONS
-                        </span>
-                        <span className="cbh-title">
-                          FEDPAWA CORPORATE SOLUTIONS SARL<br />Convention de Domiciliation
-                        </span>
-                      </div>
 
                       {/* Aperçu réduit à ~70 % de la largeur initiale */}
                       <div className="contract-preview-shell">
@@ -1720,12 +1671,14 @@ export default function SouscriptionNouveauFlux({
                   <section className="tunnel-step-content active" data-step="payment">
                     <div className="form-section">
                       <h2 className="form-section-title">
-                        <span className="form-section-num">2</span> Paiement
+                        <span className="form-section-num">{currentStepIndex + 1}</span> Paiement
                       </h2>
 
-                      {/* Si le paiement est déjà confirmé : message de validation
-                          puis redirection automatique vers la signature (5 s) */}
-                      {paymentConfirmed && (
+                      {/* Paiement confirmé — domiciliation : message de réussite
+                          + BOUTON vers la signature (plus de redirection auto).
+                          Autres services : félicitations avec animation Lottie
+                          puis accès direct à l'espace client (aucun contrat). */}
+                      {paymentConfirmed && hasContract && (
                         <>
                           <div className="st-banner st-success" role="alert">
                             <svg className="st-icon" viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth="2">
@@ -1734,16 +1687,59 @@ export default function SouscriptionNouveauFlux({
                             </svg>
                             <div>
                               <strong>Paiement effectué et vérifié.</strong>
-                              Nous procédons maintenant à la signature électronique
-                              de votre contrat. Redirection automatique dans
-                              quelques secondes…
+                              Votre dossier est payé — dernière étape : la signature
+                              électronique de votre contrat de domiciliation.
                             </div>
                           </div>
-                          <div className="st-banner st-pending">
-                            <span className="btn-spinner" style={{ marginTop: 2 }} />
-                            <div>Préparation de l&apos;étape 3 — Signature…</div>
-                          </div>
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            style={{ marginTop: 16 }}
+                            onClick={() => {
+                              setStep("sign");
+                              saveStep("sign");
+                            }}
+                          >
+                            Procéder à la signature
+                          </button>
                         </>
+                      )}
+                      {paymentConfirmed && !hasContract && (
+                        <div className="congrats-card">
+                          {/* Animation de félicitations type Lottie (SVG + CSS, sans dépendance) */}
+                          <div className="congrats-check" aria-hidden="true">
+                            <svg viewBox="0 0 100 100">
+                              <circle className="cc-circle" cx="50" cy="50" r="40" />
+                              <polyline className="cc-tick" points="32,52 45,64 70,38" />
+                            </svg>
+                            {Array.from({ length: 12 }).map((_, i) => (
+                              <span
+                                key={i}
+                                className="congrats-particle"
+                                style={{
+                                  left: `${8 + i * 7.5}%`,
+                                  background: i % 2 === 0 ? "var(--color-primary)" : "var(--color-success)",
+                                  animationDelay: `${0.55 + (i % 4) * 0.12}s`,
+                                }}
+                              />
+                            ))}
+                          </div>
+                          <h3 className="congrats-title">Félicitations, votre souscription est finalisée !</h3>
+                          <p className="congrats-text">
+                            Votre paiement a été confirmé et un e-mail de
+                            confirmation vous a été envoyé. Votre service
+                            <strong> {packLabel}</strong> est désormais actif.
+                          </p>
+                          <div className="congrats-actions">
+                            <a
+                              href="/espace-client"
+                              className="btn btn-primary"
+                              style={{ textDecoration: "none" }}
+                            >
+                              Accéder à mon espace client
+                            </a>
+                          </div>
+                        </div>
                       )}
 
                       {/* Sous-étape 2.a : Saisie email pour recevoir le lien de paiement.
@@ -1789,7 +1785,7 @@ export default function SouscriptionNouveauFlux({
                               />
                               <small style={{ display: "block", marginTop: 6, color: "var(--color-text-muted)", fontSize: "0.82rem" }}>
                                 Le lien de paiement sera envoyé à cette adresse. Il est
-                                valable 30 minutes et à usage unique.
+                                valable 24 heures et à usage unique.
                               </small>
                             </div>
                             <button

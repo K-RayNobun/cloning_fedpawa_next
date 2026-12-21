@@ -23,6 +23,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function EnSignaturePaiementPage() {
-  return <SouscriptionNouveauFlux locale="fr" />;
+export default async function EnSignaturePaiementPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  // Tunnel selon le service : contrat (aperçu + signature) uniquement pour
+  // la domiciliation — les autres services vont au paiement directement.
+  const sp = await searchParams;
+  const service = typeof sp.service === "string" && sp.service ? sp.service : "domiciliation";
+  return <SouscriptionNouveauFlux locale="fr" service={service} />;
 }
