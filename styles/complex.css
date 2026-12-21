@@ -113,7 +113,22 @@ body.nav-open::after { content: ""; position: fixed; inset: 0; background: rgba(
 
 /* Footer */
 .site-footer { background: var(--color-surface-darker); color: var(--color-text-light); padding: 70px 0 0; border-top: 3px solid var(--color-primary); font-size: 0.9rem; }
-.footer-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 50px; }
+.footer-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr 1.3fr; gap: 40px; margin-bottom: 50px; }
+
+/* Capture newsletter (audit #30) : 5e colonne du footer */
+.footer-newsletter p { font-size: 0.85rem; color: var(--color-text-muted); margin: 0 0 12px; }
+
+.footer-newsletter-form { display: flex; flex-direction: column; gap: 10px; }
+
+.footer-newsletter-form .form-control { background: var(--color-bg-input); border: 1px solid var(--color-border); color: var(--color-text-main); }
+
+.footer-newsletter-form .btn { justify-content: center; }
+
+.footer-newsletter-ok { font-size: 0.85rem; color: var(--color-success); display: flex; align-items: center; gap: 6px; }
+
+.footer-newsletter-err { font-size: 0.78rem; color: var(--color-danger); }
+
+@media (max-width: 1024px) { .footer-grid { grid-template-columns: 1fr 1fr 1fr; } .footer-newsletter { grid-column: 1 / -1; max-width: 420px; } }
 .footer-brand .brand-copy strong { color: #fff; }
 .footer-brand p { color: var(--color-text-light); line-height: 1.7; margin: 20px 0; }
 .footer-col-title { font-family: var(--font-serif); font-size: 1.15rem; color: #fff; margin-bottom: 22px; padding-bottom: 12px; position: relative; }

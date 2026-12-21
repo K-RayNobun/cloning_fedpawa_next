@@ -13,6 +13,7 @@ import { getServices } from "@/content/services";
 import { routesFor, dedicatedServiceRoute, type Locale } from "@/lib/routes";
 import { Icon } from "./icons";
 import CurrentYear from "./CurrentYear";
+import NewsletterForm from "./NewsletterForm";
 
 export interface FooterProps {
   locale?: Locale;
@@ -116,6 +117,9 @@ export default function Footer({ locale = "fr" }: FooterProps) {
                 <Link href={routes.contact}>{t.nav.contact}</Link>
               </div>
             </div>
+
+            {/* Capture e-mail newsletter (audit #30) — 5e colonne. */}
+            <NewsletterForm locale={locale} />
           </div>
         </div>
 

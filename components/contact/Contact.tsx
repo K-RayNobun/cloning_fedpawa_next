@@ -117,7 +117,9 @@ export default function Contact({ locale = "fr" }: ContactProps) {
       telephone: form.telephone.trim(),
       sujet: form.sujet,
       message: form.message.trim(),
-      site: "",
+      // Honeypot anti-spam (audit #31) : champ invisible pour l'humain ; un
+      // robot qui le remplit est rejeté silencieusement par le backend.
+      site: form.site,
     };
     if (!data.nom || !data.email || !data.sujet || !data.message) {
       say(t.missingFields, false);
@@ -234,6 +236,19 @@ export default function Contact({ locale = "fr" }: ContactProps) {
                 <p>{t.formIntro}</p>
               </div>
               <form id="contactForm" onSubmit={handleSubmit} noValidate>
+                {/* Honeypot anti-spam (audit #31) : hors écran, tabIndex -1. */}
+                <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", top: "-9999px", height: 0, overflow: "hidden" }}>
+                  <label htmlFor="website">Site web</label>
+                  <input
+                    type="text"
+                    id="website"
+                    name="site"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={form.site}
+                    onChange={set("site")}
+                  />
+                </div>
                 <div className="form-row">
                   <div className="form-group">
                     <label htmlFor="name">{t.labelName}</label>

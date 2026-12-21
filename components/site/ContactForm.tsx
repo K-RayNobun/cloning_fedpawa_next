@@ -11,7 +11,7 @@ import { apiPost, ApiError } from "@/lib/api";
 // Segmentation profil : defaultProfile pré-remplit le champ « Je suis… »
 // (slug du profil de la page consultée, passé par la modale de contact).
 export default function ContactForm({ t, compact = false, defaultProfile = "" }) {
-  const [values, setValues] = useState({ firstName: "", email: "", question: "", profile: defaultProfile });
+  const [values, setValues] = useState({ firstName: "", email: "", question: "", profile: defaultProfile, site: "" });
   const [state, setState] = useState("idle"); // idle | sending | error | success
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -28,13 +28,16 @@ export default function ContactForm({ t, compact = false, defaultProfile = "" })
     setErrorMsg("");
     try {
       // Payload identique à la page /contact (POST /api/v1/contact).
+      // Honeypot anti-spam (audit #31) : le champ « site » est invisible pour
+      // l'humain ; un robot qui le remplit est rejeté silencieusement par le
+      // backend (même réponse de succès, aucune insertion).
       await apiPost("/api/v1/contact", {
         nom: values.firstName.trim(),
         email: values.email.trim(),
         telephone: "",
         sujet: values.profile ? `Question — profil ${values.profile}` : "Question depuis le site",
         message: values.question.trim(),
-        site: "",
+        site: values.site || "",
       });
       setState("success");
     } catch (err) {
@@ -58,7 +61,7 @@ export default function ContactForm({ t, compact = false, defaultProfile = "" })
         </span>
         <strong>{t.form.successTitle}</strong>
         <p>{t.form.successText}</p>
-        <button type="button" className="text-link as-button" onClick={() => { setState("idle"); setValues({ firstName: "", email: "", question: "", profile: defaultProfile }); }}>
+        <button type="button" className="text-link as-button" onClick={() => { setState("idle"); setValues({ firstName: "", email: "", question: "", profile: defaultProfile, site: "" }); }}>
           {t.form.another}
         </button>
       </div>
@@ -67,6 +70,20 @@ export default function ContactForm({ t, compact = false, defaultProfile = "" })
 
   return (
     <form className="contact-form" onSubmit={onSubmit} noValidate>
+      {/* Honeypot anti-spam (audit #31) : hors flux visuel (position absolue
+          hors écran) — l'humain ne le voit pas et ne le remplit jamais. */}
+      <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", top: "-9999px", height: 0, overflow: "hidden" }}>
+        <label htmlFor="cf-site">Site web</label>
+        <input
+          id="cf-site"
+          name="site"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={values.site}
+          onChange={onChange}
+        />
+      </div>
       <div className={`form-row ${compact ? "single" : ""}`}>
         <div className="form-group">
           <label htmlFor="cf-firstname">{t.form.firstName}</label>
