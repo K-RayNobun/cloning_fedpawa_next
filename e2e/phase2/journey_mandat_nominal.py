@@ -148,7 +148,7 @@ with sync_playwright() as p:
         pg2.wait_for_timeout(1200)
         pg2.locator("[data-op=mtn]").click()
         pg2.locator("input[type=tel]").type("690 00 00 00", delay=15)
-        pg2.locator("button:has-text('Payer'), button[type=submit]").last.click()
+        pg2.locator("button:has-text('Payer'):visible").last.click()
         # succès : écran "Paiement effectué et vérifié" puis redirection auto (2.5 s)
         seen_success = False
         for _ in range(10):

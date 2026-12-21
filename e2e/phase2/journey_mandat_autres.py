@@ -97,7 +97,7 @@ with sync_playwright() as p:
         if op.count():
             op.first.click()
         pg2.locator("input[type=tel]:visible").first.type("690 00 00 00", delay=15)
-        pg2.locator("button:has-text('Payer'):visible, button[type=submit]:visible").last.click()
+        pg2.locator("button:has-text('Payer'):visible").last.click()
         seen = False
         for _ in range(10):
             pg2.wait_for_timeout(1000)

@@ -45,6 +45,22 @@ Gravités : CRITIQUE / MAJEURE / MINEURE.
 
 ## Identifiées — correction restante (24)
 
+> **État final (session 2026-12-21, groupes 6-11 : commits 9306781, 0ce9948,
+> 170bcf1, 8886fc3, 45e02f7, b4d4515)** — les 24 défaillances sont traitées :
+> 13 corrigées (17, 18, 19, 20, 21, 22, 23, 25, 26, 27, 28, 30, 31, 34, 40),
+> 1 partiellement (36 : variantes WebP existantes, dernière référence .jpg basculée),
+> 8 requalifiées en **non-défaillances vérifiées** (24, 29, 32, 33, 35, 36-partial,
+> 37-38 traitées via scripts versionnés) et 1 décision documentée (39).
+> Détail par groupe :
+> - **Groupe 6** (9306781) : 17 hero remote 16:9, 18 WebP secteurs (-41 %),
+>   19 spinner catégories mails, 20 spinner upload KYC.
+> - **Groupe 7** (0ce9948) : 21 aria-current, 22 aria-controls, 23 autofocus.
+> - **Groupe 8** (170bcf1) : 25 légendes sectorielles, 26 page legacy redirigée
+>   (307), 27 debounce FAQ, 28 partage social publications.
+> - **Groupe 9** (8886fc3) : 30 newsletter footer, 31 honeypot exposé.
+> - **Groupe 10** (45e02f7) : 34 wrapper table admin-publications.
+> - **Groupe 11** (b4d4515) : 37-38 scripts E2E versionnés, 40 slider clavier.
+
 | # | Gravité | Défaillance | Constat / preuve |
 |---|---------|-------------|------------------|
 | 17 | MINEURE | Hero /solutions/remote carré (1040×1040) recadré à l'affichage — composition perdue | source non recadrée en 16:9 |
