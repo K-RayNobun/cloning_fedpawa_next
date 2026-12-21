@@ -245,9 +245,11 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         p, _, qs = self.path.partition("?")
         if p == "/api/v1/auth/me":
-            return self._send(200, {"authenticated": True, "role": "client",
-                                    "name": "Jean Naif",
-                                    "email": "jean.naif@fedpawa.test",
+            # Rôle admin si le token e2e le porte (recette des gardes admin)
+            role = "admin" if "admin" in (self.headers.get("Authorization") or "") else "client"
+            return self._send(200, {"authenticated": True, "role": role,
+                                    "name": "Jean Naif" if role == "client" else "Admin Test",
+                                    "email": "jean.naif@fedpawa.test" if role == "client" else "admin.test@fedpawa.test",
                                     "email_verified": True})
         if p == "/api/v1/dashboard":
             if STATE.get("subscription_active"):

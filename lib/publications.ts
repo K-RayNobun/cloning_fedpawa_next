@@ -256,7 +256,7 @@ const DEMO_MEDIAS_GALERIE: PublicationMedia[] = [
   { id: 41, type: "image", url: "/assets/images/domi_bureau_1.jpg", ordre: 0 },
   { id: 42, type: "image", url: "/assets/images/domi_reunion_1.jpg", ordre: 1 },
   { id: 43, type: "image", url: "/assets/images/home_contrats.jpg", ordre: 2 },
-  { id: 44, type: "image", url: "/assets/images/photo_6.jpg", ordre: 3 },
+  { id: 44, type: "image", url: "/assets/images/photo_6.webp", ordre: 3 },
 ];
 
 export const DEMO_PUBLICATIONS: PublicationDetail[] = [

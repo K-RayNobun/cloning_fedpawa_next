@@ -499,6 +499,9 @@ export default function AdminPublications({
         {!loading && resp && resp.data.length === 0 && <p>{t.empty}</p>}
 
         {resp && resp.data.length > 0 && (
+          // Wrapper overflow-x (audit #34) : le tableau 6 colonnes défile
+          // horizontalement sur mobile au lieu d'écraser la page.
+          <div className="db-table-wrap">
           <table className="apub-table">
             <thead>
               <tr>
@@ -575,6 +578,7 @@ export default function AdminPublications({
               ))}
             </tbody>
           </table>
+          </div>
         )}
 
         {resp && resp.meta.derniere_page > 1 && (
