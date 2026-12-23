@@ -33,6 +33,8 @@ import {
   fmtFCFA,
 } from "./plans";
 import OpenSignCanvas from "./OpenSignCanvas";
+import PaiementEcran from "./PaiementEcran";
+import { fetchSiteSettings } from "@/lib/site-settings";
 import { createAuditEntry } from "../../lib/audit";
 import { generateSignedPDF } from "../../lib/pdf-signature";
 // (La simulation de signature 30 s et l'OTP sont supprimés du tunnel :
@@ -217,6 +219,14 @@ export default function SouscriptionNouveauFlux({
   const [directPaymentErrorMsg, setDirectPaymentErrorMsg] = useState<string | null>(null);
   const [directPaymentSuccessMsg, setDirectPaymentSuccessMsg] = useState<string | null>(null);
 
+  // Mandat 2026-12-24 : réglage admin « envoi du lien de paiement par e-mail ».
+  // Désactivé (DÉFAUT) : après le formulaire, le client voit DIRECTEMENT la
+  // facture + le formulaire de paiement (Mobile Money / Virement) sur CETTE
+  // page (même URL de phase 2, pas d'URL dynamique, pas d'e-mail) — via le
+  // composant partagé PaiementEcran. Activé : parcours historique par lien
+  // e-mail (sous-étape 2.a ci-dessous).
+  const [paymentLinkByEmail, setPaymentLinkByEmail] = useState<boolean | null>(null);
+
   const [paymentLoading, setPaymentLoading] = useState(false);
   // NOTE (mandat 2026-12-21) : le paiement par virement bancaire ne fait
   // PLUS partie de l'étape 2.A. Cette étape n'affiche QUE la saisie de
@@ -287,6 +297,20 @@ export default function SouscriptionNouveauFlux({
 
   const clearError = useCallback(() => setError(null), []);
   const clearSuccess = useCallback(() => setSuccess(null), []);
+
+  // ------------------------------------------------------------------
+  // Réglage admin « lien de paiement par e-mail » (mandat 2026-12-24).
+  // Résolu UNE fois au montage ; défaut (API injoignable) : désactivé
+  // -> parcours direct (facture + paiement sur cette même page).
+  // ------------------------------------------------------------------
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const settings = await fetchSiteSettings();
+      if (!cancelled) setPaymentLinkByEmail(settings.payment_link_email_enabled);
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   // ------------------------------------------------------------------
   // Groupe 1 — Récupération des données du draft depuis le localStorage
@@ -1433,10 +1457,48 @@ export default function SouscriptionNouveauFlux({
                         </div>
                       )}
 
-                      {/* Sous-étape 2.a : Saisie email pour recevoir le lien de paiement.
-                          UNIQUE composant de cette étape (même URL que l'aperçu) :
-                          l'email saisi → le backend génère un lien de paiement dédié. */}
-                      {!paymentConfirmed && (
+                      {/* Sous-étape 2.a — MANDAT 2026-12-24 : le mode dépend du
+                          réglage administrateur « lien de paiement par e-mail ».
+                          • DÉSACTIVÉ (défaut) : écran de paiement DIRECT sur
+                            cette même URL de phase 2 — le client voit la
+                            facture puis le formulaire de paiement (Mobile
+                            Money / Virement), exactement l'interface de la
+                            page dynamique, SANS e-mail ni URL à usage unique.
+                          • ACTIVÉ : parcours historique — saisie de l'e-mail
+                            privé, le backend envoie le lien de paiement. */}
+                      {!paymentConfirmed && paymentLinkByEmail === false && (
+                        <>
+                          {draftId ? (
+                            <div className="paiement-ecran-direct">
+                              <PaiementEcran
+                                draftId={draftId}
+                                montant={total}
+                                pack={form.pack}
+                                packLabel={packLabel}
+                                clientNom={form.nomComplet || undefined}
+                                periodiciteLabel={periodLabel}
+                                contexte="Paiement direct de votre dossier."
+                                onPaid={() => {
+                                  // Mode direct : la suite s'affiche ici
+                                  // même (signature pour la domiciliation,
+                                  // félicitations pour les autres services).
+                                  setPaymentConfirmed(true);
+                                  saveStep("payment");
+                                }}
+                              />
+                            </div>
+                          ) : (
+                            <div className="paiement-invoice-card" style={{ textAlign: "center", padding: 40 }}>
+                              <span className="btn-spinner" style={{ marginRight: 10 }} />
+                              Chargement de votre facture…
+                            </div>
+                          )}
+                        </>
+                      )}
+
+                      {/* Parcours historique : saisie de l'e-mail pour recevoir
+                          le lien de paiement (réglage admin activé). */}
+                      {!paymentConfirmed && paymentLinkByEmail === true && (
                         <>
                           <p className="section-intro">
                             Pour recevoir le lien de paiement, indiquez votre adresse
@@ -1524,6 +1586,16 @@ export default function SouscriptionNouveauFlux({
                             )}
                           </div>
                         </>
+                      )}
+
+                      {/* Réglage en cours de résolution (appel /api/v1/settings) :
+                          un court instant de chargement évite de flasher le
+                          mauvais mode de paiement avant la réponse. */}
+                      {!paymentConfirmed && paymentLinkByEmail === null && (
+                        <div className="paiement-invoice-card" style={{ textAlign: "center", padding: 40 }}>
+                          <span className="btn-spinner" style={{ marginRight: 10 }} />
+                          Préparation du paiement…
+                        </div>
                       )}
 
                     </div>

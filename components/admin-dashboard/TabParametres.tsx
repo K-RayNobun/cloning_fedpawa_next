@@ -1,17 +1,28 @@
 "use client";
 
 // ============================================================
-// FEDPAWA — Onglet Paramètres du site (mandat 2026-12)
+// FEDPAWA — Onglet Paramètres du site (mandat 2026-12, étendu 2026-12-24)
 //
 // Section « Paramètres » du dashboard admin : sélection d'éléments
 // du site à paramétrer, persistés côté API (table settings clé/valeur).
 //
-// Paramètre principal : le toggle global de la VÉRIFICATION E-MAIL.
-//   - Activé (défaut) : tout le processus de vérification s'applique
-//     (e-mail à l'inscription, gate 403, bannière/modal côté client).
-//   - Désactivé : plus aucun gating sur tout le site, aucun e-mail de
-//     vérification envoyé — pour les expériences rapides des clients
-//     pressés. Le réglage est global (tout le site).
+// 1. VÉRIFICATION E-MAIL (tout le site)
+//    - Activée : tout le processus de vérification s'applique
+//      (e-mail à l'inscription, gate 403, bannière/modal côté client).
+//    - Désactivée (DÉFAUT) : plus aucun gating sur tout le site, aucun
+//      e-mail de vérification envoyé — pour les expériences rapides
+//      avec des clients pressés.
+//
+// 2. LIEN DE PAIEMENT PAR E-MAIL (mandat 2026-12-24)
+//    - Activé : après le formulaire, le client reçoit un lien de paiement
+//      à usage unique par e-mail (page dynamique /paiement/[token]).
+//    - Désactivé (DÉFAUT) : après le formulaire, le client accède
+//      DIRECTEMENT à la facture et au formulaire de paiement (Mobile
+//      Money / Virement) sur la page de la phase 2 — pas d'e-mail,
+//      pas d'URL dynamique.
+//
+// Les DEUX réglages sont réversibles à tout moment : l'administrateur
+// réactive les barrières de sécurité quand il le souhaite.
 // ============================================================
 
 import type React from "react";
@@ -23,13 +34,54 @@ import ButtonLoader from "@/components/ui/ButtonLoader";
 
 interface ApiSettings {
   email_verification_enabled: boolean;
+  payment_link_email_enabled: boolean;
+}
+
+function SettingToggle({
+  title,
+  descriptionOn,
+  descriptionOff,
+  enabled,
+  saving,
+  onToggle,
+}: {
+  title: string;
+  descriptionOn: string;
+  descriptionOff: string;
+  enabled: boolean;
+  saving: boolean;
+  onToggle: (next: boolean) => void;
+}) {
+  return (
+    <div className="setting-item">
+      <div className="setting-info">
+        <h4>{title}</h4>
+        <p>{enabled ? descriptionOn : descriptionOff}</p>
+      </div>
+      <div
+        className={`status-toggle${enabled ? " active" : ""}`}
+        role="button"
+        tabIndex={0}
+        aria-pressed={enabled}
+        aria-disabled={saving}
+        onClick={() => {
+          if (saving) return;
+          onToggle(!enabled);
+        }}
+        onKeyDown={(e) => {
+          if ((e.key === "Enter" || e.key === " ") && !saving) onToggle(!enabled);
+        }}
+      />
+    </div>
+  );
 }
 
 export default function TabParametres() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [emailVerification, setEmailVerification] = useState(true);
+  const [emailVerification, setEmailVerification] = useState(false);
+  const [paymentLinkEmail, setPaymentLinkEmail] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
   const load = useCallback(async () => {
@@ -37,6 +89,7 @@ export default function TabParametres() {
     try {
       const data = await apiAuthGet<ApiSettings>("/api/v1/admin/settings");
       setEmailVerification(!!data.email_verification_enabled);
+      setPaymentLinkEmail(!!data.payment_link_email_enabled);
       setLoaded(true);
     } catch (e) {
       toast(getFriendlyErrorMessage(e), "error");
@@ -50,13 +103,16 @@ export default function TabParametres() {
   }, [load]);
 
   const save = useCallback(
-    async (enabled: boolean) => {
+    async (patch: Partial<ApiSettings>) => {
       setSaving(true);
       try {
-        await apiAuthPost("/api/v1/admin/settings", {
-          email_verification_enabled: enabled,
-        });
-        setEmailVerification(enabled);
+        await apiAuthPost("/api/v1/admin/settings", patch);
+        if (typeof patch.email_verification_enabled === "boolean") {
+          setEmailVerification(patch.email_verification_enabled);
+        }
+        if (typeof patch.payment_link_email_enabled === "boolean") {
+          setPaymentLinkEmail(patch.payment_link_email_enabled);
+        }
         toast("Paramètres enregistrés.", "success");
       } catch (e) {
         toast(getFriendlyErrorMessage(e), "error");
@@ -83,43 +139,34 @@ export default function TabParametres() {
             <div className="text-center py-20 text-gray-600">Chargement des paramètres…</div>
           ) : (
             <>
-              <div className="setting-item">
-                <div className="setting-info">
-                  <h4>Vérification de l&apos;e-mail (tout le site)</h4>
-                  <p>
-                    {emailVerification
-                      ? "Activée : à l'inscription, un e-mail de vérification est envoyé et certaines actions exigent une adresse vérifiée. Recommandé pour la sécurité des dossiers."
-                      : "Désactivée : plus aucune vérification d'e-mail sur tout le site — aucune demande, aucun e-mail envoyé, aucun blocage. Idéal pour les expériences rapides avec des clients pressés."}
-                  </p>
-                </div>
-                <div
-                  className={`status-toggle${emailVerification ? " active" : ""}`}
-                  role="button"
-                  tabIndex={0}
-                  aria-pressed={emailVerification}
-                  aria-disabled={saving}
-                  onClick={() => {
-                    if (saving) return;
-                    save(!emailVerification);
-                  }}
-                  onKeyDown={(e) => {
-                    if ((e.key === "Enter" || e.key === " ") && !saving) save(!emailVerification);
-                  }}
-                />
-              </div>
+              <SettingToggle
+                title="Vérification de l'e-mail (tout le site)"
+                descriptionOn="Activée : à l'inscription, un e-mail de vérification est envoyé et certaines actions exigent une adresse vérifiée. Recommandé pour la sécurité des dossiers."
+                descriptionOff="Désactivée : plus aucune vérification d'e-mail sur tout le site — aucune demande, aucun e-mail envoyé, aucun blocage. Idéal pour les expériences rapides avec des clients pressés."
+                enabled={emailVerification}
+                saving={saving}
+                onToggle={(next) => save({ email_verification_enabled: next })}
+              />
+              <SettingToggle
+                title="Lien de paiement par e-mail"
+                descriptionOn="Activé : après le formulaire, le client reçoit un lien de paiement sécurisé à usage unique par e-mail et paie sur la page dédiée."
+                descriptionOff="Désactivé : après le formulaire, le client voit directement la facture et le formulaire de paiement (Mobile Money ou virement) sur la page de souscription — aucun e-mail à ouvrir, aucune étape supplémentaire."
+                enabled={paymentLinkEmail}
+                saving={saving}
+                onToggle={(next) => save({ payment_link_email_enabled: next })}
+              />
               <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8 }}>
                 <button
                   type="button"
                   className="btn btn-outline btn-sm"
                   disabled={saving}
-                  onClick={() => save(emailVerification)}
+                  onClick={() => save({ email_verification_enabled: emailVerification, payment_link_email_enabled: paymentLinkEmail })}
                 >
-                  {saving && <ButtonLoader />}
-                  {saving ? "Enregistrement…" : "Enregistrer"}
+                  <ButtonLoader isLoading={saving}>{saving ? "Enregistrement…" : "Enregistrer"}</ButtonLoader>
                 </button>
                 {loaded && !saving && (
                   <span style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
-                    État actuel : {emailVerification ? "activée" : "désactivée"} — appliqué à tout le site.
+                    État actuel : vérification e-mail {emailVerification ? "activée" : "désactivée"} · lien de paiement par e-mail {paymentLinkEmail ? "activé" : "désactivé"} — appliqué à tout le site.
                   </span>
                 )}
               </div>

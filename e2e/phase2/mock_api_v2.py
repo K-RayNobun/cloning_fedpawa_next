@@ -264,7 +264,16 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         p, _, qs = self.path.partition("?")
         if p == "/api/v1/admin/settings":
-            return self._send(200, {"email_verification_enabled": STATE.get("email_verification", True)})
+            return self._send(200, {
+                "email_verification_enabled": STATE.get("email_verification", False),
+                "payment_link_email_enabled": STATE.get("payment_link_email", False),
+            })
+        # Paramètres publics du site (mandat 2026-12-24) — parcours UX only
+        if p == "/api/v1/settings":
+            return self._send(200, {
+                "email_verification_enabled": STATE.get("email_verification", False),
+                "payment_link_email_enabled": STATE.get("payment_link_email", False),
+            })
         if p == "/api/v1/auth/me":
             # Gate d'auth de la page de paiement : /tmp/mock_logged_out présent
             # -> session absente (recette de l'écran « Connexion requise »).
@@ -393,11 +402,25 @@ class H(BaseHTTPRequestHandler):
         ctype = (self.headers.get("Content-Type") or "")
 
         # Mandat 2026-12 : Paramètres du site (dashboard admin)
+        # (corrigé 2026-12-24 : le corps est parsé en JSON AVANT les tests —
+        # l'ancien isinstance(body, dict) sur des octets bruts ne persistait
+        # jamais rien, la réponse se contentait d'échoyer l'état GET.)
         if p == "/api/v1/admin/settings":
-            if isinstance(body, dict) and "email_verification_enabled" in body:
-                STATE["email_verification"] = bool(body["email_verification_enabled"])
-                save_state(STATE)
-            return self._send(200, {"email_verification_enabled": STATE.get("email_verification", True),
+            try:
+                pl = json.loads(body or b"{}")
+            except Exception:
+                pl = {}
+            if isinstance(pl, dict) and "email_verification_enabled" in pl:
+                STATE["email_verification"] = bool(pl["email_verification_enabled"])
+            if isinstance(pl, dict) and "payment_link_email_enabled" in pl:
+                STATE["payment_link_email"] = bool(pl["payment_link_email_enabled"])
+            if not (isinstance(pl, dict) and (
+                "email_verification_enabled" in pl or "payment_link_email_enabled" in pl
+            )):
+                return self._send(422, {"error": "Aucun paramètre fourni."})
+            save_state(STATE)
+            return self._send(200, {"email_verification_enabled": STATE.get("email_verification", False),
+                                    "payment_link_email_enabled": STATE.get("payment_link_email", False),
                                     "message": "Paramètres enregistrés."})
         if p == "/api/v1/auth/login":
             return self._send(200, {"token": "test-token-sanctum",
@@ -498,6 +521,13 @@ class H(BaseHTTPRequestHandler):
                                     "hash_brouillon": STATE["draft"]["hash_brouillon"],
                                     "message": "Contrat approuvé"})
         if action == "payment-email":
+            # Mandat 2026-12-24 : réglage admin « lien de paiement par e-mail »
+            # (DÉFAUT désactivé) — l'endpoint refuse l'envoi, parité API réelle.
+            if not STATE.get("payment_link_email", False):
+                return self._send(409, {
+                    "code": "payment_link_email_disabled",
+                    "error": "L'envoi du lien de paiement par e-mail est désactivé."
+                             " Le paiement se fait directement sur votre page de souscription."})
             ensure_draft()
             try:
                 pl = json.loads(body or b"{}")
