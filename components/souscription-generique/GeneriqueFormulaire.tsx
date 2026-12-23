@@ -1059,9 +1059,18 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
         let newDraftId = null;
         let restorationToken = null;
         try {
+          // BUG 0 FCFA (mandat 2026-12-24) : pour les services à prix fixe
+          // (création, contrats, OAPI, fiscalité simplifiée), form.pack est
+          // VIDE (pas d'étape packs) — le draft était créé avec pack:"" et
+          // l'API répondait 422 (pack requis), échec avalé silencieusement :
+          // plus de draft en phase 2, d'où « 0 FCFA » partout. On retombe
+          // désormais sur le code pack du spec, et on transmet la périodicité
+          // pour que le montant serveur soit exact (mensuel/semestriel/annuel).
+          const draftPack = form.pack || (spec as any).packCode || payload.pack;
           const draftRes = await apiAuthPost<any>("/api/v1/souscription/draft", {
             email: form.email,
-            pack: form.pack,
+            pack: draftPack,
+            periodicite: form.periodicite || "mensuel",
             nom: form.denomination,
             entreprise: form.denomination,
             telephone: form.telephone,

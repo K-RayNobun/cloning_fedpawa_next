@@ -134,9 +134,11 @@ def draft_payload():
     }
 
 PRIX_PACKS = {
-    # miroir lib/tarifs.ts + config/tarifs.php (source unique, aligné 2026-12-21)
-    "national-essential": 20000, "national-business": 35000,
-    "national-premium": 50000,
+    # miroir lib/tarifs.ts + config/tarifs.php (source unique, aligné 2026-12-24 :
+    # gamme nationale OFFICIELLE 25 000 / 45 000 / 75 000 FCFA — l'ancienne
+    # grille 20 000/35 000/50 000 désynchronisait les recettes et les prix affichés)
+    "national-essential": 25000, "national-business": 45000,
+    "national-premium": 75000,
     "international-essential": 50000, "international-business": 110000,
     "international-premium": 175000,
     # autres services (phase 2 : paiement seul)
@@ -145,6 +147,18 @@ PRIX_PACKS = {
     "oapi-standard": 200000,
     "contrats-standard": 50000,
 }
+
+# Fallback pack par service (mandat 2026-12-24, bug « 0 FCFA ») : les
+# services à prix fixe n'ont pas d'étape packs dans le formulaire générique.
+PACK_PAR_SERVICE = {
+    "creation-entreprise": "creation-standard",
+    "conseil-fiscal": "fiscalite-simplifie",
+    "oapi": "oapi-standard",
+    "contrats": "contrats-standard",
+}
+
+def mois_periodicite(per):
+    return {"mensuel": 1, "semestriel": 6, "annuel": 12}.get((per or "mensuel").lower(), 1)
 
 def build_draft_from_submission(pl):
     """Construit le draft depuis le payload réellement soumis par le front.
@@ -163,17 +177,18 @@ def build_draft_from_submission(pl):
     if fd.get("nomComplet") and not fd.get("representant"):
         cd["representant"] = fd["nomComplet"]
     pack = fd.get("pack") or fd.get("packCode") or fd.get("pack_code") \
-        or ("creation-standard" if pl.get("service") == "creation-entreprise" else "national-essential")
+        or PACK_PAR_SERVICE.get(pl.get("service") or "") or "national-essential"
     if pack not in PRIX_PACKS:
         pack = "national-essential"
     per = (fd.get("periodicite") or "mensuel").lower()
+    prix_pack = PRIX_PACKS[pack] * mois_periodicite(per)
     STATE["draft"] = {
         "id": 1,
         "statut": "DRAFT",
         "current_step": "preview",
         "email": fd.get("email") or cd.get("email"),
         "pack": pack,
-        "prix": PRIX_PACKS[pack],
+        "prix": prix_pack,
         "periodicite": per,
         "contrat_data": cd,
         "restoration_token": "rest-" + hash256()[:12],
@@ -437,8 +452,24 @@ class H(BaseHTTPRequestHandler):
                                     "draft_id": STATE["draft"]["id"],
                                     "message": "Souscription enregistrée"})
         if p == "/api/v1/souscription/draft":
+            # Miroir de l'API réelle (createDraft) : le pack et la périodicité
+            # du corps mettent à jour le dossier courant (bug « 0 FCFA » —
+            # montant exact servi à la phase 2, pas le défaut hardcodé).
+            try:
+                pl = json.loads(body or b"{}")
+            except Exception:
+                pl = {}
             ensure_draft()
             d = STATE["draft"]
+            pack = (pl.get("pack") or "").strip()
+            if pack and pack in PRIX_PACKS:
+                d["pack"] = pack
+            elif pack:
+                d["pack"] = "national-essential"
+            d["periodicite"] = (pl.get("periodicite") or "mensuel").lower()
+            d["prix"] = PRIX_PACKS.get(d.get("pack"), 25000) * mois_periodicite(d["periodicite"])
+            if pl.get("email"):
+                d["email"] = pl["email"]
             d.setdefault("id", 1)
             if not d.get("restoration_token"):
                 d["restoration_token"] = "rest-" + hash256()[:12]
@@ -446,6 +477,7 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {"ok": True, "status": "draft_created",
                                     "draft_id": d["id"],
                                     "restoration_token": d["restoration_token"],
+                                    "pack": d["pack"], "prix": d["prix"],
                                     "message": "Draft créé"})
 
         # Lien de paiement : consommer le jeton (sans auth, page dédiée)

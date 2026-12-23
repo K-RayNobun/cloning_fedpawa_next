@@ -274,7 +274,12 @@ export default function SouscriptionNouveauFlux({
     [form.gamme, form.pack]
   );
   const months = PERIODICITES[form.periodicite]?.months ?? 1;
-  const total = currentPack ? currentPack.price * months : 0;
+  // BUG 0 FCFA (mandat 2026-12-24) : PACKS ne couvre que la domiciliation.
+  // Pour les autres services (contrats, création, OAPI, fiscalité), le pack
+  // du draft n'est pas dans la liste -> currentPack undefined -> total 0.
+  // On retombe sur le prix du dossier côté serveur (GET /souscription/{id}),
+  // qui fait autorité sur le montant réellement à payer.
+  const total = currentPack ? currentPack.price * months : (prix || 0);
   const packLabel = currentPack ? currentPack.label : form.pack;
   const periodLabel = PERIODICITES[form.periodicite]
     ? (t as unknown as Record<string, string>)[PERIODICITES[form.periodicite].key]
