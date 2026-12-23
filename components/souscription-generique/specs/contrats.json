@@ -291,10 +291,10 @@
         },
         {
           "id": "statuts",
-          "title": "Statuts de l'entreprise",
-          "hint": "Téléchargez les statuts",
+          "title": "Statuts de l'entreprise (si disponibles)",
+          "hint": "Téléchargez les statuts — facultatif : la rédaction de contrats ne nécessite pas d'entreprise constituée",
           "accept": "application/pdf",
-          "required": true
+          "required": false
         }
       ],
       "checkboxes": [
