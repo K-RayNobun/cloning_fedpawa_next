@@ -43,3 +43,4 @@ next-env.d.ts
 # E2E : artefacts de test hors git (decisions K.7/A.12) — scripts et helpers commits, sorties non
 e2e/artifacts/
 e2e/recette-reelle/evidence/
+__pycache__/
