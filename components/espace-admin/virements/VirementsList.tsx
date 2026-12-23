@@ -5,8 +5,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { apiAuthGet, apiAuthPost } from "@/lib/auth";
-import { API_BASE_URL } from "@/lib/api";
+import { apiAuthGet, apiAuthPost, apiAuthGetBlob } from "@/lib/auth";
 import type { Locale } from "@/lib/i18n";
 
 interface Virement {
@@ -232,12 +231,26 @@ function VirementDetail({
 }: VirementDetailProps) {
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // URL de la preuve dérivée du rendu (pas de setState pendant le rendu :
-  // l'ancien code appelait setProofUrl(...) dans le corps du composant,
-  // ce qui provoquait une boucle de rendu React 19).
-  const preuveUrl = virement.preuve_path
-    ? `${API_BASE_URL.replace(/\/+$/, "")}/storage/${virement.preuve_path}`
-    : null;
+  // Audit 2026-12-24 : la preuve est stockée sur le disque PRIVÉ côté API —
+  // elle est téléchargée via l'endpoint admin authentifié (blob) puis ouverte
+  // localement. L'ancienne URL publique /storage/... exposait RIB et relevés.
+  const [proofLoading, setProofLoading] = useState(false);
+  const ouvrirPreuve = async () => {
+    if (proofLoading) return;
+    setProofLoading(true);
+    try {
+      const blob = await apiAuthGetBlob(
+        `/api/v1/admin/paiements-virements/${id}/preuve`,
+      );
+      const url = URL.createObjectURL(blob);
+      window.open(url, "_blank", "noopener,noreferrer");
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch {
+      alert("Impossible de charger la preuve. Réessayez.");
+    } finally {
+      setProofLoading(false);
+    }
+  };
 
   const handleValider = async () => {
     if (!confirm("Valider ce virement ?")) return;
@@ -322,16 +335,16 @@ function VirementDetail({
               <h4 className="text-sm font-semibold text-gray-600 uppercase tracking-wider mb-2">
                 Preuve de virement
               </h4>
-              {preuveUrl ? (
+              {virement.preuve_path ? (
                 <div className="border border-gray-200 rounded-lg p-4 max-w-full">
-                  <a
-                    href={preuveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block text-blue-600 text-sm underline hover:text-blue-800"
+                  <button
+                    type="button"
+                    onClick={ouvrirPreuve}
+                    disabled={proofLoading}
+                    className="block text-blue-600 text-sm underline hover:text-blue-800 disabled:opacity-50"
                   >
-                    📄 Voir la preuve (ouvrir dans un nouvel onglet)
-                  </a>
+                    {proofLoading ? "⏳ Chargement de la preuve…" : "📄 Voir la preuve (ouvrir dans un nouvel onglet)"}
+                  </button>
                 </div>
               ) : (
                 <p className="text-sm text-gray-500">Aucune preuve jointe.</p>
