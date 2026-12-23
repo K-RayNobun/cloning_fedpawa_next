@@ -418,19 +418,3 @@ export function LinksRow({ title, links }: KitProps) {
     </div>
   );
 }
-
-/* ---------- WhatsApp flottant (numéro de test) ---------- */
-export function WhatsAppFloat({ label, title }: KitProps) {
-  return (
-    <a
-      href="https://wa.me/237690000000?text=Bonjour%20FEDPAWA%2C%20je%20souhaite%20un%20diagnostic."
-      className="whatsapp-float"
-      aria-label={label}
-      title={title}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <Icon name="whatsapp" size={30} />
-    </a>
-  );
-}
