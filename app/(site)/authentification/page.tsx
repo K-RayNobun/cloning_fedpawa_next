@@ -7,7 +7,7 @@ import { SITE_URL } from "@/lib/routes";
 
 const { meta } = getDictionary("fr").shared;
 
-const title = 'Espace Client | FEDPAWA CORPORATE SOLUTIONS';
+const title = 'Connexion | FEDPAWA CORPORATE SOLUTIONS';
 const description = 'Connectez-vous à votre espace client FEDPAWA : suivi des démarches, documents KYC, courriers scannés, factures et attestations fiscales.';
 
 export const metadata: Metadata = {

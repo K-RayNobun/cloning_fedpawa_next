@@ -9,7 +9,7 @@ const { meta } = getDictionary("fr").shared;
 
 const title = "FEDPAWA CORPORATE SOLUTIONS | Rédaction de Contrats Juridiques";
 const description =
-  "Rédaction de contrats sociaux, commerciaux, de travail, NDAs et conventionnels par des juristes FEDPAWA. Souscription en ligne dès 100 000 FCFA HT.";
+  "Rédaction de contrats sociaux, commerciaux, de travail, NDAs et conventionnels par des juristes FEDPAWA. Souscription en ligne dès 50 000 FCFA HT (forfait acte standard).";
 
 export const metadata: Metadata = {
   // Title déjà complet (suffixe marque inclus) — absolute évite la

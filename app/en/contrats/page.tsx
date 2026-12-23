@@ -9,7 +9,7 @@ const { meta } = getDictionary("en").shared;
 
 const title = "FEDPAWA CORPORATE SOLUTIONS | Legal Contract Drafting";
 const description =
-  "Corporate, commercial, employment, service and confidentiality (NDA) contract drafting by FEDPAWA legal experts. From 100,000 FCFA.";
+  "Corporate, commercial, employment, service and confidentiality (NDA) contract drafting by FEDPAWA legal experts. From 50,000 FCFA (standard act package).";
 
 export const metadata: Metadata = {
   // Title déjà complet (suffixe marque inclus) — absolute évite la

@@ -9,7 +9,7 @@ const { meta } = getDictionary("en").shared;
 
 const title = "FEDPAWA CORPORATE SOLUTIONS | Business Domiciliation in Douala";
 const description =
-  "Business domiciliation in Douala Logpom: prestigious business address, mail handling, meeting rooms. From 20,000 FCFA/month.";
+  "Business domiciliation in Douala Logpom: prestigious business address, mail handling, meeting rooms. From 25,000 FCFA/month.";
 
 export const metadata: Metadata = {
   // Title déjà complet (suffixe marque inclus) — absolute évite la

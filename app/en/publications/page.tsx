@@ -7,7 +7,7 @@ import { getDictionary } from "@/lib/i18n";
 
 const { meta } = getDictionary("en").shared;
 
-const title = "FEDPAWA CORPORATE SOLUTIONS | Publications";
+const title = "Publications | FEDPAWA CORPORATE SOLUTIONS";
 const description =
   "Official FEDPAWA Corporate Solutions publications: announcements, guides and news (text, image, video, gallery), newest first. Public page, no account required.";
 
