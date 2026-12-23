@@ -52,6 +52,15 @@ with sync_playwright() as p:
     urllib.request.urlopen(API + "/__reset", data=b"{}")
 
     # 1. Formulaire générique domiciliation
+    # Mandat 2026-12-24 : le mode lien (E2E_LINK_MODE=1) active le réglage
+    # admin AVANT le parcours — pas de rechargement en plein tunnel (le reload
+    # replongeait dans l'aperçu 30 s et le clic e-mail expirait).
+    import os as _os0, json as _json0, urllib.request as _u0
+    if _os0.environ.get("E2E_LINK_MODE") == "1":
+        req = _u0.Request(API + "/api/v1/admin/settings", data=_json0.dumps(
+            {"payment_link_email_enabled": True}).encode(),
+            headers={"Content-Type": "application/json"}, method="POST")
+        _u0.urlopen(req).read()
     page.goto(BASE + "/souscription/domiciliation?pack=national-business", wait_until="networkidle")
     page.wait_for_timeout(1500)
     check("form ouverte", page.locator("#generiqueForm").count() > 0, page.url)
@@ -105,7 +114,7 @@ with sync_playwright() as p:
     txt = page.evaluate("() => document.body.innerText")
     check("stepper 3 étapes domiciliation", bool(re.search(r"APERÇU DU CONTRAT[\s\S]*PAIEMENTS?[\s\S]*SIGNATURE", txt, re.I)), "")
     check("bloc aperçu contrat visible", bool(re.search(r"aperçu du document", txt, re.I)))
-    check("détails : montant 35 000 FCFA", "35 000 FCFA" in txt.replace("\u202f", " "), "")
+    check("détails : montant 45 000 FCFA (grille officielle)", "45 000 FCFA" in txt.replace("\u202f", " "), "")
     iframe_cnt = page.evaluate("() => document.querySelectorAll('iframe[title*=Aperçu], iframe[title*=contrat]').length")
     check("aperçu du contrat rendu (iframe PDF)", iframe_cnt >= 1, f"iframes={iframe_cnt}")
     dl = page.locator("button:has-text('Télécharger le contrat')")
@@ -124,96 +133,132 @@ with sync_playwright() as p:
     page.locator("button:has-text('Poursuivre vers le paiement')").click()
     page.wait_for_timeout(1500)
     txt = page.evaluate("() => document.body.innerText")
-    check("étape 2.A : saisie e-mail privé pour lien 24h", bool(re.search(r"e-?mail|lien de paiement", txt, re.I)), "")
-    email_in = page.locator("input[type=email]")
-    ok_email = email_in.count() > 0
-    if ok_email:
-        email_in.first.fill("jean.naif@fedpawa.test")
-        page.locator("button:has-text('Envoyer'), button:has-text('envoyer'), button:has-text('Recevoir'), button:has-text('Lien')").first.click()
-        page.wait_for_timeout(2500)
-    txt = page.expect_navigation(timeout=15000) if False else None
-    page.wait_for_timeout(1500)
-    box = open("/tmp/mock_mailbox.txt").read() if __import__("os").path.exists("/tmp/mock_mailbox.txt") else ""
-    m = re.search(r"paiement/([A-Za-z0-9-]+)", box)
-    check("2.A : lien de paiement généré (24h)", bool(m), (box.strip()[-90:] if box else "aucun mail"))
-    page.screenshot(path=f"{EV}/j2-etape2A.png")
-
-    # 4. Ouvrir le lien e-mail -> page 2.B (facture + Mobile Money) — même navigateur
-    if m:
-        pg2 = ctx.new_page()
-        pg2.goto(f"{BASE}/souscription-nouveau-flux/paiement/{m.group(1)}", wait_until="networkidle")
-        pg2.wait_for_timeout(2000)
-        txt = pg2.evaluate("() => document.body.innerText")
-        check("2.B : facture affichée", bool(re.search(r"facture", txt, re.I)))
-        check("2.B : mention valable 24 heures", bool(re.search(r"24\s*heures|24\s*h", txt, re.I)))
-        # Gate d'auth : le token e2e est déjà en localStorage -> facture directe
-        check("2.B : gate d'auth passée (facture)", bool(re.search(r"facture", pg2.evaluate("() => document.body.innerText"), re.I)))
-        pg2.locator("button:has-text('Procéder au paiement')").click()
-        pg2.wait_for_timeout(1200)
-        # Grand toggle : Mobile Money actif par défaut (pas de sous-toggle MTN/Orange)
-        check("2.B : toggle Mobile Money par défaut",
-              "Mobile Money" in pg2.locator(".paiement-mode-btn.active").inner_text())
-        pg2.fill("#pay-phone", "690 000 000")
-        pg2.locator("button[type=submit]:has-text('Payer')").click()
-        # succès : écran "Paiement effectué et vérifié" puis redirection auto (4 s)
+    # Mandat 2026-12-24 : DÉFAUT = paiement DIRECT sur le tunnel (facture +
+    # formulaire, pas d'e-mail). E2E_LINK_MODE=1 -> parcours historique 2.A/2.B.
+    import os as _os, json as _json, urllib.request as _u
+    link_mode = _os.environ.get("E2E_LINK_MODE") == "1"
+    m = None
+    if not link_mode:
+        check("2.A direct : facture affichée SANS saisie d'e-mail",
+              bool(re.search(r"facture", txt, re.I)), "")
+        check("2.A direct : PAS de formulaire e-mail (réglage désactivé)",
+              page.locator("text=Recevoir mon lien de paiement par e-mail").count() == 0, "")
+        page.locator("button:has-text('Procéder au paiement')").first.click()
+        page.wait_for_timeout(1000)
+        check("2.B direct : toggle Mobile Money par défaut",
+              "Mobile Money" in page.locator(".paiement-mode-btn.active").inner_text(), "")
+        page.fill("#pay-phone-ecran", "690 000 000")
+        page.locator("button[type=submit]:has-text('Payer')").first.click()
         seen_success = False
         for _ in range(14):
-            pg2.wait_for_timeout(1000)
+            page.wait_for_timeout(1000)
             try:
-                t = pg2.evaluate("() => document.body.innerText")
+                t = page.evaluate("() => document.body.innerText")
                 if re.search(r"Paiement effectué et vérifié", t):
                     seen_success = True
             except Exception:
-                pass  # navigation en cours (redirection auto vers le tunnel)
-            if "/souscription/signature-paiement" in pg2.url and "paiement/" not in pg2.url:
+                pass
+            if seen_success:
                 break
-        check("2.B : paiement momo -> écran succès", seen_success, "")
-        pg2.screenshot(path=f"{EV}/j3-2B-succes.png")
-        # la page redirigée devient la page active du parcours
-        page = pg2
-        page.wait_for_timeout(2500)
+        check("2.B direct : paiement momo -> écran succès", seen_success, "")
+        page.screenshot(path=f"{EV}/j3-2B-succes.png")
+        page.locator("button:has-text('Poursuivre mon dossier')").first.click()
+        page.wait_for_timeout(2000)
         txt = page.evaluate("() => document.body.innerText")
-        check("retour page 1 du tunnel", "/souscription/signature-paiement" in page.url, page.url)
-        check("message de réussite affiché", bool(re.search(r"Paiement effectué et vérifié|paiement confirmé|réussite", txt, re.I)),
-              "")
-        btn_sig = page.locator("button:has-text('Procéder à la signature')")
-        check("bouton Procéder à la signature", btn_sig.count() >= 1 and btn_sig.first.is_visible(), "")
-        page.screenshot(path=f"{EV}/j4-retour-page1-succes.png")
+        check("2.B direct : retour tunnel — paiement effectué + bouton signature",
+              bool(re.search(r"Paiement effectué", txt, re.I)) and
+              page.locator("button:has-text('Procéder à la signature')").count() >= 1, "")
+    else:
+        txt = page.evaluate("() => document.body.innerText")
+        check("étape 2.A : saisie e-mail privé pour lien 24h", bool(re.search(r"e-?mail|lien de paiement", txt, re.I)), "")
+        email_in = page.locator("input[type=email]")
+        ok_email = email_in.count() > 0
+        if ok_email:
+            email_in.first.fill("jean.naif@fedpawa.test")
+            page.locator("button:has-text('Envoyer'), button:has-text('envoyer'), button:has-text('Recevoir'), button:has-text('Lien')").first.click()
+            page.wait_for_timeout(2500)
+        page.wait_for_timeout(1500)
+        box = open("/tmp/mock_mailbox.txt").read() if _os.path.exists("/tmp/mock_mailbox.txt") else ""
+        m = re.search(r"paiement/([A-Za-z0-9-]+)", box)
+        check("2.A : lien de paiement généré (24h)", bool(m), (box.strip()[-90:] if box else "aucun mail"))
+        page.screenshot(path=f"{EV}/j2-etape2A.png")
 
-        # 5. Étape 3 : signature INTÉGRÉE sans OTP (mandat 2026-12-21)
-        if btn_sig.count():
-            btn_sig.first.click()
-            page.wait_for_timeout(2000)
-            txt = page.evaluate("() => document.body.innerText")
-            check("étape 3 : signature électronique", bool(re.search(r"signature", txt, re.I)), "")
-            check("étape 3 : AUCUN OTP demandé (pas de champ code)",
-                  page.locator("input[placeholder='123456'], input[maxlength='6']").count() == 0)
-            check("étape 3 : canevas intégré directement visible (pas de modal OTP)",
-                  page.locator("canvas").first.is_visible())
-            # dessiner la signature sur le caneva
-            cv = page.locator("canvas").first
-            cv.wait_for(state="visible", timeout=6000)
-            box = cv.bounding_box()
-            cx, cy = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
-            page.mouse.move(cx - 80, cy)
-            page.mouse.down()
-            for dx in range(-80, 81, 8):
-                page.mouse.move(cx + dx, cy + (15 if (dx // 8) % 2 else -15))
-            page.mouse.up()
-            page.wait_for_timeout(500)
-            # 1) valider la capture OpenSign (bouton interne -> onComplete)
-            page.locator("button:has-text('Valider la signature')").click()
-            page.wait_for_timeout(800)
-            # 2) valider la signature (plus d'OTP — bouton direct)
-            page.locator("button:has-text('Valider ma signature')").click()
-            # la validation redirige DIRECTEMENT vers l'espace client
-            for _ in range(20):
-                page.wait_for_timeout(800)
-                if "/espace-client" in page.url:
+        # 4. Ouvrir le lien e-mail -> page 2.B (facture + Mobile Money) — même navigateur
+        if m:
+            pg2 = ctx.new_page()
+            pg2.goto(f"{BASE}/souscription-nouveau-flux/paiement/{m.group(1)}", wait_until="networkidle")
+            pg2.wait_for_timeout(2000)
+            txt = pg2.evaluate("() => document.body.innerText")
+            check("2.B : facture affichée", bool(re.search(r"facture", txt, re.I)))
+            check("2.B : mention valable 24 heures", bool(re.search(r"24\s*heures|24\s*h", txt, re.I)))
+            # Gate d'auth : le token e2e est déjà en localStorage -> facture directe
+            check("2.B : gate d'auth passée (facture)", bool(re.search(r"facture", pg2.evaluate("() => document.body.innerText"), re.I)))
+            pg2.locator("button:has-text('Procéder au paiement')").first.click()
+            pg2.wait_for_timeout(1200)
+            # Grand toggle : Mobile Money actif par défaut (pas de sous-toggle MTN/Orange)
+            check("2.B : toggle Mobile Money par défaut",
+                  "Mobile Money" in pg2.locator(".paiement-mode-btn.active").inner_text())
+            pg2.fill("#pay-phone-ecran", "690 000 000")
+            pg2.locator("button[type=submit]:has-text('Payer')").first.click()
+            # succès : écran "Paiement effectué et vérifié" puis redirection auto (4 s)
+            seen_success = False
+            for _ in range(14):
+                pg2.wait_for_timeout(1000)
+                try:
+                    t = pg2.evaluate("() => document.body.innerText")
+                    if re.search(r"Paiement effectué et vérifié", t):
+                        seen_success = True
+                except Exception:
+                    pass  # navigation en cours (redirection auto vers le tunnel)
+                if "/souscription/signature-paiement" in pg2.url and "paiement/" not in pg2.url:
                     break
-            check("signature validée -> redirection DIRECTE espace client",
-                  "/espace-client" in page.url, page.url)
-            page.screenshot(path=f"{EV}/j5-redirection-espace-client.png")
+            check("2.B : paiement momo -> écran succès", seen_success, "")
+            pg2.screenshot(path=f"{EV}/j3-2B-succes.png")
+            # la page redirigée devient la page active du parcours
+            page = pg2
+            page.wait_for_timeout(2500)
+            txt = page.evaluate("() => document.body.innerText")
+    check("retour page 1 du tunnel", "/souscription/signature-paiement" in page.url, page.url)
+    check("message de réussite affiché", bool(re.search(r"Paiement effectué et vérifié|paiement confirmé|réussite", txt, re.I)),
+          "")
+    btn_sig = page.locator("button:has-text('Procéder à la signature')")
+    check("bouton Procéder à la signature", btn_sig.count() >= 1 and btn_sig.first.is_visible(), "")
+    page.screenshot(path=f"{EV}/j4-retour-page1-succes.png")
+
+    # 5. Étape 3 : signature INTÉGRÉE sans OTP (mandat 2026-12-21)
+    if btn_sig.count():
+        btn_sig.first.click()
+        page.wait_for_timeout(2000)
+        txt = page.evaluate("() => document.body.innerText")
+        check("étape 3 : signature électronique", bool(re.search(r"signature", txt, re.I)), "")
+        check("étape 3 : AUCUN OTP demandé (pas de champ code)",
+              page.locator("input[placeholder='123456'], input[maxlength='6']").count() == 0)
+        check("étape 3 : canevas intégré directement visible (pas de modal OTP)",
+              page.locator("canvas").first.is_visible())
+        # dessiner la signature sur le caneva
+        cv = page.locator("canvas").first
+        cv.wait_for(state="visible", timeout=6000)
+        box = cv.bounding_box()
+        cx, cy = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        page.mouse.move(cx - 80, cy)
+        page.mouse.down()
+        for dx in range(-80, 81, 8):
+            page.mouse.move(cx + dx, cy + (15 if (dx // 8) % 2 else -15))
+        page.mouse.up()
+        page.wait_for_timeout(500)
+        # 1) valider la capture OpenSign (bouton interne -> onComplete)
+        page.locator("button:has-text('Valider la signature')").click()
+        page.wait_for_timeout(800)
+        # 2) valider la signature (plus d'OTP — bouton direct)
+        page.locator("button:has-text('Valider ma signature')").click()
+        # la validation redirige DIRECTEMENT vers l'espace client
+        for _ in range(20):
+            page.wait_for_timeout(800)
+            if "/espace-client" in page.url:
+                break
+        check("signature validée -> redirection DIRECTE espace client",
+              "/espace-client" in page.url, page.url)
+        page.screenshot(path=f"{EV}/j5-redirection-espace-client.png")
 
     # 6. Espace client — félicitations (la redirection post-signature y est
     #    déjà : pas de re-goto, la célébration est à usage unique)

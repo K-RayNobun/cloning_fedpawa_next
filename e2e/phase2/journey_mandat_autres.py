@@ -74,49 +74,97 @@ with sync_playwright() as p:
     check("autre service : stepper réduit (1 étape paiement)", 1 <= stepper <= 2, f"pastilles visibles={stepper}")
     page.screenshot(path=f"{EV}/a1-tunnel-autre-service.png")
 
-    # Étape 2.A : e-mail privé -> lien de paiement 24h (le paiement momo se
-    # fait sur la page 2.B, pas dans le tunnel — flux mandaté)
-    email_in = page.locator("input[type=email]:visible")
-    check("autre service : 2.A formulaire e-mail", email_in.count() > 0, "")
-    if email_in.count():
-        email_in.first.fill("jean.naif@fedpawa.test")
-        page.locator("button:has-text('Envoyer'), button:has-text('Recevoir'), button:has-text('Lien')").first.click()
-        page.wait_for_timeout(2500)
+    # Mandat 2026-12-24 : DÉFAUT = paiement DIRECT en phase 2 (le réglage
+    # admin « lien de paiement par e-mail » est désactivé par défaut) : la
+    # facture + le formulaire de paiement s'affichent sur le tunnel lui-même.
+    # E2E_LINK_MODE=1 pour recetter le parcours historique par lien e-mail.
     import os as _os
-    box = open("/tmp/mock_mailbox.txt").read() if _os.path.exists("/tmp/mock_mailbox.txt") else ""
-    m = re.search(r"paiement/([A-Za-z0-9-]+)", box)
-    check("autre service : lien paiement reçu (24h)", bool(m), box.strip()[-80:] if box else "aucun mail")
-    if m:
-        pg2 = ctx.new_page()
-        pg2.goto(f"{BASE}/souscription-nouveau-flux/paiement/{m.group(1)}", wait_until="networkidle")
-        pg2.wait_for_timeout(2000)
-        txt2 = pg2.evaluate("() => document.body.innerText")
-        check("autre service : 2.B facture + pack creation", bool(re.search(r"facture", txt2, re.I)), "")
-        pg2.locator("button:has-text('Procéder au paiement')").click()
-        pg2.wait_for_timeout(1000)
-        # Grand toggle : Mobile Money par défaut, opérateur déduit du numéro
-        pg2.fill("#pay-phone", "690 000 000")
-        pg2.locator("button[type=submit]:has-text('Payer')").click()
+    link_mode = _os.environ.get("E2E_LINK_MODE") == "1"
+    if not link_mode:
+        # ---- Mode direct (défaut) -------------------------------------
+        facture = page.locator(".fd-invoice-card, #montant-affiche")
+        check("autre service : mode direct — facture affichée SANS e-mail", facture.count() > 0, "")
+        check("autre service : PAS de formulaire e-mail (réglage désactivé)",
+              page.locator("text=Recevoir mon lien de paiement par e-mail").count() == 0, "")
+        page.locator("button:has-text('Procéder au paiement')").first.click()
+        page.wait_for_timeout(800)
+        check("autre service : grand toggle Mobile Money / Virement",
+              page.locator(".paiement-mode-btn").count() == 2, "")
+        page.fill("#pay-phone-ecran", "690 000 000")
+        page.locator("button[type=submit]:has-text('Payer')").first.click()
         seen = False
         for _ in range(12):
-            pg2.wait_for_timeout(1000)
+            page.wait_for_timeout(1000)
             try:
-                t = pg2.evaluate("() => document.body.innerText")
+                t = page.evaluate("() => document.body.innerText")
                 if re.search(r"Paiement effectué et vérifié", t):
                     seen = True
             except Exception:
-                pass  # navigation en cours
-            if "/espace-client" in pg2.url:
+                pass
+            if seen:
                 break
-        check("autre service : 2.B paiement momo OK", seen, "")
-        page = pg2
-        # Mandat 2026-12-21 : redirection DIRECTE vers l'espace client
+        check("autre service : paiement direct momo OK", seen, "")
+        # onPaid -> félicitations du tunnel (service sans contrat)
+        page.locator("button:has-text('Poursuivre mon dossier')").first.click()
+        page.wait_for_timeout(1500)
+        t = page.evaluate("() => document.body.innerText")
+        check("autre service : félicitations (service activé)",
+              re.search(r"Félicitations", t) is not None, "")
+        page.locator("a:has-text('Accéder à mon espace client')").first.click()
         for _ in range(10):
-            pg2.wait_for_timeout(800)
-            if "/espace-client" in pg2.url:
+            page.wait_for_timeout(800)
+            if "/espace-client" in page.url:
                 break
-        check("autre service : redirection DIRECTE espace client (pas de retour tunnel)",
-              "/espace-client" in pg2.url, pg2.url)
+        check("autre service : redirection espace client", "/espace-client" in page.url, page.url)
+        page.screenshot(path=f"{EV}/a2-apres-paiement.png")
+    else:
+        # ---- Parcours historique : lien de paiement par e-mail ----------
+        import json as _json, urllib.request as _u
+        req = _u.Request(API + "/api/v1/admin/settings", data=_json.dumps(
+            {"payment_link_email_enabled": True}).encode(),
+            headers={"Content-Type": "application/json"}, method="POST")
+        _u.urlopen(req).read()
+        page.reload(wait_until="networkidle")
+        page.wait_for_timeout(1500)
+        email_in = page.locator("input[type=email]:visible")
+        check("autre service : 2.A formulaire e-mail", email_in.count() > 0, "")
+        if email_in.count():
+            email_in.first.fill("jean.naif@fedpawa.test")
+            page.locator("button:has-text('Envoyer'), button:has-text('Recevoir'), button:has-text('Lien')").first.click()
+            page.wait_for_timeout(2500)
+        box = open("/tmp/mock_mailbox.txt").read() if _os.path.exists("/tmp/mock_mailbox.txt") else ""
+        m = re.search(r"paiement/([A-Za-z0-9-]+)", box)
+        check("autre service : lien paiement reçu (24h)", bool(m), box.strip()[-80:] if box else "aucun mail")
+        if m:
+            pg2 = ctx.new_page()
+            pg2.goto(f"{BASE}/souscription-nouveau-flux/paiement/{m.group(1)}", wait_until="networkidle")
+            pg2.wait_for_timeout(2000)
+            txt2 = pg2.evaluate("() => document.body.innerText")
+            check("autre service : 2.B facture + pack creation", bool(re.search(r"facture", txt2, re.I)), "")
+            pg2.locator("button:has-text('Procéder au paiement')").first.click()
+            pg2.wait_for_timeout(1000)
+            pg2.fill("#pay-phone-ecran", "690 000 000")
+            pg2.locator("button[type=submit]:has-text('Payer')").first.click()
+            seen = False
+            for _ in range(12):
+                pg2.wait_for_timeout(1000)
+                try:
+                    t = pg2.evaluate("() => document.body.innerText")
+                    if re.search(r"Paiement effectué et vérifié", t):
+                        seen = True
+                except Exception:
+                    pass
+                if "/espace-client" in pg2.url:
+                    break
+            check("autre service : 2.B paiement momo OK", seen, "")
+            page = pg2
+            for _ in range(10):
+                pg2.wait_for_timeout(800)
+                if "/espace-client" in pg2.url:
+                    break
+            check("autre service : redirection DIRECTE espace client (pas de retour tunnel)",
+                  "/espace-client" in pg2.url, pg2.url)
+            page.screenshot(path=f"{EV}/a2-apres-paiement.png")
         page.screenshot(path=f"{EV}/a2-apres-paiement.png")
         # Le drapeau est consommé par la carte de célébration au chargement
         # de l'espace client : on vérifie la carte (grand format) plutôt que
