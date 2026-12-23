@@ -56,6 +56,7 @@ import { routesFor } from "@/lib/routes";
 import type { Locale } from "@/lib/i18n";
 import ContractSigningList from "@/components/espace-client/signature/ContractSigningList";
 import StatutFactureBadge from "@/components/stats/StatutFactureBadge";
+import { sanitizePublicHtml } from "@/lib/sanitize-public-html";
 
 // ---------- Catalogue packs (tunnel.js = source de vérité) ----------
 const PACK2SERVICE: Record<string, string> = {
@@ -668,7 +669,10 @@ function TabAbonnement({ routes }: { routes: ReturnType<typeof routesFor> }) {
         ? "domiciliation"
         : PACK2SERVICE[packId] ?? "creation";
     if (svc === "domiciliation") {
-      return `${routes.souscription}?pack=${encodeURIComponent(packId)}`;
+      // Audit 2026-12-24 : l'ancien lien /souscription-domiciliation pointait
+      // vers le flux signature/paiement SANS formulaire (le ?pack= y était
+      // ignoré) — le formulaire générique consomme bien ?pack=.
+      return `/souscription/domiciliation?pack=${encodeURIComponent(packId)}`;
     }
     const serviceRoute: Record<string, string> = {
       creation: "/souscription/creation-entreprise",
@@ -1995,7 +1999,7 @@ function TabPublications({ routes }: { routes: ReturnType<typeof routesFor> }) {
                     {detail?.contenu ? (
                       <div
                         className="pub-content"
-                        dangerouslySetInnerHTML={{ __html: detail.contenu }}
+                        dangerouslySetInnerHTML={{ __html: sanitizePublicHtml(detail.contenu) }}
                       />
                     ) : (
                       <p className="pub-empty">Chargement…</p>

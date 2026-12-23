@@ -28,6 +28,7 @@ import {
   type PublicationSummary,
   type PublicationsPage,
 } from "@/lib/publications";
+import { sanitizePublicHtml } from "@/lib/sanitize-public-html";
 
 export interface PublicationsFeedProps {
   locale?: Locale;
@@ -337,7 +338,7 @@ export default function PublicationsFeed({ locale = "fr" }: PublicationsFeedProp
                       {detail?.contenu ? (
                         <div
                           className="pub-content"
-                          dangerouslySetInnerHTML={{ __html: detail.contenu }}
+                          dangerouslySetInnerHTML={{ __html: sanitizePublicHtml(detail.contenu) }}
                         />
                       ) : (
                         <p className="pub-empty">{t.loading}</p>

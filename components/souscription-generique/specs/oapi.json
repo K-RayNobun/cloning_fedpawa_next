@@ -220,19 +220,6 @@
           "options": [
             "Protect Brand & Tech — De 200 000 à 900 000 FCFA / dossier"
           ]
-        },
-        {
-          "name": "periodicite",
-          "label": "Périodicité",
-          "type": "select",
-          "placeholder": "Sélectionner la périodicité",
-          "required": true,
-          "errorRequired": "La périodicité est requise",
-          "options": [
-            "Mensuel (Paiement chaque mois)",
-            "Semestriel (6 mois)",
-            "Annuel (12 mois — Bénéficiez de remises exclusives)"
-          ]
         }
       ],
       "options": [

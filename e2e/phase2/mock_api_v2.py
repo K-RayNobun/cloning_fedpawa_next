@@ -125,7 +125,7 @@ def draft_payload():
         "flow_token": d.get("flow_token", "flow-" + str(d.get("id", 1))),
         "restoration_token": d.get("restoration_token", "rest-token-demo"),
         "pack": d.get("pack", "national-premium"),
-        "prix": d.get("prix", 70000),
+        "prix": d.get("prix", 75000),
         "paiement_transaction_id": d.get("paiement_transaction_id"),
         "contrat_data": d.get("contrat_data", default_contrat()),
         "hash_brouillon": d.get("hash_brouillon", "hash-demo"),
@@ -141,11 +141,18 @@ PRIX_PACKS = {
     "national-premium": 75000,
     "international-essential": 50000, "international-business": 110000,
     "international-premium": 175000,
-    # autres services (phase 2 : paiement seul)
+    # autres services (phase 2 : paiement seul) — audit 2026-12-24 : la
+    # grille couvre TOUTES les variantes des specs, sinon un pack « sur
+    # devis » retombait silencieusement sur national-essential (25 000).
     "creation-standard": 100000,
     "fiscalite-simplifie": 35000,
+    "fiscalite-reel": 0,        # sur devis : paiement différé
     "oapi-standard": 200000,
+    "oapi-marque": 200000, "oapi-logo": 200000, "oapi-logiciel": 200000,
+    "oapi-dessin": 200000, "oapi-brevet": 200000,
     "contrats-standard": 50000,
+    "contrats-complexe": 150000,
+    "contrats-audit": 0,        # sur devis
 }
 
 # Fallback pack par service (mandat 2026-12-24, bug « 0 FCFA ») : les
@@ -202,7 +209,7 @@ def ensure_draft():
         STATE["draft"] = {
             "id": 1, "statut": "DRAFT", "current_step": "preview",
             "email": "jean.naif@fedpawa.test", "pack": "national-premium",
-            "prix": 70000, "contrat_data": default_contrat(),
+            "prix": 75000, "contrat_data": default_contrat(),
             "restoration_token": "rest-token-demo", "flow_token": "flow-1",
         }
         save_state(STATE)
@@ -250,7 +257,7 @@ class H(BaseHTTPRequestHandler):
         return self._send(200, {"status": "ok",
                                 "draft_id": d["id"],
                                 "flow_token": d.get("flow_token", "flow-1"),
-                                "montant": d.get("prix", 70000),
+                                "montant": d.get("prix", 75000),
                                 "client_id": 4,
                                 "client_email": cd_email,
                                 "pack": d.get("pack", "national-essential"),
@@ -313,7 +320,7 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {"success": True, "contracts": contrats})
         if p == "/api/v1/factures":
             d = STATE.get("draft") or {}
-            prix = d.get("prix", 70000)
+            prix = d.get("prix", 75000)
             f = [{"id": 1, "numero": "FAC-2026-017", "montant": prix,  # BUG-004/005 : prix réel
                   "date": "2026-12-17", "statut": "payée"}] \
                 if STATE.get("subscription_active") else []
@@ -575,7 +582,7 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {"status": "payment_completed",
                                     "statut": "paid_awaiting_signature",
                                     "transaction_id": tx,
-                                    "montant": d.get("prix", 70000),
+                                    "montant": d.get("prix", 75000),
                                     "message": "Paiement confirmé"})
         if action == "paiement-virement/init":
             ensure_draft()

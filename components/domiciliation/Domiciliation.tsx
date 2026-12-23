@@ -206,7 +206,7 @@ export default function Domiciliation({ locale = "fr" }: DomiciliationProps) {
                 </ul>
                 <Link
                   className={`btn ${p.popular ? "btn-primary" : "btn-outline"} btn-block`}
-                  href={locale === "fr" ? `/souscription/domiciliation?pack=${p.id}` : souscriptionHref("en", "domiciliation")}
+                  href={`/${locale === "fr" ? "" : "en/"}souscription/domiciliation?pack=${p.id}`}
                 >
                   {t.packCta}
                 </Link>
@@ -254,7 +254,7 @@ export default function Domiciliation({ locale = "fr" }: DomiciliationProps) {
                 </ul>
                 <Link
                   className={`btn ${p.popular ? "btn-primary" : "btn-outline"} btn-block`}
-                  href={locale === "fr" ? `/souscription/domiciliation?pack=${p.id}` : souscriptionHref("en", "domiciliation")}
+                  href={`/${locale === "fr" ? "" : "en/"}souscription/domiciliation?pack=${p.id}`}
                 >
                   {t.packCta}
                 </Link>

@@ -27,7 +27,7 @@ const faqThemes = [
     ]},
     en: { title: "Company formation", items: [
       { slug: "q5", q: "Which legal form to choose: SARL, SA or other?", a: "The choice depends on the number of partners, the capital, the tax regime you aim for and the level of liability you want. During the diagnostic, we provide a written, reasoned recommendation, in line with the OHADA uniform act on commercial companies law." },
-      { slug: "q6", q: "How long does it take to create my company?", a: "On average 7 to 15 business days after receipt of your complete file (9-day average observed in 2024). The timeframe depends on the registry and the completeness of your documents; the client area shows progress in real time." },
+      { slug: "q6", q: "How long does it take to create my company?", a: "On average 7 to 15 business days after receipt of your complete file. The timeframe depends on the registry and the completeness of your documents; the client area shows progress in real time." },
       { slug: "q7", q: "Can I create my company without coming to Cameroon?", a: "Yes: mandates and legal acts are prepared and validated by our teams, the file is processed remotely, and you follow up in the client area. Most of our diaspora clients did not travel during the procedure." },
       { slug: "q8", q: "Which documents do I need to provide?", a: "A valid ID, a document suited to your situation, and information about the activity and the partners. The exact standard list (8 documents for a SARL) is given to you after the diagnostic and follows each step in your client area." },
     ]},

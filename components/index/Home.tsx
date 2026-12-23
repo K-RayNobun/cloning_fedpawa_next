@@ -511,7 +511,7 @@ export default function Home({ locale = "fr" }: HomeProps) {
           >
             <Link
               className="btn btn-primary"
-              href={`${routes.tunnel}?service=domiciliation&pack=essentiel`}
+              href="/souscription/domiciliation?pack=national-essential"
             >
               {t.ctaPrimary}
             </Link>

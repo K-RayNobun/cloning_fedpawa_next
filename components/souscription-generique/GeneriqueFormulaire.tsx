@@ -708,7 +708,10 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
 
   // ---------- Prix avec pack détaillé ----------
   const months = useMemo(() => {
-    const p = form.periodicite;
+    // Audit 2026-12-24 : normalisation — les options du select FR sont en
+    // casse d'affichage (« Mensuel », « Annuel ») : sans toLowerCase, le
+    // total restait au prix MENSUEL quel que soit le choix du client.
+    const p = String(form.periodicite || "").toLowerCase();
     if (p === "mensuel") return 1;
     if (p === "semestriel") return 6;
     if (p === "annuel") return 12;
@@ -1070,7 +1073,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
           const draftRes = await apiAuthPost<any>("/api/v1/souscription/draft", {
             email: form.email,
             pack: draftPack,
-            periodicite: form.periodicite || "mensuel",
+            periodicite: String(form.periodicite || "mensuel").toLowerCase(),
             nom: form.denomination,
             entreprise: form.denomination,
             telephone: form.telephone,
@@ -1098,6 +1101,20 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
         }
 
         const draftId = newDraftId ?? (res.draft_id ?? res.id ?? res.draftId ?? res.subscription_id);
+        // Audit 2026-12-24 : PLUS DE REDIRECTION MUETTE VERS UNE PAGE CASSEE.
+        // Avant : si la création du dossier échouait (échec avalé), on
+        // redirigeait quand même vers la phase 2, qui restait bloquée sur
+        // « Chargement de l'aperçu… » sans aucune erreur — parcours mort.
+        if (!draftId) {
+          setSubmitting(false);
+          setApiError(
+            "Votre souscription est enregistrée, mais la préparation de votre dossier a échoué. " +
+            "Patientez quelques secondes puis réessayez la soumission ; si le problème persiste, " +
+            "contactez notre support (le paiement n'a pas été débité).",
+          );
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
         // fedpawa_payment_pending : clé morte — plus écrite.
         // Redirection vers le nouveau flux unifié (SouscriptionNouveauFlux)
         // avec token de restauration si disponible (reprise de session possible)
@@ -1347,7 +1364,12 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                                 >
                                   <option value="">{field.placeholder || "Sélectionner"}</option>
                                   {field.options?.map((opt) => (
-                                    <option key={opt} value={opt}>{opt}</option>
+                                    <option
+                                      key={opt}
+                                      value={field.name === "periodicite" ? String(opt).toLowerCase() : opt}
+                                    >
+                                      {opt}
+                                    </option>
                                   ))}
                                 </select>
                               ) : field.type === "textarea" ? (
@@ -1490,7 +1512,19 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                                       (form.gamme === g.id ? " selected" : "")
                                     }
                                     id={"step-" + stepDef.id + "-gamme-" + g.id}
+                                    role="radio"
+                                    aria-checked={form.gamme === g.id}
+                                    tabIndex={0}
                                     onClick={() => handleGammeChange(g.id)}
+                                    onKeyDown={(e) => {
+                                      // Audit 2026-12-24 (a11y) : la gamme est un
+                                      // champ OBLIGATOIRE — sans clavier, un
+                                      // utilisateur Tab/Entrée était bloqué.
+                                      if (e.key === "Enter" || e.key === " ") {
+                                        e.preventDefault();
+                                        handleGammeChange(g.id);
+                                      }
+                                    }}
                                   >
                                     {g.badge && <span className="card-badge">{g.badge}</span>}
                                     <h4>{g.title || g.label}</h4>

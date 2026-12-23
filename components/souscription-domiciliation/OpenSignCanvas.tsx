@@ -164,6 +164,9 @@ export default function OpenSignCanvas({
           ref={canvasRef}
           width={560}
           height={200}
+          role="img"
+          aria-label="Zone de signature électronique : dessinez votre signature à la souris ou au doigt"
+          tabIndex={0}
           style={{
             width: "100%",
             height: "200px",

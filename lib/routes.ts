@@ -50,7 +50,7 @@ export const frRoutes: RouteMap = {
   privacy: "/politique-confidentialite",
   auth: "/authentification",
   forgotPassword: "/mot-de-passe-oublie",
-  souscription: "/souscription-domiciliation",
+  souscription: "/souscription/domiciliation",
   tunnel: "/tunnel-souscription",
   espaceClient: "/espace-client",
   adminDashboard: "/admin-dashboard",
@@ -81,7 +81,7 @@ export const enRoutes: RouteMap = {
   privacy: "/en/politique-confidentialite",
   auth: "/en/authentification",
   forgotPassword: "/en/mot-de-passe-oublie",
-  souscription: "/en/souscription-domiciliation",
+  souscription: "/en/souscription/domiciliation",
   tunnel: "/en/tunnel-souscription",
   espaceClient: "/en/espace-client",
   adminDashboard: "/en/admin-dashboard",
@@ -210,9 +210,10 @@ export function dedicatedServiceRoutes(routes: RouteMap): string[] {
 
 /**
  * Parcours de souscription par service et par locale.
- * FR → formulaires génériques /souscription/<service> (specs JSON) ;
- * EN → pages de souscription dédiées existantes sous /en/… (les miroirs
- * /en/souscription/* n'existent pas : les anciens hrefs EN donnaient des 404).
+ * FR et EN → formulaires génériques /souscription/<service> (specs JSON,
+ * miroirs EN existants sous /en/souscription/*). Audit 2026-12-24 : l'ancien
+ * renvoi EN de la domiciliation vers /en/souscription-domiciliation (flux
+ * signature/paiement SANS formulaire) bloquait le parcours anglophone.
  */
 export function souscriptionHref(
   locale: "fr" | "en",
@@ -221,7 +222,7 @@ export function souscriptionHref(
   if (locale === "en") {
     switch (slug) {
       case "domiciliation":
-        return "/en/souscription-domiciliation";
+        return "/en/souscription/domiciliation";
       case "creation":
         return "/en/creation-entreprise/souscription";
       case "fiscalite":

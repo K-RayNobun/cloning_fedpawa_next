@@ -3,8 +3,17 @@
 // Base : NEXT_PUBLIC_API_URL. Helper fetch typé + gestion erreurs unifiée.
 // ==========================================================
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+// Audit 2026-12-24 : en production, l'absence de NEXT_PUBLIC_API_URL doit
+// échouer BRUYAMMENT au build (avant : fallback silencieux localhost:8000 =>
+// la page de paiement appelait 127.0.0.1 chez le client final).
+const rawApiUrl = process.env.NEXT_PUBLIC_API_URL;
+if (process.env.NODE_ENV === "production" && !rawApiUrl) {
+  throw new Error(
+    "FEDPAWA: NEXT_PUBLIC_API_URL est absente en build production — " +
+      "l'API ne peut pas être devinée (l'ancien fallback localhost:8000 est interdit).",
+  );
+}
+export const API_BASE_URL = rawApiUrl ?? "http://localhost:8000";
 
 /** Erreur API unifiée : status HTTP + message serveur ou réseau. */
 export class ApiError extends Error {

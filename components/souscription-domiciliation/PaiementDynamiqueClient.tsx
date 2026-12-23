@@ -31,6 +31,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import PaiementEcran, { serviceSansContrat } from "@/components/souscription-domiciliation/PaiementEcran";
 import { fetchMe } from "@/lib/auth";
+import { API_BASE_URL } from "@/lib/api";
 
 interface ConsumeResponse {
   status: string;
@@ -46,7 +47,6 @@ interface ConsumeResponse {
   message: string;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 const REDIRECT_SIGNATURE = "/souscription/signature-paiement";
 
 export default function PaiementDynamiqueClient({ token }: { token: string }) {
@@ -105,7 +105,7 @@ export default function PaiementDynamiqueClient({ token }: { token: string }) {
   const consommer = useCallback(async () => {
     setErrorMsg(null);
     try {
-      const res = await fetch(`${API_BASE}/api/v1/souscription/payment-link/consume`, {
+      const res = await fetch(`${API_BASE_URL}/api/v1/souscription/payment-link/consume`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ token }),

@@ -15,7 +15,6 @@ import { contactFr, contactEn } from "./pages/contact";
 import { authFr, authEn } from "./pages/authentification";
 import { resetFr, resetEn } from "./pages/mot-de-passe-oublie";
 import { souscriptionFr, souscriptionEn } from "./pages/souscription-domiciliation";
-import { tunnelFr, tunnelEn } from "./pages/tunnel-souscription";
 import { oapiFr, oapiEn } from "./pages/oapi";
 import { contratsFr, contratsEn } from "./pages/contrats";
 import { publicationsFr, publicationsEn } from "./pages/publications";
@@ -42,7 +41,6 @@ export const frPageDicts: PageSlugs = {
   authentification: authFr,
   mot_de_passe_oublie: resetFr,
   souscription_domiciliation: souscriptionFr,
-  tunnel_souscription: tunnelFr,
   oapi: oapiFr,
   contrats: contratsFr,
   publications: publicationsFr,
@@ -71,7 +69,6 @@ export const enPageDicts: PageSlugs = {
   authentification: authEn,
   mot_de_passe_oublie: resetEn,
   souscription_domiciliation: souscriptionEn,
-  tunnel_souscription: tunnelEn,
   oapi: oapiEn,
   contrats: contratsEn,
   publications: publicationsEn,

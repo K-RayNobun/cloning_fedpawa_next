@@ -537,6 +537,7 @@ export default function AdminPublications({
                       <Link
                         href={`${routes.publications}?publication=${pub.id}`}
                         target="_blank"
+                        rel="noopener noreferrer"
                         className="btn btn-outline apub-btn-sm"
                         title="Voir la publication sur le site"
                       >

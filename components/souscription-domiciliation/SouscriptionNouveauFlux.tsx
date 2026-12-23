@@ -654,35 +654,7 @@ export default function SouscriptionNouveauFlux({
   // Groupe 3 — Appels API (Signature → Paiement)
   // ------------------------------------------------------------------
 
-  // Approbation du contrat (étape préalable à la signature)
-  const handleApprove = async () => {
-    if (!draftId) return;
-    setLoading(true);
-    setError(null);
-    try {
-      await apiAuthPost<{
-        status: string;
-        statut: string;
-        hash_brouillon: string;
-        message: string;
-      }>(`/api/v1/souscription/${draftId}/approve`, {
-        approuve: true,
-      });
-      setStep("payment");
-      saveStep("payment");
-    } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? resolveFormError(err, "souscription", {
-              validation_generic: "Veuillez vérifier les champs du formulaire.",
-              cat_unknown: "Erreur lors de l'approbation du contrat.",
-            })
-          : "Erreur lors de l'approbation du contrat."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+;
 
   // Téléchargement du contrat brouillon (non signé) — étape preview
   const handleDownloadPreview = async () => {
@@ -801,166 +773,13 @@ export default function SouscriptionNouveauFlux({
     }
   };
 
-  // Paiement Mobile Money (étape 2)
-  const handleProcessPayment = async () => {
-    if (!draftId) return;
-    setPaymentLoading(true);
-    setDirectPaymentErrorMsg(null);
-    setDirectPaymentSuccessMsg(null);
-    setDirectPaymentState("sending");
-    try {
-      const res = await apiAuthPost<{
-        status: string;
-        statut: string;
-        transaction_id: string | null;
-        montant: number;
-        message: string;
-      }>(`/api/v1/souscription/${draftId}/pay`, {
-        phone: phone,
-        operator: operator,
-      });
-      setPaymentTransactionId(res.transaction_id ?? null);
-      setPaymentLoading(false);
-      setDirectPaymentState("sent");
-      // Paiement confirmé de façon synchrone (numéro de test / mode démo)
-      // ou initié de façon asynchrone (vraie collecte Campay, le webhook
-      // fera la confirmation — le polling passe ensuite à la signature).
-      if (res.status === "payment_completed" || res.statut === "paid_awaiting_signature" || res.statut === "completed") {
-        setDirectPaymentSuccessMsg("Paiement confirmé. Merci ! Dernière étape : la signature de votre contrat.");
-        setPaymentConfirmed(true);
-      } else {
-        setDirectPaymentSuccessMsg("Demande de retrait envoyée. Validez la demande sur votre téléphone — la confirmation est en cours (merci de patienter, cette page se met à jour automatiquement).");
-        setPaymentInitiated(true);
-      }
-      saveStep("payment");
-    } catch (err: any) {
-      setPaymentLoading(false);
-      setDirectPaymentErrorMsg(err instanceof ApiError
-        ? resolveFormError(err, "souscription", {
-            validation_generic: "Impossible d'initier le paiement. Réessayez.",
-            cat_unknown: "Erreur lors de l'initiation du paiement.",
-          })
-        : "Erreur lors de l'initiation du paiement.");
-      setDirectPaymentState("error");
-    } finally {
-      setDirectPaymentState("idle");
-    }
-  };
+;
 
-  // Collecte de l'email dédié (avant signature)
-  const handleCollectEmail = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-    if (!emailInput.trim()) {
-      setError("Veuillez saisir votre adresse e-mail.");
-      setLoading(false);
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput)) {
-      setError("L'adresse e-mail n'est pas valide.");
-      setLoading(false);
-      return;
-    }
-    try {
-      const res = await apiAuthPost<{
-        status: string;
-        flow_token: string;
-        draft_id: number;
-        signature_link: string;
-        message: string;
-      }>(`/api/v1/souscription/${draftId}/email-link`, {
-        email: emailInput,
-      });
-      setFlowToken(res.flow_token);
-      setPaymentLinkSent(false);
-      setSignatureLinkSent(true);
-      setStep("sign");
-      saveStep("sign");
-    } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? resolveFormError(err, "souscription", {
-              validation_generic: "Erreur lors de l'enregistrement de l'e-mail.",
-              cat_unknown: "Erreur lors de l'enregistrement de l'e-mail.",
-            })
-          : "Erreur lors de la collecte de l'e-mail."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+;
 
-  // Envoi du lien de paiement (après signature)
-  const handleSendPaymentLink = async () => {
-    if (!draftId) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await apiAuthPost<{
-        status: string;
-        payment_link: string;
-        message: string;
-      }>(`/api/v1/souscription/${draftId}/payment-link`, {});
-      setPaymentLinkSent(true);
-      setStep("sign");
-      saveStep("sign");
-    } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? resolveFormError(err, "souscription", {
-              validation_generic: "Erreur lors de la génération du lien de paiement.",
-              cat_unknown: "Erreur lors de l'envoi du lien de paiement.",
-            })
-          : "Erreur lors de l'envoi du lien de paiement."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+;
 
-  // Paiement Mobile Money (Campay)
-  const handlePay = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!draftId) return;
-    if (!phone || !operator) {
-      setPaymentError("Veuillez sélectionner un opérateur et saisir votre numéro de téléphone.");
-      return;
-    }
-    setLoading(true);
-    setPaymentError(null);
-    setPaymentInitiated(false);
-    try {
-      const res = await apiAuthPost<{
-        status: string;
-        statut: string;
-        transaction_id: string | null;
-        montant: number;
-        message: string;
-      }>(`/api/v1/souscription/${draftId}/pay`, {
-        phone,
-        operator,
-      });
-      setPaymentInitiated(true);
-      setPaymentTransactionId(res.transaction_id ?? null);
-      // Après envoi du lien de paiement : passer à l'étape de signature
-      setTimeout(() => {
-        setStep("sign");
-        saveStep("sign");
-      }, 1500);
-    } catch (err) {
-      setPaymentError(
-        err instanceof ApiError
-          ? resolveFormError(err, "souscription", {
-              validation_generic: "Impossible d'initier le paiement. Réessayez.",
-              cat_unknown: "Erreur lors de l'initiation du paiement.",
-            })
-          : "Erreur lors de l'initiation du paiement."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+;
 
   // Signature électronique intégrée (mandat 2026-12-21) : PLUS d'OTP —
   // l'utilisateur dessine sa signature sur le canevas intégré à la page
@@ -1066,34 +885,7 @@ export default function SouscriptionNouveauFlux({
     }
   };
 
-  // Reprise du paiement
-  const handleResume = async () => {
-    if (!draftId) return;
-    setLoading(true);
-    setError(null);
-    try {
-      await apiPost<{
-        status: string;
-        transaction_id: string | null;
-        montant: number;
-        message: string;
-      }>(`/api/v1/souscription/${draftId}/resume`);
-      setSuccess(
-        "Lien de reprise généré. Procédez au paiement pour finaliser votre souscription."
-      );
-    } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? resolveFormError(err, "souscription", {
-              validation_generic: "Veuillez vérifier les champs du formulaire.",
-              cat_unknown: "Erreur lors de la reprise du paiement.",
-            })
-          : "Erreur lors de la reprise du paiement."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+;
 
   // 🔔 Polling Campay : vérifie le statut paiement toutes les 15s
     // Après initiation du paiement, attend confirmation avant de passer à la signature
@@ -1515,11 +1307,13 @@ export default function SouscriptionNouveauFlux({
                             }}
                           >
                             <div className="payment-form-group">
-                              <label style={{ display: "block", fontWeight: 600, marginBottom: 8, color: "var(--color-heading)" }}>
+                              <label htmlFor="payment-email-priv" style={{ display: "block", fontWeight: 600, marginBottom: 8, color: "var(--color-heading)" }}>
                                 Adresse e-mail privée <span className="req" style={{ color: "var(--color-primary)" }}>*</span>
                               </label>
                               <input
+                                id="payment-email-priv"
                                 type="email"
+                                autoComplete="email"
                                 placeholder="votre.email@exemple.com"
                                 value={paymentEmail}
                                 onChange={(e) => setPaymentEmail(e.target.value)}
@@ -1578,7 +1372,7 @@ export default function SouscriptionNouveauFlux({
                                 </svg>
                                 <div>
                                   <strong>E-mail envoyé.</strong>
-                                  {` ${emailPaymentSuccessMsg}`} Ouvrez le lien reçu sur ce
+                                  {` ${emailPaymentSuccessMsg}`} Ouvrez le lien reçu sur cette
                                   messagerie pour payer votre dossier. Pensez à vérifier
                                   votre dossier « spam ».
                                 </div>
