@@ -22,10 +22,6 @@ import {
   FiMail,
   FiTrash2,
   FiSearch,
-  FiRefreshCw,
-  FiChevronLeft,
-  FiChevronRight,
-  FiFilter,
 } from "react-icons/fi";
 import { RichTextEditor } from "./RichTextEditor";
 import {
@@ -50,12 +46,12 @@ import {
   adminUpdateMailCategorie,
   type MailDetail,
   type MailEnvoye,
-  type MailSegment,
   type MailsCount,
   type MailsPage,
   type MailsEnvoyesPage,
   type MailSummary,
   type AdminSendMailPayload,
+  type MailSegment,
   type UserCategory,
   type ImapMessage,
   DEMO_MAILS,
@@ -120,9 +116,17 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
   const [lastMailCount, setLastMailCount] = useState(0);
   const [keyboardFocusedIndex, setKeyboardFocusedIndex] = useState<number | null>(null);
   const [previewExpandedId, setPreviewExpandedId] = useState<number | null>(null);
+  const [draggedMailId, setDraggedMailId] = useState<number | null>(null);
 
   // ---------- Sélection de compte IMAP ----------
   const [imapAccount, setImapAccount] = useState<1 | 2>(1);
+
+  // ---------- Fournisseur d'envoi + segments de ciblage (portage
+  // de la version amont : envoi manuel OU par segment de clients) ----------
+  const [provider, setProvider] = useState<{ driver: string; from: string } | null>(null);
+  const [segments, setSegments] = useState<MailSegment[]>([]);
+  const [destMode, setDestMode] = useState<"manuel" | "segment">("manuel");
+  const [segmentChoisi, setSegmentChoisi] = useState<string>("");
   const [imapCurrentPage, setImapCurrentPage] = useState(1);
 
   // ---------- Sélection multiple ----------
@@ -182,12 +186,6 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
   // ---------- États création catégorie ----------
   const [nouvelleCategorie, setNouvelleCategorie] = useState<{ nom: string; couleur: string }>({ nom: "", couleur: "#1a73e8" });
   const [creerCategorieOuvert, setCreerCategorieOuvert] = useState(false);
-  // ---------- Fournisseur d'envoi (Resend / Private Email) ----------
-  const [provider, setProvider] = useState<{ driver: string; from: string } | null>(null);
-  // ---------- Segments de ciblage des destinataires ----------
-  const [segments, setSegments] = useState<MailSegment[]>([]);
-  const [destMode, setDestMode] = useState<"manuel" | "segment">("manuel");
-  const [segmentChoisi, setSegmentChoisi] = useState<string>("");
   const [validationError, setValidationError] = useState<string | null>(null);
   const [defaultCategoryId, setDefaultCategoryId] = useState<number | null>(null);
   const [draggingCategoryId, setDraggingCategoryId] = useState<number | null>(null);
@@ -210,6 +208,14 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
     loadEnvoyes();
   }, [loadEnvoyes]);
 
+  // Contexte back-office : on retire le chrome marketing (FAB WhatsApp,
+  // footer vitrine) tant que la messagerie est affichée.
+  useEffect(() => {
+    document.body.classList.add("admin-page");
+    return () => document.body.classList.remove("admin-page");
+  }, []);
+
+  // Fournisseur d'envoi actif + segments de ciblage (portage amont).
   useEffect(() => {
     adminFetchMailProvider()
       .then((p) => setProvider({ driver: p.driver, from: p.from }))
@@ -900,6 +906,17 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
 
   // ---------- Rendu ----------
   return (
+    <>
+      {/* En-tête de page (parité avec /admin/publications) */}
+      <div className="mail-page-header">
+        <div>
+          <h1>{t.title}</h1>
+          <p>{t.subtitle}</p>
+        </div>
+        <Link className="btn btn-outline" href={routes.adminDashboard}>
+          {t.backDashboard}
+        </Link>
+      </div>
     <div className="mail-container">
       {/* ============== BARRE LATÉRALE GAUCHE ============== */}
       <aside className="mail-sidebar">
@@ -961,15 +978,9 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
           </div>
         </nav>
         <div className="mail-sidebar-bottom">
-          {provider && (
-            <div className="mail-provider-badge" title={`Envoi via ${provider.driver} — ${provider.from}`}>
-              <span className={`mail-provider-dot ${provider.driver === "resend" ? "mail-provider-dot-resend" : ""}`} />
-              Envoi : {provider.driver === "resend" ? "Resend" : "Private Email"}
-            </div>
-          )}
-          <Link className="mail-back-link" href={routes.adminDashboard}>
-            ← {t.backDashboard || "Retour dashboard"}
-          </Link>
+          <span className="mail-sidebar-note">
+            Courrier @fedpawa.com — réception en temps réel
+          </span>
         </div>
       </aside>
 
@@ -1001,10 +1012,6 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
               <button
                 key={categorie.id}
                 className={`mail-tab ${activeCategorieId === categorie.id ? "active" : ""} ${draggingCategoryId === categorie.id ? "mail-tab-dragging" : ""}`}
-                style={{
-                  borderLeft: `3px solid ${categorie.couleur}`,
-                  backgroundColor: isDefault ? "rgba(21, 41, 77, 0.1)" : "transparent",
-                }}
                 onClick={() => setActiveCategorieId(categorie.id)}
                 onMouseDown={() => setDraggingCategoryId(categorie.id)}
                 onMouseUp={() => setDraggingCategoryId(null)}
@@ -1026,6 +1033,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                   }
                 }}
               >
+                <span className="mail-tab-dot" aria-hidden="true" style={{ backgroundColor: categorie.couleur }} />
                 {categorie.nom}
                 {(categorie.non_lus_count ?? 0) > 0 && (
                   <span className="mail-badge">{categorie.non_lus_count}</span>
@@ -1105,7 +1113,6 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                   onClick={creerCategorie}
                   disabled={busy || !nouvelleCategorie.nom.trim()}
                 >
-                  {busy && <span className="btn-spinner" />}
                   {busy ? "Création…" : "Créer"}
                 </button>
               </div>
@@ -1132,7 +1139,6 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                   onClick={confirmerSuppressionCategorie}
                   disabled={busy}
                 >
-                  {busy && <span className="btn-spinner" />}
                   {busy ? "Suppression…" : "Supprimer"}
                 </button>
               </div>
@@ -1171,94 +1177,75 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
         {/* ============== VUE : LISTE DE MAILS ============== */}
         {view === "liste" && !detail && (
           <section className="mail-list-section">
-            {/* Barre d'outils compacte — une seule ligne, options secondaires
-                réduites à des icônes (expérience type Gmail). */}
             <div className="mail-toolbar">
               <input
                 type="checkbox"
                 className="mail-select-all"
-                aria-label="Tout sélectionner"
                 checked={selectedIds.size > 0 && selectedIds.size === mailsDisplay.length}
                 onChange={(e) => toggleSelectAll(e.target.checked)}
               />
-              <button
-                type="button"
-                className="mail-icon-btn"
-                onClick={rafraîchirImap}
-                disabled={imapLoading}
-                title="Recharger les mails depuis le serveur"
-              >
-                <FiRefreshCw size={15} className={imapLoading ? "mail-spin" : ""} />
-              </button>
-              <button
-                type="button"
-                className={`mail-icon-btn ${filtre === "non_lus" ? "mail-icon-btn-active" : ""}`}
-                onClick={() => setFiltre(filtre === "non_lus" ? "" : "non_lus")}
-                title="Afficher uniquement les non lus"
-              >
-                <FiFilter size={15} />
-              </button>
-              <select
-                className="mail-sort-select"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                title="Trier"
-              >
-                <option value="date">Date</option>
-                <option value="sujet">Sujet</option>
-                <option value="expediteur">Expéditeur</option>
-              </select>
-              <button
-                type="button"
-                className="mail-icon-btn"
-                onClick={() => setSortDir(sortDir === "asc" ? "desc" : "asc")}
-                title="Inverser l'ordre de tri"
-              >
-                {sortDir === "asc" ? "↑" : "↓"}
-              </button>
               <span className="mail-count">
                 {selectedIds.size > 0
                   ? `${selectedIds.size} sélectionné${selectedIds.size > 1 ? "s" : ""}`
                   : `${mailsDisplay.length} mail${mailsDisplay.length > 1 ? "s" : ""}`}
               </span>
+              <label className="mail-filter-unread">
+                <input
+                  type="checkbox"
+                  checked={filtre === "non_lus"}
+                  onChange={(e) => setFiltre(e.target.checked ? "non_lus" : "")}
+                />
+                Non lus uniquement
+              </label>
               {loading && rechercheAppliquee.trim() !== "" && (
-                <span className="mail-success">Recherche en cours…</span>
+                <span className="mail-count">Recherche en cours…</span>
               )}
               {sendSuccess && <span className="mail-success">{sendSuccess}</span>}
               {sendError && <span className="mail-error">{sendError}</span>}
-              {imapSyncing && <span className="mail-success">Synchro…</span>}
-
-              {/* Pagination + compte IMAP regroupés à droite, en contrôles
-                  minuscules (options secondaires) */}
-              <div className="mail-toolbar-right">
-                <select
-                  className="mail-sort-select"
-                  value={imapAccount}
-                  onChange={() => setImapAccount(imapAccount === 1 ? 2 : 1)}
-                  disabled={imapLoading}
-                  title="Compte de réception"
-                >
-                  <option value={1}>Compte 1</option>
-                  <option value={2}>Compte 2</option>
-                </select>
+              {imapSyncing && <span className="mail-count">Synchronisation…</span>}
+              <div className="mail-toolbar-group">
                 <button
                   type="button"
-                  className="mail-icon-btn"
+                  className="btn btn-outline mail-btn-sm"
+                  onClick={rafraîchirImap}
+                  disabled={imapLoading}
+                  title="Recharger les mails depuis le serveur IMAP"
+                >
+                  {imapLoading ? "Actualisation…" : "⟳ Actualiser"}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline mail-btn-sm"
+                  onClick={() => setImapAccount(imapAccount === 1 ? 2 : 1)}
+                  disabled={imapLoading}
+                  title={`Basculer vers le compte ${imapAccount === 1 ? 2 : 1}`}
+                >
+                  <FiMail size={16} />
+                  Compte {imapAccount}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline mail-btn-sm"
                   onClick={() => setImapCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={imapLoading || imapCurrentPage <= 1}
-                  title="Page précédente"
+                  aria-label="Page précédente"
                 >
-                  <FiChevronLeft size={15} />
+                  ←
                 </button>
-                <span className="mail-page-label">{imapCurrentPage}</span>
+                <span className="mail-count">
+                  Page {imapCurrentPage}
+                </span>
                 <button
                   type="button"
-                  className="mail-icon-btn"
+                  className="btn btn-outline mail-btn-sm"
                   onClick={() => setImapCurrentPage((p) => p + 1)}
-                  disabled={imapLoading || (imapMails.length > 0 && imapMails.length < MAILS_PAR_PAGE)}
-                  title="Page suivante"
+                  disabled={
+                    imapLoading ||
+                    (imapMails.length > 0 && imapMails.length < MAILS_PAR_PAGE)
+                  }
+                  aria-label="Page suivante"
                 >
-                  <FiChevronRight size={15} />
+                  →
                 </button>
               </div>
             </div>
@@ -1266,33 +1253,33 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
             {selectedIds.size > 0 && (
               <div className="mail-bulk-actions">
                 <span className="mail-bulk-label">{selectedIds.size} sélectionné{selectedIds.size > 1 ? "s" : ""}</span>
-                <button type="button" className="mail-bulk-btn" onClick={() => applyBulkAction("marquerLu")}>
-                  Marquer lu
+                <button type="button" className="btn btn-outline mail-btn-sm" onClick={() => applyBulkAction("marquerLu")}>
+                  Marquer comme lu
                 </button>
-                <button type="button" className="mail-bulk-btn" onClick={() => applyBulkAction("marquerNonLu")}>
-                  Non lu
+                <button type="button" className="btn btn-outline mail-btn-sm" onClick={() => applyBulkAction("marquerNonLu")}>
+                  Marquer comme non lu
                 </button>
-                <button type="button" className="mail-bulk-btn" onClick={() => applyBulkAction("marquerFavori")}>
-                  Favori
-                </button>
-                <button type="button" className="mail-bulk-btn mail-bulk-btn-danger" onClick={() => applyBulkAction("supprimer")}>
+                <button type="button" className="btn btn-outline mail-btn-sm mail-btn-delete" onClick={() => applyBulkAction("supprimer")}>
                   Supprimer
                 </button>
-                <button type="button" className="mail-bulk-btn mail-bulk-btn-ghost" onClick={() => setSelectedIds(new Set())}>
-                  Annuler
+                <button type="button" className="btn btn-outline mail-btn-sm" onClick={() => applyBulkAction("marquerFavori")}>
+                  Marquer comme favori
+                </button>
+                <button type="button" className="btn btn-outline mail-btn-sm" onClick={() => setSelectedIds(new Set())}>
+                  Annuler la sélection
                 </button>
               </div>
             )}
 
-            {(loading && !resp) || (error && <p className="mail-error">{error}</p>)}
+            {(loading && !resp) || (error && <p className="mail-error" style={{ margin: 16 }}>{error}</p>)}
             {imapError && folder === "inbox" && (
-              <div className="mail-error" style={{ padding: 16, textAlign: "center" }}>
+              <div className="mail-error" style={{ margin: 16, borderRadius: 10 }}>
                 {imapError}
                 <button
                   type="button"
                   className="btn btn-outline mail-btn-sm"
                   onClick={rafraîchirImap}
-                  style={{ marginLeft: 8 }}
+                  style={{ marginLeft: 12 }}
                 >
                   Réessayer
                 </button>
@@ -1308,71 +1295,101 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
             )}
 
             {!loading && mailsDisplay.length > 0 && (
-              <div className="mail-list" role="list">
-                {mailsDisplay.map((m) => (
-                  <div
-                    key={m.id}
-                    role="listitem"
-                    className={`mail-item ${!m.lu ? "mail-item-unread" : ""} ${selectedIds.has(m.id) ? "mail-item-selected" : ""} ${selectedMailId === m.id ? "mail-item-open" : ""}`}
-                    onClick={(e) => ouvrir(m.id, e)}
-                  >
-                    <div className="mail-item-check" onClick={(e) => e.stopPropagation()}>
-                      <input
-                        type="checkbox"
-                        aria-label={`Sélectionner : ${m.sujet}`}
-                        checked={isSelected(m.id)}
-                        onChange={(e) => toggleSelect(m.id, e)}
-                      />
-                    </div>
-                    <div className="mail-item-star" aria-hidden="true">☆</div>
-                    <div className="mail-item-sender" title={m.expediteur}>
-                      {m.expediteur}
-                    </div>
-                    <div className="mail-item-center">
-                      <span className="mail-item-subject">{m.sujet}</span>
-                      {m.categorie && (
-                        <span
-                          className="mail-item-category"
-                          style={{ backgroundColor: m.categorie_couleur || "#6b7280" }}
-                        >
-                          {m.categorie}
-                        </span>
-                      )}
-                      {m.statut && (
-                        <span
-                          className={`mail-item-status mail-item-status-${m.statut}`}
-                          title={m.statut === "envoye" ? "Envoyé" : m.statut === "echec" ? "Échec" : "En attente"}
-                        >
-                          {m.statut === "envoye" ? "✓" : m.statut === "echec" ? "✗" : "⏳"}
-                        </span>
-                      )}
-                      <span className="mail-item-snippet">
-                        {previewExpandedId === m.id
-                          ? m.corps_texte ?? ""
-                          : m.corps_texte
-                            ? `— ${m.corps_texte.slice(0, 90)}`
-                            : ""}
-                      </span>
-                      {m.corps_texte && previewExpandedId !== m.id && (
-                        <button
-                          type="button"
-                          className="mail-item-expand"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setPreviewExpandedId(m.id);
-                          }}
-                          title="Aperçu du contenu"
-                        >
-                          …
-                        </button>
-                      )}
-                    </div>
-                    <div className="mail-item-date" title={fmtDate(m.recu_le, locale)}>
-                      {fmtDate(m.recu_le, locale)}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <table className="mail-table">
+                <thead>
+                  <tr>
+                    <th className="mail-th-checkbox">
+                      <input type="checkbox" checked={selectedIds.size > 0 && selectedIds.size === mailsDisplay.length} onChange={(e) => toggleSelectAll(e.target.checked)} />
+                    </th>
+                    <th className="mail-th-star">★</th>
+                    <th className="mail-th-from" onClick={() => { setSortBy("expediteur"); setSortDir(sortBy === "expediteur" && sortDir === "asc" ? "desc" : "asc"); }}>
+                      De
+                    </th>
+                    <th className="mail-th-subject" onClick={() => { setSortBy("sujet"); setSortDir(sortBy === "sujet" && sortDir === "asc" ? "desc" : "asc"); }}>
+                      Sujet
+                    </th>
+                    <th className="mail-th-preview">Contenu</th>
+                    <th className="mail-th-date" onClick={() => { setSortBy("date"); setSortDir(sortBy === "date" && sortDir === "asc" ? "desc" : "asc"); }}>
+                      Heure
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {mailsDisplay.map((m) => (
+                    <tr
+                      key={m.id}
+                      className={`mail-row ${!m.lu ? "mail-unread" : ""} ${selectedIds.has(m.id) ? "mail-selected" : ""} ${selectedMailId === m.id ? "mail-open" : ""} ${draggedMailId === m.id ? "mail-dragging" : ""}`}
+                      draggable={true}
+                      onDragStart={(e) => {
+                        setDraggedMailId(m.id);
+                        if (e.dataTransfer) {
+                          e.dataTransfer.setData("text/plain", String(m.id));
+                          e.dataTransfer.effectAllowed = "move";
+                        }
+                      }}
+                      onDragEnd={() => setDraggedMailId(null)}
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const droppedId = e.dataTransfer?.getData("text/plain");
+                        if (droppedId && Number(droppedId) !== m.id) {
+                          // Réordonner : déplacer droppedId avant m.id (simplification : on marque juste comme lu)
+                          // Pour l'instant, le drop sur une ligne marque le mail comme lu
+                          void adminMarquerMailLu(Number(droppedId));
+                        }
+                        setDraggedMailId(null);
+                      }}
+                      onClick={(e) => ouvrir(m.id, e)}
+                    >
+                      <td className="mail-td-checkbox">
+                        <input type="checkbox" checked={isSelected(m.id)} onChange={(e) => toggleSelect(m.id, e)} />
+                      </td>
+                      <td className="mail-td-star">☆</td>
+                      <td className="mail-td-from">
+                        <div className="mail-from-wrap">
+                          <span className="mail-avatar" aria-hidden="true">
+                            {(m.expediteur || "?").replace(/[^a-zA-Z]/g, "").slice(0, 2).toUpperCase() || "?"}
+                          </span>
+                          <span className="mail-from-name">{m.expediteur}</span>
+                        </div>
+                      </td>
+                      <td className="mail-td-subject">
+                        <div className="mail-subject-wrap">
+                          <span className="mail-subject-text">{m.sujet}</span>
+                          {m.categorie ? (
+                            <span
+                              className="mail-badge-category"
+                              style={{ backgroundColor: m.categorie_couleur || '#6b7280' }}
+                            >
+                              {m.categorie}
+                            </span>
+                          ) : null}
+                        </div>
+                      </td>
+                      <td className="mail-td-status">
+                        {m.statut && (
+                          <span
+                            className={`mail-badge mail-badge-${m.statut}`}
+                          title={m.statut === 'envoye' ? 'Envoyé' : m.statut === 'echec' ? 'Échec' : 'En attente'}
+                          >
+                            {m.statut === 'envoye' ? '✓' : m.statut === 'echec' ? '✗' : '⏳'}
+                          </span>
+                        )}
+                      </td>
+                      <td className="mail-td-preview">
+                        {previewExpandedId === m.id ? (
+                          <>{m.corps_texte ?? ""}</>
+                        ) : m.corps_texte ? (
+                          m.corps_texte.slice(0, 90)
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                      <td className="mail-td-date">{fmtDate(m.recu_le, locale)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             )}
 
             {resp && resp.meta && resp.meta.derniere_page > 1 && (
@@ -1409,23 +1426,8 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                     ← Retour
                   </button>
                 </div>
-                <div
-                  className="mail-detail-body"
-                  style={{ padding: 40, textAlign: "center" }}
-                >
-                  <p className="mail-error">{detailError}</p>
-                  <p style={{ marginTop: 12 }}>
-                    <button
-                      type="button"
-                      className="btn btn-outline"
-                      onClick={() => {
-                        setDetailError(null);
-                        setView("liste");
-                      }}
-                    >
-                      Retour à la liste
-                    </button>
-                  </p>
+                <div className="mail-detail-body">
+                  <p className="mail-error" style={{ justifyContent: "center" }}>{detailError}</p>
                 </div>
               </div>
             )}
@@ -1457,7 +1459,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
               </button>
               <button
                 type="button"
-                className="btn btn-outline"
+                className="btn btn-primary"
                 onClick={() => ouvrirReponse(detail.id, detail.sujet)}
                 disabled={busy || replyingTo !== null}
               >
@@ -1503,11 +1505,13 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
             <div className="mail-detail-body">
               {detail.pieces_jointes && detail.pieces_jointes.length > 0 && (
                 <div className="mail-attachments">
-                  <strong>Pièces jointes:</strong>
+                  <strong>Pièces jointes :</strong>
                   <ul>
                     {detail.pieces_jointes.map((pj, i) => (
                       <li key={`${pj.nom}-${i}`}>
-                        {pj.nom} ({pj.type || "—"}, {fmtTaille(pj.taille)})
+                        <span className="mail-attach-icon" aria-hidden="true">📎</span>
+                        <span className="mail-attach-name">{pj.nom}</span>
+                        <span className="mail-attach-meta">{pj.type || "—"}{pj.taille ? ` · ${fmtTaille(pj.taille)}` : ""}</span>
                         {pj.url ? (
                           <button
                             type="button"
@@ -1571,10 +1575,9 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                 </button>
                 <button
                   type="submit"
-                  className={"btn btn-primary" + (busy ? " is-loading" : "")}
+                  className="btn btn-primary"
                   disabled={busy || !replyDraft.sujet || !replyDraft.corps}
                 >
-                  {busy && <span className="btn-spinner" />}
                   {busy ? "Envoi en cours..." : "Envoyer la réponse"}
                 </button>
               </div>
@@ -1641,116 +1644,105 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
         {/* ============== VUE : NOUVEAU MAIL ============== */}
         {view === "nouveau" && (
           <section className="mail-compose-section">
-            <div className="mail-compose-card">
-              <div className="mail-compose-header">
-                <button type="button" className="mail-icon-btn" onClick={annulerNouveau} title="Retour">
-                  ←
-                </button>
-                <h1 className="mail-compose-title">Nouveau message</h1>
+            <div className="mail-compose-header">
+              <button type="button" className="btn btn-outline mail-btn-back" onClick={annulerNouveau} title="Retour">
+                ←
+              </button>
+              <h1 className="mail-compose-title">Nouveau message</h1>
+            </div>
+            {sendError && <p className="mail-error">{sendError}</p>}
+            {sendSuccess && <p className="mail-success">{sendSuccess}</p>}
+            <form onSubmit={(e) => { e.preventDefault(); envoyerMail(); }}>
+              <div className="mail-compose-field">
+                <label>Destinataire</label>
+                <div className="mail-compose-mode" role="group" aria-label="Mode d'adressage">
+                  <button
+                    type="button"
+                    className={`mail-mode-pill ${destMode === "manuel" ? "mail-mode-pill-active" : ""}`}
+                    onClick={() => setDestMode("manuel")}
+                  >
+                    Adresse e-mail
+                  </button>
+                  <button
+                    type="button"
+                    className={`mail-mode-pill ${destMode === "segment" ? "mail-mode-pill-active" : ""}`}
+                    onClick={() => setDestMode("segment")}
+                  >
+                    Segment de clients
+                  </button>
+                </div>
+                {destMode === "manuel" ? (
+                  <input
+                    type="email"
+                    className="mail-compose-input"
+                    value={formDest}
+                    onChange={(e) => setFormDest(e.target.value)}
+                    placeholder="destinataire@exemple.com"
+                    required
+                  />
+                ) : (
+                  <select
+                    className="mail-compose-input"
+                    value={segmentChoisi}
+                    onChange={(e) => setSegmentChoisi(e.target.value)}
+                    required
+                  >
+                    <option value="" disabled>
+                      Choisir le public cible…
+                    </option>
+                    {segments.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.label} ({s.count})
+                      </option>
+                    ))}
+                  </select>
+                )}
                 {provider && (
-                  <span className="mail-compose-provider" title={`Envoi via ${provider.driver}`}>
-                    via {provider.driver === "resend" ? "Resend" : "Private Email"}
+                  <span className="mail-compose-provider" title={`Envoi via ${provider.driver} — ${provider.from}`}>
+                    Envoi via {provider.driver === "resend" ? "Resend" : "Private Email"}
                   </span>
                 )}
               </div>
-              {sendError && <p className="mail-compose-alert mail-compose-alert-error">{sendError}</p>}
-              {sendSuccess && <p className="mail-compose-alert mail-compose-alert-ok">{sendSuccess}</p>}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  envoyerMail();
-                }}
-              >
-                {/* Adressage : manuel ou segment de ciblage */}
-                <div className="mail-compose-row">
-                  <label className="mail-compose-row-label">À</label>
-                  <div className="mail-compose-row-body">
-                    <div className="mail-compose-mode">
-                      <button
-                        type="button"
-                        className={`mail-mode-pill ${destMode === "manuel" ? "mail-mode-pill-active" : ""}`}
-                        onClick={() => setDestMode("manuel")}
-                      >
-                        Adresse e-mail
-                      </button>
-                      <button
-                        type="button"
-                        className={`mail-mode-pill ${destMode === "segment" ? "mail-mode-pill-active" : ""}`}
-                        onClick={() => setDestMode("segment")}
-                      >
-                        Segment de clients
-                      </button>
-                    </div>
-                    {destMode === "manuel" ? (
-                      <input
-                        type="email"
-                        dir="ltr"
-                        className="mail-compose-input"
-                        value={formDest}
-                        onChange={(e) => setFormDest(e.target.value)}
-                        placeholder="destinataire@exemple.com"
-                        required
-                      />
-                    ) : (
-                      <select
-                        className="mail-compose-input mail-compose-select"
-                        value={segmentChoisi}
-                        onChange={(e) => setSegmentChoisi(e.target.value)}
-                        required
-                      >
-                        <option value="" disabled>
-                          Choisir le public cible…
-                        </option>
-                        {segments.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.label} ({s.count})
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                  </div>
-                </div>
-                <div className="mail-compose-row">
-                  <label className="mail-compose-row-label">Copie</label>
-                  <input
-                    type="text"
-                    dir="ltr"
-                    className="mail-compose-input mail-compose-input-plain"
-                    value={formCopie.join(", ")}
-                    onChange={(e) => {
-                      const emails = e.target.value
-                        .split(",")
-                        .map((s) => s.trim())
-                        .filter(Boolean);
-                      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                      setFormCopie(emails.filter((email) => emailRegex.test(email) || email === ""));
-                    }}
-                    placeholder="copie@exemple.com, copie2@exemple.com"
-                  />
-                </div>
-                <div className="mail-compose-row">
-                  <label className="mail-compose-row-label">Objet</label>
-                  <input
-                    type="text"
-                    dir="ltr"
-                    className="mail-compose-input mail-compose-input-plain"
-                    value={formSujet}
-                    onChange={(e) => setFormSujet(e.target.value)}
-                    placeholder="Objet du message"
-                    required
-                  />
-                </div>
-                <div className="mail-compose-editor-zone" dir="ltr">
-                  <RichTextEditor
-                    value={formTexte}
-                    onChange={(html) => setFormTexte(html)}
-                    className="mail-compose-input"
-                  />
-                </div>
-                <div className="mail-compose-attach">
+              <div className="mail-compose-field">
+                <label>Copie (CC)</label>
+                <input
+                  type="text"
+                  className="mail-compose-input"
+                  value={formCopie.join(", ")}
+                  onChange={(e) => {
+                    const emails = e.target.value
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean);
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    setFormCopie(emails.filter((email) => emailRegex.test(email) || email === ""));
+                  }}
+                  placeholder=""
+                />
+              </div>
+              <div className="mail-compose-field">
+                <label>Sujet</label>
+                <input
+                  type="text"
+                  className="mail-compose-input"
+                  value={formSujet}
+                  onChange={(e) => setFormSujet(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="mail-compose-field mail-compose-body-field">
+                <label className="mail-compose-label-with-pin">
+                  Corps du message
+                </label>
+                <RichTextEditor
+                  value={formTexte}
+                  onChange={(html) => setFormTexte(html)}
+                  className="mail-compose-input"
+                />
+                <div className="mail-attach-area">
                   <button
                     type="button"
-                    className="mail-attach-btn"
+                    className="btn btn-outline mail-btn-sm"
                     onClick={() => document.getElementById("attach-files")?.click()}
                   >
                     📎 Joindre des fichiers
@@ -1773,11 +1765,10 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                           {f.name} ({fmtTaille(f.size)})
                           <button
                             type="button"
-                            className="mail-attached-remove"
+                            className="btn btn-outline mail-btn-sm"
                             onClick={() =>
                               setFormPiecesJointes(formPiecesJointes.filter((_, j) => j !== i))
                             }
-                            title="Retirer la pièce jointe"
                           >
                             ✕
                           </button>
@@ -1786,40 +1777,34 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                     </div>
                   )}
                 </div>
-                <div className="mail-compose-actions">
-                  {characterCount > 0 && (
-                    <span className="mail-compose-counter">
-                      {characterCount} caractère{characterCount > 1 ? "s" : ""}
-                    </span>
-                  )}
-                  <button type="button" className="mail-compose-action-btn" onClick={annulerNouveau}>
-                    Annuler
-                  </button>
-                  <button type="button" className="mail-compose-action-btn mail-compose-action-danger" onClick={clearDraft}>
-                    Vider le brouillon
-                  </button>
-                  <button
-                    type="submit"
-                    className={"btn btn-primary mail-btn-send" + (busy ? " is-loading" : "")}
-                    disabled={
-                      busy ||
-                      !formSujet ||
-                      !formTexte ||
-                      (destMode === "manuel" ? !formDest : !segmentChoisi)
-                    }
-                    style={busy ? { opacity: 0.6 } : undefined}
-                  >
-                    {busy && <span className="btn-spinner" />}
-                    {busy ? "Envoi en cours…" : "Envoyer"}
-                  </button>
-                </div>
-              </form>
-            </div>
+              </div>
+              <div className="mail-compose-actions">
+                {characterCount > 0 && (
+                  <span className="mail-compose-counter">
+                    {characterCount} caractère{characterCount > 1 ? "s" : ""}
+                  </span>
+                )}
+                <button type="button" className="btn btn-outline mail-btn-cancel" onClick={annulerNouveau}>
+                  Annuler
+                </button>
+                <button type="button" className="btn btn-outline mail-btn-delete" onClick={clearDraft}>
+                  SUPPRIMER
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary mail-btn-send"
+                  disabled={busy || !formSujet || !formTexte || (destMode === "manuel" ? !formDest : !segmentChoisi)}
+                >
+                  {busy ? "Envoi en cours…" : "Envoyer"}
+                </button>
+              </div>
+            </form>
           </section>
         )}
 
         {detailLoading && <p className="mail-loading">Chargement…</p>}
       </main>
     </div>
+    </>
   );
 }

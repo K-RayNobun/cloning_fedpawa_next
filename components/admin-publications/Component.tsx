@@ -1,9 +1,12 @@
 // ==========================================================
-// FEDPAWA — Admin Publications (Phase 1) : écran admin minimal.
-// Liste (tous statuts, filtre), création/édition (titre, chapeau,
-// contenu, type, programmation publie_le), upload médias
+// FEDPAWA — Admin Publications (refonte design 2026-12).
+// Liste (tous statuts, filtre, recherche), création/édition
+// (titre, chapeau, contenu HTML via éditeur riche stylé, type,
+// programmation publie_le), upload médias
 // (POST multipart /admin/publications/{id}/medias), publier /
-// dépublier / supprimer. Contrat API §3. Rôle admin requis (Guarded).
+// dépublier / supprimer. Contrat API §3. Rôle admin requis
+// (Guarded). Design : styles/admin-ui.css (.apub-*, tokens du
+// site — sombre ET mode jour).
 // ==========================================================
 
 "use client";
@@ -24,7 +27,6 @@ import {
   PUBLICATIONS_PAR_PAGE,
   type AdminPublication,
   type PublicationMedia,
-  type PublicationPayload,
   type PublicationStatut,
   type PublicationType,
   type PublicationsPage,
@@ -105,6 +107,46 @@ const EMPTY_FORM: FormState = {
   publie_le: "",
 };
 
+/** Toolbar de l'éditeur HTML : gras, italique, lien, listes. */
+function EditorToolbar() {
+  const cmd = (e: React.MouseEvent, command: string, arg?: string) => {
+    e.preventDefault();
+    document.execCommand(command, false, arg);
+  };
+  return (
+    <div className="apub-editor-toolbar" role="toolbar" aria-label="Mise en forme du contenu">
+      <button type="button" onMouseDown={(e) => cmd(e, "bold")} title="Gras">
+        <strong>B</strong>
+      </button>
+      <button type="button" onMouseDown={(e) => cmd(e, "italic")} title="Italique">
+        <em>I</em>
+      </button>
+      <button type="button" onMouseDown={(e) => cmd(e, "underline")} title="Souligné">
+        <u>U</u>
+      </button>
+      <button
+        type="button"
+        onMouseDown={(e) => {
+          const url = window.prompt("URL du lien :");
+          if (url && url !== "https://") document.execCommand("createLink", false, url);
+        }}
+        title="Lien"
+      >
+        🔗
+      </button>
+      <button type="button" onMouseDown={(e) => cmd(e, "insertUnorderedList")} title="Liste à puces">
+        •≡
+      </button>
+      <button type="button" onMouseDown={(e) => cmd(e, "insertOrderedList")} title="Liste numérotée">
+        1≡
+      </button>
+      <button type="button" onMouseDown={(e) => cmd(e, "removeFormat")} title="Effacer la mise en forme">
+        ✕
+      </button>
+    </div>
+  );
+}
+
 export default function AdminPublications({
   locale = "fr",
 }: AdminPublicationsProps) {
@@ -119,8 +161,6 @@ export default function AdminPublications({
   const [recherche, setRecherche] = useState("");
   const [editing, setEditing] = useState<AdminPublication | null | "new">(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
-  /** publie_le tel que lu à l'ouverture — permet de n'envoyer la date QUE si l'admin la modifie. */
-  const [publieLeInitial, setPublieLeInitial] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [uploadFile, setUploadFile] = useState<File | null>(null);
@@ -138,6 +178,13 @@ export default function AdminPublications({
     load();
   }, [load]);
 
+  // Contexte back-office : on retire le chrome marketing (FAB WhatsApp,
+  // footer vitrine) tant que la page admin est affichée.
+  useEffect(() => {
+    document.body.classList.add("admin-page");
+    return () => document.body.classList.remove("admin-page");
+  }, []);
+
   const startNew = () => {
     setEditing("new");
     setForm(EMPTY_FORM);
@@ -147,15 +194,13 @@ export default function AdminPublications({
 
   const startEdit = (pub: AdminPublication) => {
     setEditing(pub);
-    const local = toLocalInput(pub.publie_le);
     setForm({
       titre: pub.titre ?? "",
       chapeau: pub.chapeau ?? "",
       contenu: pub.contenu ?? "",
       type: pub.type,
-      publie_le: local,
+      publie_le: toLocalInput(pub.publie_le),
     });
-    setPublieLeInitial(local);
     setMessage("");
     setUploadFile(null);
   };
@@ -166,21 +211,14 @@ export default function AdminPublications({
     if (!editing) return;
     setBusy(true);
     setMessage("");
-    // CORRECTIF (mandat 2026-12) : éditer une publication DÉJÀ PUBLIÉE
-    // (correction de faute, changement d'image) ne doit PAS re-déclencher la
-    // validation « date future ». On n'envoie publie_le QUE si l'admin a
-    // réellement modifié la date de programmation ; sinon le statut et la
-    // date existants sont conservés côté serveur.
-    const dateModifiee = form.publie_le !== publieLeInitial;
-    const payload: PublicationPayload = {
+    const payload = {
       titre: form.titre,
       chapeau: form.chapeau || null,
       contenu: form.contenu || null,
       type: form.type,
+      // programme : publie_le futur → statut "programme" côté API.
+      publie_le: toISO(form.publie_le),
     };
-    if (dateModifiee) {
-      payload.publie_le = toISO(form.publie_le);
-    }
     const req =
       editing === "new"
         ? adminCreatePublication(payload)
@@ -310,15 +348,6 @@ export default function AdminPublications({
               />
             </label>
             <label>
-              <span>{t.fieldChapeau}</span>
-              <input
-                type="text"
-                maxLength={300}
-                value={form.chapeau}
-                onChange={(e) => setForm({ ...form, chapeau: e.target.value })}
-              />
-            </label>
-            <label>
               <span>{t.fieldType}</span>
               <select
                 value={form.type}
@@ -334,6 +363,15 @@ export default function AdminPublications({
               </select>
             </label>
             <label>
+              <span>{t.fieldChapeau}</span>
+              <input
+                type="text"
+                maxLength={300}
+                value={form.chapeau}
+                onChange={(e) => setForm({ ...form, chapeau: e.target.value })}
+              />
+            </label>
+            <label>
               <span>{t.fieldPublieLe}</span>
               <input
                 type="datetime-local"
@@ -345,48 +383,22 @@ export default function AdminPublications({
             </label>
             <label className="apub-wide">
               <span>{t.fieldContenu}</span>
-              <div dir="ltr" style={{ border: "1px solid var(--color-border)", borderRadius: 8, minHeight: 200, display: "flex", alignItems: "stretch", overflow: "hidden", background: "var(--color-bg-main)" }}>
-                <div style={{ padding: 6, borderRight: "1px solid var(--color-border)", display: "flex", flexWrap: "wrap", gap: 4, maxWidth: 120, alignSelf: "flex-start" }}>
-                  {[
-                    { cmd: "bold", label: "B", titre: "Gras", poids: 700 },
-                    { cmd: "italic", label: "I", titre: "Italique", poids: 400, style: "italic" },
-                    { cmd: "underline", label: "U", titre: "Souligné", poids: 400, deco: "underline" },
-                    { cmd: "insertUnorderedList", label: "• Liste", titre: "Liste à puces" },
-                    { cmd: "insertOrderedList", label: "1. Liste", titre: "Liste numérotée" },
-                  ].map((btn) => (
-                    <button
-                      key={btn.cmd}
-                      type="button"
-                      onClick={() => document.execCommand(btn.cmd, false, undefined)}
-                      title={btn.titre}
-                      style={{ padding: "4px 8px", border: "1px solid var(--color-border)", borderRadius: 4, background: "var(--color-bg-main)", cursor: "pointer", fontSize: "0.78rem", fontWeight: btn.poids as never, fontStyle: (btn.style as never) ?? "normal", textDecoration: (btn.deco as never) ?? "none" }}
-                    >
-                      {btn.label}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const url = window.prompt("Lien URL :", "https://");
-                      if (url && url !== "https://") document.execCommand("createLink", false, url);
-                    }}
-                    title="Lien"
-                    style={{ padding: "4px 8px", border: "1px solid var(--color-border)", borderRadius: 4, background: "var(--color-bg-main)", cursor: "pointer", fontSize: "0.78rem" }}
-                  >
-                    🔗
-                  </button>
-                </div>
+              <div className="apub-editor">
+                <EditorToolbar />
                 <div
+                  className="apub-editor-body"
                   contentEditable
-                  dir="ltr"
-                  style={{ flex: 1, padding: 12, outline: "none", fontFamily: "inherit", fontSize: "0.9rem", lineHeight: 1.6, textAlign: "left" }}
+                  suppressContentEditableWarning
                   data-placeholder="Rédigez le contenu de la publication…"
                   dangerouslySetInnerHTML={{ __html: form.contenu ?? "" }}
-                  onInput={(e) => setForm({ ...form, contenu: (e.target as HTMLDivElement).innerHTML })}
+                  onInput={(e) =>
+                    setForm({ ...form, contenu: (e.target as HTMLDivElement).innerHTML })
+                  }
                 />
               </div>
-              <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginTop: 4 }}>
-                Éditeur riche — le contenu HTML est conservé tel quel.
+              <p className="apub-hint">
+                Éditeur riche — le HTML (gras, italique, liens, listes) est
+                conservé et rendu tel quel sur la page publique.
               </p>
             </label>
           </div>
@@ -446,20 +458,20 @@ export default function AdminPublications({
           <div className="apub-actions">
             <button
               type="button"
-              className={"btn btn-primary" + (busy ? " is-loading" : "")}
-              onClick={save}
-              disabled={busy || !form.titre}
-            >
-              {busy && <span className="btn-spinner" />}
-              {busy ? t.saving : editing === "new" ? t.create : t.save}
-            </button>
-            <button
-              type="button"
               className="btn btn-outline"
               onClick={closeForm}
               disabled={busy}
             >
               {t.cancel}
+            </button>
+            <button
+              type="button"
+              className={"btn btn-primary" + (busy ? " is-loading" : "")}
+              onClick={save}
+              disabled={busy || !form.titre}
+            >
+              {busy && <span className="btn-spinner" aria-hidden="true" />}
+              {busy ? t.saving : editing === "new" ? t.create : t.save}
             </button>
           </div>
         </section>
@@ -484,101 +496,96 @@ export default function AdminPublications({
               ))}
             </select>
           </label>
-          <label>
+          <div className="apub-search-wrap">
+            <span className="apub-search-icon" aria-hidden="true">⌕</span>
             <input
               type="search"
+              className="apub-search"
               placeholder={t.searchPlaceholder ?? "Rechercher…"}
               value={recherche}
               onChange={(e) => setRecherche(e.target.value)}
             />
-          </label>
+          </div>
         </div>
 
-        {loading && !resp && <p>{t.loading}</p>}
-        {error && <p className="apub-message">{error}</p>}
-        {!loading && resp && resp.data.length === 0 && <p>{t.empty}</p>}
+        {loading && !resp && <p className="apub-loading">{t.loading}</p>}
+        {error && (
+          <p className="apub-message" role="alert">
+            {error}
+          </p>
+        )}
+        {!loading && !error && resp && resp.data.length === 0 && (
+          <p className="apub-empty">{t.empty}</p>
+        )}
 
         {resp && resp.data.length > 0 && (
-          // Wrapper overflow-x (audit #34) : le tableau 6 colonnes défile
-          // horizontalement sur mobile au lieu d'écraser la page.
-          <div className="db-table-wrap">
-          <table className="apub-table">
-            <thead>
-              <tr>
-                <th>{t.colTitre}</th>
-                <th>{t.colType}</th>
-                <th>{t.colStatut}</th>
-                <th>{t.colDate}</th>
-                <th>{t.vues}</th>
-                <th>{t.colActions}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {resp.data.map((pub) => (
-                <tr key={pub.id}>
-                  <td>{pub.titre}</td>
-                  <td>{t[`type_${pub.type}`] ?? pub.type}</td>
-                  <td>
-                    <span className={`badge badge-${statutVariant(pub.statut)}`}>
-                      {t[`statut_${pub.statut}`] ?? pub.statut}
-                    </span>
-                  </td>
-                  <td>{fmtDate(pub.publie_le ?? pub.created_at, locale)}</td>
-                  <td>{pub.vues ?? 0}</td>
-                  <td className="apub-row-actions">
-                    <button
-                      type="button"
-                      className="btn btn-outline apub-btn-sm"
-                      onClick={() => startEdit(pub)}
-                    >
-                      {t.edit}
-                    </button>
-                    {pub.statut === "publie" && (
-                      <Link
-                        href={`${routes.publications}?publication=${pub.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn btn-outline apub-btn-sm"
-                        title="Voir la publication sur le site"
-                      >
-                        ↗
-                      </Link>
-                    )}
-                    {pub.statut !== "publie" && (
-                      <button
-                        type="button"
-                        className={"btn btn-primary apub-btn-sm" + (busy ? " is-loading" : "")}
-                        onClick={() => onPublier(pub.id)}
-                        disabled={busy}
-                      >
-                        {busy && <span className="btn-spinner" />}
-                        {t.publier}
-                      </button>
-                    )}
-                    {pub.statut === "publie" && (
-                      <button
-                        type="button"
-                        className={"btn btn-outline apub-btn-sm" + (busy ? " is-loading" : "")}
-                        onClick={() => onDepublier(pub.id)}
-                        disabled={busy}
-                      >
-                        {busy && <span className="btn-spinner" />}
-                        {t.depublier}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      className="btn btn-outline apub-btn-sm apub-danger"
-                      onClick={() => onSupprimer(pub.id)}
-                      disabled={busy}
-                    >
-                      {t.supprimer}
-                    </button>
-                  </td>
+          <div className="table-responsive">
+            <table className="apub-table">
+              <thead>
+                <tr>
+                  <th>{t.colTitre}</th>
+                  <th>{t.colType}</th>
+                  <th>{t.colStatut}</th>
+                  <th>{t.colDate}</th>
+                  <th>{t.vues}</th>
+                  <th>{t.colActions}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {resp.data.map((pub) => (
+                  <tr key={pub.id}>
+                    <td>{pub.titre}</td>
+                    <td>{t[`type_${pub.type}`] ?? pub.type}</td>
+                    <td>
+                      <span className={`badge badge-${statutVariant(pub.statut)}`}>
+                        {t[`statut_${pub.statut}`] ?? pub.statut}
+                      </span>
+                    </td>
+                    <td>{fmtDate(pub.publie_le ?? pub.created_at, locale)}</td>
+                    <td>{pub.vues ?? 0}</td>
+                    <td className="apub-row-actions">
+                      <button
+                        type="button"
+                        className="btn btn-outline apub-btn-sm"
+                        onClick={() => startEdit(pub)}
+                      >
+                        {t.edit}
+                      </button>
+                      {pub.statut !== "publie" && (
+                        <button
+                          type="button"
+                          className={"btn btn-primary apub-btn-sm" + (busy ? " is-loading" : "")}
+                          onClick={() => onPublier(pub.id)}
+                          disabled={busy}
+                        >
+                          {busy && <span className="btn-spinner" aria-hidden="true" />}
+                          {t.publier}
+                        </button>
+                      )}
+                      {pub.statut === "publie" && (
+                        <button
+                          type="button"
+                          className={"btn btn-outline apub-btn-sm" + (busy ? " is-loading" : "")}
+                          onClick={() => onDepublier(pub.id)}
+                          disabled={busy}
+                        >
+                          {busy && <span className="btn-spinner" aria-hidden="true" />}
+                          {t.depublier}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="btn btn-outline apub-btn-sm apub-danger"
+                        onClick={() => onSupprimer(pub.id)}
+                        disabled={busy}
+                      >
+                        {t.supprimer}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
 
@@ -589,6 +596,7 @@ export default function AdminPublications({
               className="btn btn-outline apub-btn-sm"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
+              aria-label="Page précédente"
             >
               ←
             </button>
@@ -600,6 +608,7 @@ export default function AdminPublications({
               className="btn btn-outline apub-btn-sm"
               disabled={page >= resp.meta.derniere_page}
               onClick={() => setPage((p) => p + 1)}
+              aria-label="Page suivante"
             >
               →
             </button>

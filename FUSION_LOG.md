@@ -465,3 +465,71 @@ rendus observés sont réels.
 - Limite (STOP-C) : étapes backend (soumission dossier, e-mail, paiement réel,
   signature) non testables localement — à rejouer dès que l'API est déployée
   avec le commit API d2ff0e9/c815131.
+
+## §11 — Session 2026-12-26 : retours utilisateur — navbar 2 niveaux, toggle jour/nuit, menu profil unifié, refonte admin (mails + publications)
+
+### 1. Barre de navigation à deux niveaux (retour utilisateur : « trop longue »)
+- **Niveau 1** : marque + actions (toggle thème, langue FR/EN, profil/connexion,
+  burger mobile) — **Niveau 2** : rangée de menus centrée (Accueil, Nos services,
+  Profils, Témoignages, FAQ, Contact).
+- `.header-nav-row` masquée ≤ 991px (tiroir mobile inchangé) ; état `.scrolled`
+  compacte le niveau 1 (logo 48→40px) ; dropdowns toujours ancrés au niveau 2.
+- Recette : 2 niveaux détectés (y=95/167), 6 liens, overflow 0px à 1440/390.
+
+### 2. Toggle jour/nuit RÉPARÉ (il n'existait plus — retiré en phase 1)
+- `ThemeToggle.tsx` : bascule `data-mode` dark/light sur `<html>`, persiste
+  `fedpawa-theme-mode` (localStorage), sync multi-onglets, aria-pressed.
+- Script inline anti-flash dans les 3 layouts (`(site)`, `en`, `not-found`).
+- Bloc `html[data-mode="light"]` dans reference-theme.css : tokens clairs
+  complets + surcharges ciblées (voile clair de .page-hero, cartes navy→
+  blanches : profile/home/plan/service/quiz/calc/quiz-teaser/stats/proof/
+  faq-form/case-results/ba-side, tiroir contact clair) ; le chrome de marque
+  (top-bar, header, footer, tiroir mobile, CTA) RESTE bleu nuit, textes
+  figés clairs côté header.
+- Recette VLM 6 pages en clair : OK (fix top-bar-phone navy sur bandeau,
+  fix items du menu profil sur panneau navy, fix voile page-hero).
+- **Découverte cascade** : complex.css n'est PAS chargé sur le site ; les
+  tokens clairs devaient être redéfinis dans reference-theme.css (sinon
+  body restait sombre après bascule).
+
+### 3. Menu profil desktop redessiné sur le modèle mobile
+- Panneau dégradé navy + en-tête « MON COMPTE » doré, items majuscules
+  avec icônes + séparateurs, hover or avec décalage padding-left, item
+  Notifications ajouté (parité mobile), déconnexion = grande zone rouge.
+- Recette DOM : head + 3 items + logout présents.
+
+### 4. Refonte UI admin — /admin/mails et /admin/publications
+- **Nouveau fichier** `styles/admin-ui.css` (importé en fin de cascade via
+  theme-order.css) : design system complet à tokens (sombre ET jour) ;
+  l'ancien bloc .mail-/.apub- de legacy-complex.css est retiré (−163 règles).
+- **Mails** : en-tête de page (titre + retour dashboard) ; sidebar épurée
+  (CTA or, note de service) ; recherche arrondie ; pills catégories avec
+  pastille couleur + actions révélées au survol ; toolbar hiérarchisée
+  (sélection/filtre à gauche, actualiser/compte/pagination groupés à
+  droite) ; table en layout fixe (fin des chevauchements : wrappers internes
+  `.mail-from-wrap`/`.mail-subject-wrap` — JAMAIS display:flex sur un td),
+  avatars initiales, badges catégories/statut nowrap, ellipses propres ;
+  vue détail : Répondre=primaire or, Supprimer=danger, métadonnées aérées,
+  pièces jointes en cartes (icône, nom, méta, bouton) ; rédaction : champs
+  thémés + compteur de caractères ; modales overlay blur ; responsive
+  900/575px (tableaux min-width + scroll horizontal, colonnes masquées).
+- **Bugs réels corrigés au passage** : regex e-mail doublement échappée
+  (`\\s` → backslash littéral) sur le champ CC ; cellule statut conditionnelle
+  (décalait les colonnes en layout fixe — désormais toujours rendue) ;
+  bouton « … » flottant dans les cellules remplacé par ellipsis CSS ; doublon
+  de bouton « Retour » en cas d'erreur de détail.
+- **Publications** : toolbar stylée (select + recherche avec icône), table
+  thémée (badges nowrap, actions groupées, hover, responsive scroll),
+  éditeur riche reconstruit (toolbar B/I/U/lien/listes/effacer + zone
+  contentEditable stylée, plus d'inline styles ni emoji bouton), médias en
+  grille vignettes, pagination compacte, états chargement/vide/erreur unifiés.
+- **Contexte back-office** : `body.admin-page` (posé par les 2 composants)
+  masque FAB WhatsApp, footer vitrine, top-bar et bandeau promo sur /admin.
+- **Recette** (mock API dédié `scripts/mock_admin_api.py` :8000, CORS
+  dual-stack, données réalistes mails+pubs+IMAP) : audits VLM 8–8,5/10
+  desktop (sombre et clair) et 7/10 mobile 390px, tableaux sans débordement
+  (vérifié au DOM), éditeur gras → `<strong>` vérifié en direct, rendu HTML
+  public vérifié (p/ol/li) et détail mails (strong/p/em/pièce jointe).
+- **Non-régression** : 16 pages × 2 viewports (1440 sombre / 390 clair),
+  0 overflow, 0 erreur JS ; phase 1 re-passée 10/10 ; `next build` OK.
+

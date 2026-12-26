@@ -15,3 +15,4 @@
 @import "./legacy-complex.css";
 @import "./souscription-form.css";
 @import "./paiement-dynamique.css";
+@import "./admin-ui.css"; /* refonte UI admin (mails + publications) */
