@@ -48,6 +48,13 @@ export default function RootNotFound() {
     <html lang="fr" data-theme="navy" data-mode="dark"
       className={`${playfair.variable} ${openSans.variable}`}>
       <head>
+        {/* Thème jour/nuit : restaure le mode choisi AVANT la première
+            peinture (anti-flash). Défaut = sombre (data-mode du <html>). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "(function(){try{var m=localStorage.getItem('fedpawa-theme-mode');if(m==='light'||m==='dark'){document.documentElement.setAttribute('data-mode',m);}}catch(e){}})();",
+          }}
+        />
       </head>
       <body>
         <Header locale="fr" />

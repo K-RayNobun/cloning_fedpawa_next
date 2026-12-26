@@ -153,6 +153,13 @@ export default function EnRootLayout({ children }: { children: React.ReactNode }
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        {/* Thème jour/nuit : restaure le mode choisi AVANT la première
+            peinture (anti-flash). Défaut = sombre (data-mode du <html>). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "(function(){try{var m=localStorage.getItem('fedpawa-theme-mode');if(m==='light'||m==='dark'){document.documentElement.setAttribute('data-mode',m);}}catch(e){}})();",
+          }}
+        />
       </head>
       <body>
         <GlobalLoaderProvider>

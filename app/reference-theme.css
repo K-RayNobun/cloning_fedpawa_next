@@ -48,13 +48,35 @@ h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 700; color: var(--
 .top-bar-lang { color: var(--color-gold); font-weight: 700; letter-spacing: 0.08em; }
 .top-bar-lang:hover { color: #fff; }
 
-.site-header { background: rgba(7, 14, 29, 0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding: 14px 0; border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 90; transition: padding 0.3s ease, box-shadow 0.3s ease, background 0.3s ease; }
-.site-header.scrolled { box-shadow: 0 10px 34px rgba(2, 6, 16, 0.65); padding: 14px 0; background: rgba(7, 14, 29, 0.94); }
-.header-inner { display: flex; justify-content: space-between; align-items: center; gap: 30px; }
+/* Header à DEUX NIVEAUX (retour utilisateur : barre mononiveau trop
+   longue) : niveau 1 = marque + actions ; niveau 2 = menus.
+   .site-header n'applique plus de padding global : chaque niveau
+   gère le sien (top-row aéré, nav-row compact). */
+.site-header { background: rgba(7, 14, 29, 0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 90; transition: box-shadow 0.3s ease, background 0.3s ease; }
+.site-header.scrolled { box-shadow: 0 10px 34px rgba(2, 6, 16, 0.65); background: rgba(7, 14, 29, 0.94); }
+.header-inner { display: flex; justify-content: space-between; align-items: center; gap: 30px; padding: 14px 24px 10px; transition: padding 0.3s ease; }
+.site-header.scrolled .header-inner { padding-top: 8px; padding-bottom: 5px; }
+.site-header.scrolled .brand-logo { width: 40px; height: 40px; }
+
+/* Niveau 2 : rangée de menus, centrée, légèrement plus dense. */
+.header-nav-row { border-top: 1px solid var(--color-border); background: rgba(5, 10, 20, 0.45); }
+.header-nav-inner { display: flex; justify-content: center; align-items: center; padding: 0 24px; }
+.header-nav-inner .main-nav { gap: 0; }
+.header-nav-inner .nav-list { gap: clamp(26px, 3.2vw, 46px); }
+.header-nav-inner .nav-link, .header-nav-inner .nav-drop-btn { padding: 12px 0; }
+.header-nav-inner .nav-link::after, .header-nav-inner .nav-drop-btn::after { bottom: 6px; }
 
 /* F22 (audit défaillance 22) : à 1024px la pastille FR/EN débordait du
    viewport (bord droit mesuré 1066px) — nav compactée et marge de
    sécurité sur .nav-actions entre 993px et 1200px. */
+/* Barre 2 niveaux : compactation de la rangée de menus (9 entrées)
+   sous 1200px — le niveau 1 garde son aération. */
+@media (max-width: 1200px) {
+  .header-inner { gap: 14px; }
+  .nav-actions { padding-right: 8px; gap: 10px; }
+  .header-nav-inner .nav-list { gap: clamp(14px, 2vw, 26px); }
+  .header-nav-inner .nav-link, .header-nav-inner .nav-drop-btn { font-size: 0.7rem; letter-spacing: 0.03em; }
+}
 .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
 .brand-mark { width: 48px; height: 48px; display: grid; place-items: center; background: linear-gradient(135deg, #D4AF37, #B8952B); color: var(--color-on-primary); font-family: var(--font-serif); font-weight: 800; font-size: 1.6rem; position: relative; box-shadow: var(--shadow-btn); }
 .brand-mark::after { content: ""; position: absolute; inset: 4px; border: 1px solid rgba(10, 20, 36, 0.35); pointer-events: none; }
@@ -78,6 +100,12 @@ h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 700; color: var(--
 .nav-link:hover::after, .nav-link.is-active::after { width: 100%; }
 .nav-link.is-active { color: var(--color-gold); }
 .nav-actions { display: flex; align-items: center; gap: 9px; }
+
+/* Toggle jour/nuit (.mode-toggle) — même famille visuelle que
+   .lang-toggle (pastille cerclée) pour une barre d'actions cohérente. */
+.mode-toggle { width: 44px; height: 38px; display: grid; place-items: center; background: transparent; border: 1px solid var(--color-border-strong); border-radius: 19px; color: var(--color-heading); cursor: pointer; transition: var(--transition-fast); }
+.mode-toggle:hover { border-color: var(--color-gold); color: var(--color-gold); box-shadow: var(--shadow-gold); }
+.mode-toggle[aria-pressed="true"] { border-color: var(--color-gold); color: var(--color-gold); }
 .nav-cta { background: linear-gradient(135deg, #E3BE4C, #C29E2E); color: var(--color-on-primary); padding: 12px 24px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; box-shadow: var(--shadow-btn); transition: var(--transition-normal); }
 .nav-cta:hover { transform: translateY(-2px); box-shadow: var(--shadow-btn-hover); color: var(--color-on-primary); }
 .lang-toggle { width: 44px; height: 38px; display: grid; place-items: center; background: transparent; border: 1px solid var(--color-border-strong); border-radius: 19px; color: var(--color-heading); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; cursor: pointer; transition: var(--transition-fast); font-family: inherit; text-decoration: none; }
@@ -91,7 +119,10 @@ h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 700; color: var(--
 
 .mobile-nav { position: fixed; top: 0; right: 0; width: min(360px, 90vw); max-height: 100vh; background: linear-gradient(180deg, #0B1526, #070E1D); border-left: 1px solid var(--glass-border); padding: 70px 30px 30px; transform: translateX(100%); visibility: hidden; overflow-y: auto; z-index: 110; transition: transform 0.4s cubic-bezier(0.231, 0.553, 0.353, 1.0), visibility 0.4s; }
 .mobile-nav.open { transform: translateX(0); visibility: visible; }
-.mobile-nav .mobile-nav-toggles { position: absolute; top: 16px; right: 16px; display: flex; gap: 10px; align-items: center; z-index: 10; }
+/* Tiroir mobile (en-tête .mobile-nav-head) : le toggle jour/nuit prend
+   le style discret du tiroir. */
+.mobile-nav .mode-toggle { border-color: var(--color-border-strong); color: #C3CEE0; }
+.mobile-nav .mode-toggle:hover { color: #fff; border-color: var(--color-gold); }
 .mobile-nav nav { display: flex; flex-direction: column; gap: 6px; }
 .mobile-nav a { color: #C3CEE0; padding: 12px 0; font-size: 0.95rem; font-weight: 500; letter-spacing: 0.06em; border-bottom: 1px solid rgba(255,255,255,0.08); text-transform: uppercase; }
 .mobile-nav a:hover, .mobile-nav a.mobile-cta { color: #fff; background: rgba(212, 175, 55, 0.14); padding-left: 16px; border-bottom-color: transparent; }
@@ -131,12 +162,21 @@ body.nav-open { overflow: hidden; }
 .profile-dropdown { position: relative; }
 .nav-profile-btn { width: 42px; height: 42px; display: grid; place-items: center; background: var(--color-primary-soft); border: 1px solid var(--glass-border); border-radius: 50%; color: var(--color-gold); transition: var(--transition-fast); }
 .nav-profile-btn:hover { background: var(--color-gold); color: var(--color-on-primary); box-shadow: var(--shadow-btn); }
-.profile-menu { position: absolute; top: calc(100% + 16px); right: 0; min-width: 230px; background: rgba(6, 12, 25, 0.99); border: 1px solid var(--glass-border); border-radius: 12px; box-shadow: var(--shadow-card-hover); padding: 8px; z-index: 30; animation: dropIn 0.28s cubic-bezier(0.231, 0.553, 0.353, 1); }
-.profile-menu::before { content: ""; position: absolute; top: -16px; right: 0; width: 44px; height: 16px; }
-.profile-menu a, .profile-menu button { display: flex; align-items: center; width: 100%; padding: 11px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 500; color: var(--color-text-main); text-align: left; transition: var(--transition-fast); }
-.profile-menu a:hover, .profile-menu button:hover { background: var(--color-primary-soft); color: #fff; padding-left: 20px; }
-.profile-menu-logout { color: var(--color-danger); }
-.profile-menu-logout:hover { background: rgba(224, 101, 85, 0.12) !important; color: #F0917F !important; }
+/* Menu profil desktop — REDESIGN sur le modèle du tiroir mobile
+   (retour utilisateur : les deux menus devaient partager le même
+   design) : panneau dégradé bleu nuit, en-tête « Mon compte »,
+   items majuscules espacés avec séparateurs, chevauchement doré au
+   survol (padding-left), déconnexion en grande zone rouge. */
+.profile-menu { position: absolute; top: calc(100% + 14px); right: 0; min-width: 260px; background: linear-gradient(180deg, #0B1526, #070E1D); border: 1px solid var(--glass-border); border-radius: 12px; box-shadow: var(--shadow-card-hover); padding: 0; z-index: 30; animation: dropIn 0.28s cubic-bezier(0.231, 0.553, 0.353, 1); overflow: hidden; }
+.profile-menu::before { content: ""; position: absolute; top: -14px; right: 0; width: 44px; height: 14px; }
+.profile-menu-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 12px; border-bottom: 1px solid var(--glass-border); color: var(--color-gold); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; background: rgba(212, 175, 55, 0.07); }
+.profile-menu-list { display: flex; flex-direction: column; padding: 6px 0; }
+.profile-menu-list a { display: flex; align-items: center; gap: 12px; padding: 12px 16px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-main); border-bottom: 1px dashed rgba(255, 255, 255, 0.08); transition: var(--transition-fast); }
+.profile-menu-list li:last-child a { border-bottom: none; }
+.profile-menu-list a svg { color: var(--color-gold); flex-shrink: 0; }
+.profile-menu-list a:hover { color: var(--color-gold); padding-left: 22px; background: rgba(212, 175, 55, 0.07); }
+.profile-menu-logout { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px; width: calc(100% - 16px); padding: 13px 14px; background: linear-gradient(135deg, rgba(224, 101, 85, 0.2), rgba(224, 101, 85, 0.08)); border: 1px solid rgba(224, 101, 85, 0.45); border-radius: 8px; color: #F0917F; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; transition: var(--transition-fast); }
+.profile-menu-logout:hover { background: #E06555; color: #fff; box-shadow: 0 10px 26px rgba(224, 101, 85, 0.35); }
 @keyframes dropIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 /* Bouton « Se Connecter » (reprend le rôle du CTA doré) */
@@ -817,7 +857,7 @@ textarea.form-control { min-height: 120px; resize: vertical; }
 
 /* Responsive — mobile-first rules (§7.2) */
 @media (max-width: 991px) {
-  .main-nav, .nav-actions .lang-toggle, .nav-actions .profile-dropdown, .nav-actions .nav-login { display: none; }
+  .main-nav, .header-nav-row, .nav-actions .lang-toggle, .nav-actions .mode-toggle, .nav-actions .profile-dropdown, .nav-actions .nav-login { display: none; }
   /* F20 (audit défaillance 20) : la top-bar disparaît sous 992px — avec le bandeau
      promo et le header, elle poussait le contenu utile sous ~175px de chrome. */
   .top-bar { display: none; }
@@ -1062,40 +1102,97 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   .cta-section .btn { width: 100%; max-width: 340px; }
 }
 
-/* Mandat 2026-12 (retours déploiement) : compactage de la BARRE DE NAVIGATION
-   uniquement. Le padding latéral réduit ne s'applique qu'au header (le reste
-   du site garde .container 24 px), la police des onglets est réduite et
-   l'interlettrage resserré pour que les 8 entrées tiennent sans débordement,
-   et le groupe (thème, profil, langue) est resserré. */
-.site-header .container.header-inner {
-  max-width: 1440px;
-  padding-left: 12px;
-  padding-right: 12px;
+/* ============================================================
+   MODE JOUR (data-mode="light") — toggle jour/nuit fonctionnel.
+   Principe : les tokens de complex.css (html[data-theme="navy"],
+   spécificité supérieure à :root) redeviennent clairs ; le chrome
+   de marque (top-bar, header 2 niveaux, tiroir mobile, footer,
+   bandeaux promo/CTA) RESTE bleu nuit par cohérence d'identité.
+   Seules les surfaces de contenu codées en dur dans ce fichier
+   passent en clair ci-dessous.
+   ============================================================ */
+html[data-mode="light"] {
+  /* Tokens clairs (issus du design de référence clair) — seuls ces
+     variables redéfinissent le socle sombre :root du fichier. */
+  --color-primary: #15294D; --color-primary-hover: #0A1424; --color-primary-light: #213B6B; --color-primary-soft: #EEF2F8;
+  --color-gold: #D4AF37; --color-gold-soft: #B8952B;
+  --color-surface-dark: #0A1424; --color-surface-darker: #05080F;
+  --color-bg-main: #FFFFFF; --color-bg-alt: #FAF9F6; --color-bg-section: #F3F1EC; --color-bg-input: #FAFAF9;
+  --color-heading: #0A1424; --color-text-main: #1E293B; --color-text-muted: #5A6478; --color-text-light: #94A3B8; --color-on-primary: #FFFFFF;
+  --color-border: #E2DDD5; --color-border-strong: #C9C2B6;
+  --color-success: #1E7D4F; --color-danger: #C0392B; --color-warning: #8A6D1D;
+  --shadow-card: 0 8px 30px rgba(10, 20, 36, 0.10); --shadow-card-hover: 0 18px 50px rgba(10, 20, 36, 0.18);
+  --shadow-btn: 0 6px 16px rgba(21, 41, 77, 0.30); --shadow-btn-hover: 0 10px 24px rgba(21, 41, 77, 0.45);
+  --shadow-gold: 0 0 0 1px rgba(212, 175, 55, 0.35);
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(21, 41, 77, 0.16);
+  color-scheme: light;
 }
-@media (min-width: 1241px) {
-  .site-header .container.header-inner { padding-left: 20px; padding-right: 20px; }
-}
-.header-inner { gap: 16px; }
-@media (max-width: 1240px) {
-  .nav-list { gap: 11px; }
-  .nav-link { letter-spacing: 0.02em; font-size: 0.71rem; }
-  .header-inner { gap: 10px; }
-  .nav-actions { padding-right: 0; gap: 8px; }
-}
-@media (min-width: 1241px) and (max-width: 1400px) {
-  .nav-list { gap: 14px; }
-  .nav-link { font-size: 0.72rem; }
-}
+html[data-mode="light"] ::-webkit-scrollbar-track { background: #EFEDE7; }
+html[data-mode="light"] ::-webkit-scrollbar-thumb { background: #C9C2B6; }
 
-/* Vague 3 : 8 entrées de nav + groupe (thème, langue, profil) —
-   compactage 1240-1400px, placé APRÈS les règles de base pour gagner la
-   cascade (sinon .main-nav/.nav-list de base écrasent malgré le media). */
-@media (max-width: 1240px) {
-  .main-nav { gap: 12px; }
-  .nav-actions { padding-right: 0; }
+/* --- Chrome conservé navy : on force les textes clairs (les tokens
+       ont basculé en sombre, il faut donc les figer côté header). --- */
+html[data-mode="light"] .brand-copy strong { color: #F2EFE6; }
+html[data-mode="light"] .nav-link,
+html[data-mode="light"] .nav-drop-btn { color: #C3CEE0; }
+html[data-mode="light"] .nav-link:hover,
+html[data-mode="light"] .nav-drop-btn:hover,
+html[data-mode="light"] .nav-drop.open .nav-drop-btn { color: #fff; }
+html[data-mode="light"] .lang-toggle,
+html[data-mode="light"] .mode-toggle { color: #F2EFE6; border-color: rgba(212, 175, 55, 0.35); }
+html[data-mode="light"] .nav-profile-btn { background: rgba(255, 255, 255, 0.08); }
+html[data-mode="light"] .nav-drop-item { color: #C3CEE0; }
+html[data-mode="light"] .toc-mobile { background: rgba(255, 255, 255, 0.92); }
+/* Voile clair sur le hero des pages internes (l'overlay sombre codé en
+   dur rendait les titres sombres illisibles en mode jour). */
+html[data-mode="light"] .page-hero { background-image: linear-gradient(120deg, rgba(250, 249, 246, 0.94) 0%, rgba(243, 241, 236, 0.86) 55%, rgba(238, 242, 248, 0.74) 100%), url("/assets/images/hero_page_band.jpg"); }
+html[data-mode="light"] .page-hero::after { opacity: 0.5; }
+/* Items du menu profil (panneau navy conservé). */
+html[data-mode="light"] .profile-menu-list a { color: #C3CEE0; }
+html[data-mode="light"] .profile-menu-list a:hover { color: var(--color-gold); }
+/* Téléphone de la top-bar (chrome navy conservé) : le lien générique
+   passerait en bleu navy illisible sur le bandeau sombre. */
+html[data-mode="light"] .top-bar-phone { color: #A8B3C9; }
+html[data-mode="light"] .top-bar-phone:hover { color: var(--color-gold); }
+
+/* --- Cartes de contenu : surfaces navy → surfaces claires. --- */
+html[data-mode="light"] .profile-card,
+html[data-mode="light"] .home-card,
+html[data-mode="light"] .plan-card,
+html[data-mode="light"] .service-card,
+html[data-mode="light"] .quiz,
+html[data-mode="light"] .calc,
+html[data-mode="light"] .quiz-teaser {
+  background: var(--color-bg-main);
+  border-color: var(--color-border);
 }
-/* Vague 3 : 8 entrées de nav + groupe (thème, langue, profil) — à 1400px
-   on compacte déjà, sinon « Se connecter » déborde à droite. */
-@media (min-width: 1241px) and (max-width: 1400px) {
-  .main-nav { gap: 16px; }
+html[data-mode="light"] .profile-card.active,
+html[data-mode="light"] .service-card.active,
+html[data-mode="light"] .plan-card.popular {
+  background: linear-gradient(165deg, rgba(212, 175, 55, 0.10) 0%, #FFFFFF 70%);
 }
+html[data-mode="light"] .stats-band {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F3F1EC 100%);
+  color: var(--color-text-main);
+  border-color: var(--color-border);
+}
+html[data-mode="light"] .proof-stat {
+  background: var(--color-bg-main);
+  border-color: var(--color-border);
+  color: var(--color-text-main);
+}
+html[data-mode="light"] .case-results { background: linear-gradient(150deg, rgba(212, 175, 55, 0.10), rgba(255, 255, 255, 0.6)); }
+html[data-mode="light"] .calc-summary { background: rgba(21, 41, 77, 0.05); border-color: var(--color-border); }
+html[data-mode="light"] .faq-form-card { background: linear-gradient(150deg, rgba(212, 175, 55, 0.08), rgba(255, 255, 255, 0.75)); }
+html[data-mode="light"] .ba-side-sans { background: linear-gradient(140deg, #F3F1EC, #FAF9F6 70%); }
+html[data-mode="light"] .ba-side-avec { background: linear-gradient(140deg, rgba(212, 175, 55, 0.18), #FFFFFF 65%); }
+
+/* --- Tiroir contact : passe en clair (son contenu utilise les
+       tokens, sinon texte sombre sur fond navy). --- */
+html[data-mode="light"] .contact-drawer { background: linear-gradient(180deg, #FFFFFF, #FAF9F6); border-left: 1px solid var(--color-border); box-shadow: -24px 0 70px rgba(10, 20, 36, 0.18); }
+html[data-mode="light"] .contact-modal-backdrop { background: rgba(10, 20, 36, 0.45); }
+
+/* --- Boutons fantômes clairs sur sections navy conservées
+       (cta-band etc.) : inchangés, ils portent déjà #fff. --- */
+

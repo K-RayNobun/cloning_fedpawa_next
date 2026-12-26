@@ -146,6 +146,7 @@ export default function Header({ locale: localeProp }: HeaderProps) {
 
   const handleLogout = () => {
     setMobileOpen(false);
+    setDesktopProfileOpen(false);
     void logout(routes.auth);
   };
 
@@ -190,6 +191,7 @@ export default function Header({ locale: localeProp }: HeaderProps) {
 
       {/* ============== HEADER ============== */}
       <header className={`site-header${scrolled ? " scrolled" : ""}`} id="siteHeader">
+        {/* ---- NIVEAU 1 : marque + actions ---- */}
         <div className="container header-inner">
           <Link
             className="brand"
@@ -207,7 +209,6 @@ export default function Header({ locale: localeProp }: HeaderProps) {
               <small>Corporate Solutions</small>
             </span>
           </Link>
-          <NavLinks locale={locale} />
           <button
             className={`menu-toggle${mobileOpen ? " open" : ""}`}
             id="menuToggle"
@@ -236,36 +237,53 @@ export default function Header({ locale: localeProp }: HeaderProps) {
                   <Icon name="userCircle" size={22} />
                 </button>
                 {desktopProfileOpen && (
-                  <ul className="profile-menu" role="menu">
-                    <li role="none">
-                      <Link
-                        role="menuitem"
-                        href={profileType === "admin" ? routes.adminDashboard : routes.espaceClient}
-                        onClick={() => setDesktopProfileOpen(false)}
-                      >
-                        {profileType === "admin" ? t.account.dashboardAdmin : t.account.espaceClient}
-                      </Link>
-                    </li>
-                    <li role="none">
-                      <Link
-                        role="menuitem"
-                        href="/espace-client/parametres"
-                        onClick={() => setDesktopProfileOpen(false)}
-                      >
-                        {t.account.parametres}
-                      </Link>
-                    </li>
-                    <li role="none">
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className="profile-menu-logout"
-                        onClick={handleLogout}
-                      >
-                        {t.account.deconnexion}
-                      </button>
-                    </li>
-                  </ul>
+                  <div className="profile-menu" role="menu">
+                    <div className="profile-menu-head">
+                      <Icon name="userCircle" size={20} />
+                      <span>{t.account.monCompte}</span>
+                    </div>
+                    <ul className="profile-menu-list">
+                      <li>
+                        <Link
+                          role="menuitem"
+                          href={profileType === "admin" ? routes.adminDashboard : routes.espaceClient}
+                          onClick={() => setDesktopProfileOpen(false)}
+                        >
+                          <Icon name="user" size={17} />
+                          <span>{profileType === "admin" ? t.account.dashboardAdmin : t.account.espaceClient}</span>
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
+                          role="menuitem"
+                          href="/espace-client/parametres"
+                          onClick={() => setDesktopProfileOpen(false)}
+                        >
+                          <Icon name="steps" size={17} />
+                          <span>{t.account.parametres}</span>
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
+                          role="menuitem"
+                          href={routes.notifications}
+                          onClick={() => setDesktopProfileOpen(false)}
+                        >
+                          <Icon name="bell" size={17} />
+                          <span>{t.account.notifications}</span>
+                        </Link>
+                      </li>
+                    </ul>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="profile-menu-logout"
+                      onClick={handleLogout}
+                    >
+                      <span>{t.account.signOut}</span>
+                      <Icon name="plane" size={16} />
+                    </button>
+                  </div>
                 )}
               </div>
             )}
@@ -283,6 +301,13 @@ export default function Header({ locale: localeProp }: HeaderProps) {
             >
               {locale === "en" ? "FR" : "EN"}
             </Link>
+          </div>
+        </div>
+
+        {/* ---- NIVEAU 2 : rangée de menus principaux (desktop) ---- */}
+        <div className="header-nav-row">
+          <div className="container header-nav-inner">
+            <NavLinks locale={locale} />
           </div>
         </div>
       </header>
