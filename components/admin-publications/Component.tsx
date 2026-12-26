@@ -107,46 +107,6 @@ const EMPTY_FORM: FormState = {
   publie_le: "",
 };
 
-/** Toolbar de l'éditeur HTML : gras, italique, lien, listes. */
-function EditorToolbar() {
-  const cmd = (e: React.MouseEvent, command: string, arg?: string) => {
-    e.preventDefault();
-    document.execCommand(command, false, arg);
-  };
-  return (
-    <div className="apub-editor-toolbar" role="toolbar" aria-label="Mise en forme du contenu">
-      <button type="button" onMouseDown={(e) => cmd(e, "bold")} title="Gras">
-        <strong>B</strong>
-      </button>
-      <button type="button" onMouseDown={(e) => cmd(e, "italic")} title="Italique">
-        <em>I</em>
-      </button>
-      <button type="button" onMouseDown={(e) => cmd(e, "underline")} title="Souligné">
-        <u>U</u>
-      </button>
-      <button
-        type="button"
-        onMouseDown={(e) => {
-          const url = window.prompt("URL du lien :");
-          if (url && url !== "https://") document.execCommand("createLink", false, url);
-        }}
-        title="Lien"
-      >
-        🔗
-      </button>
-      <button type="button" onMouseDown={(e) => cmd(e, "insertUnorderedList")} title="Liste à puces">
-        •≡
-      </button>
-      <button type="button" onMouseDown={(e) => cmd(e, "insertOrderedList")} title="Liste numérotée">
-        1≡
-      </button>
-      <button type="button" onMouseDown={(e) => cmd(e, "removeFormat")} title="Effacer la mise en forme">
-        ✕
-      </button>
-    </div>
-  );
-}
-
 export default function AdminPublications({
   locale = "fr",
 }: AdminPublicationsProps) {
@@ -174,8 +134,14 @@ export default function AdminPublications({
       .finally(() => setLoading(false));
   }, [statut, page, recherche, t.loadError]);
 
+  // m6 (audit 2026-12-27) : anti-rebond sur la recherche — l'effet se
+  // relançait à CHAQUE frappe (une requête API par caractère). La saisie
+  // est stabilisée 400 ms avant l'appel réseau.
   useEffect(() => {
-    load();
+    const timer = setTimeout(() => {
+      load();
+    }, 400);
+    return () => clearTimeout(timer);
   }, [load]);
 
   // Contexte back-office : on retire le chrome marketing (FAB WhatsApp,
@@ -383,22 +349,35 @@ export default function AdminPublications({
             </label>
             <label className="apub-wide">
               <span>{t.fieldContenu}</span>
-              <div className="apub-editor">
-                <EditorToolbar />
-                <div
-                  className="apub-editor-body"
-                  contentEditable
-                  suppressContentEditableWarning
-                  data-placeholder="Rédigez le contenu de la publication…"
-                  dangerouslySetInnerHTML={{ __html: form.contenu ?? "" }}
-                  onInput={(e) =>
-                    setForm({ ...form, contenu: (e.target as HTMLDivElement).innerHTML })
-                  }
-                />
-              </div>
+              {/* m8 (audit 2026-12-27) : l'éditeur contentEditable piloté par
+                  document.execCommand (API dépréciée) est remplacé par un
+                  textarea HTML direct — même format de données (HTML stocké et
+                  assaini à l'affichage public), aucun état divergent entre le
+                  DOM et React. */}
+              <textarea
+                className="apub-editor-body"
+                rows={12}
+                placeholder="Rédigez le contenu de la publication… (HTML autorisé)"
+                value={form.contenu ?? ""}
+                onChange={(e) =>
+                  setForm({ ...form, contenu: e.target.value })
+                }
+                style={{
+                  width: "100%",
+                  minHeight: 200,
+                  fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+                  fontSize: "0.9rem",
+                  padding: 12,
+                  borderRadius: 6,
+                  border: "1px solid var(--color-border)",
+                  background: "var(--color-bg-main)",
+                  color: "var(--color-text-main)",
+                }}
+              />
               <p className="apub-hint">
-                Éditeur riche — le HTML (gras, italique, liens, listes) est
-                conservé et rendu tel quel sur la page publique.
+                HTML autorisé — gras (&lt;strong&gt;), italique (&lt;em&gt;), liens
+                (&lt;a href&gt;), listes (&lt;ul&gt;/&lt;ol&gt;) : le contenu est assaini puis
+                rendu sur la page publique.
               </p>
             </label>
           </div>

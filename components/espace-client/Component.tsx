@@ -634,9 +634,9 @@ function TabDashboard() {
                 {courriers[0].statut === "scanné" ? "Courrier numérisé" : "Réception enregistrée"}
               </div>
               <span className="badge badge-success">Scanné & Archivé</span>
-              <a href="/espace-client/courriers" className="btn btn-outline btn-sm" style={{ marginTop: 8, display: "block", fontSize: "0.75rem" }}>
+              <Link href="/espace-client?tab=courriers" className="btn btn-outline btn-sm" style={{ marginTop: 8, display: "block", fontSize: "0.75rem" }}>
                 Voir tous les courriers
-              </a>
+              </Link>
             </>
           ) : (
             <>
@@ -692,7 +692,11 @@ function TabAbonnement({ routes }: { routes: ReturnType<typeof routesFor> }) {
     if (!window.confirm("Êtes-vous sûr de vouloir résilier votre abonnement ? Cette action est irréversible.")) return;
     setResiliating(true);
     try {
-      await apiAuthDelete(`/api/v1/admin/clients/${sub?.id}/abonnement`);
+      // M11 (audit 2026-12-27) : l'ancien appel visait la route admin
+      // inexistante DELETE /api/v1/admin/clients/{id}/abonnement => 404
+      // systématique. La résiliation passe désormais par la route CLIENT
+      // authentifiée (garde de propriété côté serveur).
+      await apiAuthDelete(`/api/v1/souscription/abonnements/${sub?.id}`);
       toast("Abonnement résilié avec succès.", "success");
       setShowPacks(false);
       // Recharger les données via le reloadKey
@@ -935,13 +939,6 @@ function TabFactures() {
                           path={`/api/v1/document?type=facture&id=${f.id}`}
                           label="Télécharger (PDF)"
                         />
-                        <Link
-                          href={`/espace-client/facture/${f.id}`}
-                          className="btn btn-outline btn-sm"
-                          style={{ marginLeft: 8 }}
-                        >
-                          Détails
-                        </Link>
                       </td>
                     </tr>
                   ))
@@ -1321,6 +1318,7 @@ function TabProfil() {
   const { data, loading, error } = useDashboardData(0);
   const { toast } = useToast();
   const [reloadKey, setReloadKey] = useState(0);
+  const [pwdLoading, setPwdLoading] = useState(false);
   const [form, setForm] = useState<ProfileForm>({
     nom: "",
     entreprise: "",
@@ -1483,27 +1481,55 @@ function TabProfil() {
       {/* Sécurité : changement de mot de passe */}
       <div className="db-section" style={{ marginTop: 20 }}>
         <h2 style={{ fontSize: "1rem", marginBottom: 10 }}>Sécurité — Changement de mot de passe</h2>
-        <p className="db-hint" style={{ marginBottom: 12 }}>Cette fonctionnalité nécessite une implémentation backend. Un toast confirme la demande en attendant.</p>
-        <form id="passwordForm" onSubmit={(e) => {
-          e.preventDefault();
-          toast("Demande de changement de mot de passe envoyée (à connecter au backend).", "info");
-        }}>
+        <p className="db-hint" style={{ marginBottom: 12 }}>
+          Saisissez votre mot de passe actuel puis le nouveau (min. 8 caractères, 1 majuscule, 1 chiffre).
+        </p>
+        {/* M12 (audit 2026-12-27) : le formulaire appelle désormais le
+            backend (POST /api/v1/auth/password/change) — avant, un toast
+            mensonger confirmait une demande jamais envoyée. */}
+        <form
+          id="passwordForm"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const form = e.currentTarget;
+            const oldPwd = (form.elements.namedItem("oldPassword") as HTMLInputElement)?.value ?? "";
+            const newPwd = (form.elements.namedItem("newPassword") as HTMLInputElement)?.value ?? "";
+            const confirmPwd = (form.elements.namedItem("confirmPassword") as HTMLInputElement)?.value ?? "";
+            if (newPwd !== confirmPwd) {
+              toast("Le nouveau mot de passe et sa confirmation ne correspondent pas.", "error");
+              return;
+            }
+            setPwdLoading(true);
+            try {
+              await apiAuthPost("/api/v1/auth/password/change", {
+                mot_de_passe_actuel: oldPwd,
+                mot_de_passe: newPwd,
+              });
+              toast("Mot de passe mis à jour avec succès.", "success");
+              form.reset();
+            } catch (err) {
+              toast(err instanceof Error ? err.message : "Échec du changement de mot de passe.", "error");
+            } finally {
+              setPwdLoading(false);
+            }
+          }}
+        >
           <div className="form-grid">
             <div className="form-group">
               <label htmlFor="profil-old-password">Ancien mot de passe</label>
-              <input type="password" id="profil-old-password" name="oldPassword" className="form-control" required />
+              <input type="password" id="profil-old-password" name="oldPassword" className="form-control" required autoComplete="current-password" />
             </div>
             <div className="form-group">
               <label htmlFor="profil-new-password">Nouveau mot de passe</label>
-              <input type="password" id="profil-new-password" name="newPassword" className="form-control" required />
+              <input type="password" id="profil-new-password" name="newPassword" className="form-control" required minLength={8} autoComplete="new-password" />
             </div>
             <div className="form-group">
               <label htmlFor="profil-confirm-password">Confirmer le nouveau mot de passe</label>
-              <input type="password" id="profil-confirm-password" name="confirmPassword" className="form-control" required />
+              <input type="password" id="profil-confirm-password" name="confirmPassword" className="form-control" required minLength={8} autoComplete="new-password" />
             </div>
           </div>
-          <button type="submit" className="btn btn-primary" style={{ marginTop: 10 }}>
-            Changer le mot de passe
+          <button type="submit" className="btn btn-primary" style={{ marginTop: 10 }} disabled={pwdLoading}>
+            {pwdLoading ? "Modification en cours…" : "Changer le mot de passe"}
           </button>
         </form>
       </div>

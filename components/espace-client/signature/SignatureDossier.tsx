@@ -1,12 +1,14 @@
 // ==========================================================
 // FEDPAWA — page de signature d'un dossier (route par dossier
 // /espace-client/signature/[id]).
-// Parcours : aperçu du contrat → consentement explicite → code
-// OTP à 6 chiffres (e-mail) → pavé de signature (canvas PNG base64,
-// repli dactylographié) → POST /api/v1/signature/signer → résultat
-// (empreinte SHA-256, certificat) + téléchargements contrat scellé
-// et dossier de preuve. Les refus serveur (403/400…) sont affichés
-// tels quels (message + statut HTTP), jamais masqués.
+// Parcours : aperçu du contrat → consentement explicite → pavé de
+// signature (canvas PNG base64, repli dactylographié) → POST
+// /api/v1/signature/signer → résultat (empreinte SHA-256, certificat) +
+// téléchargements contrat scellé et dossier de preuve. Les refus
+// serveur (403/400…) sont affichés tels quels (message + statut HTTP),
+// jamais masqués.
+// C3 (audit 2026-12-27) : l'OTP e-mail a été complètement retiré — la
+// signature repose sur le compte authentifié + le consentement + le canvas.
 // ==========================================================
 
 "use client";
@@ -20,7 +22,6 @@ import { fmtDate, fmtFCFA } from "@/lib/dashboard-format";
 import {
   contratScellePath,
   etatDossierSignature,
-  envoyerOtpSignature,
   preuvePath,
   signerContrat,
   telechargerContratScelle,
@@ -51,25 +52,11 @@ export default function SignatureDossier({ dossierId }: Props) {
 
   // Formulaire.
   const [consentement, setConsentement] = useState(false);
-  const [otpEnvoye, setOtpEnvoye] = useState(false);
-  const [otpCooldown, setOtpCooldown] = useState(0);
-  const [otpEnCours, setOtpEnCours] = useState(false);
-  const [otp, setOtp] = useState("");
   const [padMode, setPadMode] = useState<PadMode>("draw");
   const [typed, setTyped] = useState("");
   const [padVide, setPadVide] = useState(true);
   const [enCours, setEnCours] = useState(false);
   const padRef = useRef<SignaturePadHandle>(null);
-
-  // Cooldown pour le renvoi OTP (60 secondes)
-  useEffect(() => {
-    if (otpCooldown > 0) {
-      const timer = setInterval(() => {
-        setOtpCooldown((c) => (c > 1 ? c - 1 : 0));
-      }, 1000);
-      return () => clearInterval(timer);
-    }
-  }, [otpCooldown]);
 
   // Résultat de signature.
   const [resultat, setResultat] = useState<SignatureSigneeResponse | null>(null);
@@ -144,37 +131,12 @@ export default function SignatureDossier({ dossierId }: Props) {
   }, [contratId]);
 
   // ---------- actions ----------
-  const demanderOtp = useCallback(async () => {
-    setErreur(null);
-    setInfo(null);
-    setOtpEnCours(true);
-    try {
-      const r = await envoyerOtpSignature(dossierId);
-      setOtpEnvoye(true);
-      setOtpCooldown(60);
-      setInfo(
-        r.delivered
-          ? `${r.message} (dossier #${r.dossier_id}, statut « ${r.statut} »).`
-          : `Le serveur a répondu « ${r.message} » mais delivered=false : vérifiez la configuration e-mail.`,
-      );
-    } catch (err) {
-      const e = err as ApiError;
-      setErreur({ status: e.status ?? 0, message: e.message ?? "Erreur inconnue" });
-    } finally {
-      setOtpEnCours(false);
-    }
-  }, [dossierId]);
-
   const soumettre = useCallback(async () => {
     setErreur(null);
     setInfo(null);
     const png = padRef.current?.getPngDataUrl() ?? null;
     if (!consentement) {
       setErreur({ status: 0, message: "Veuillez cocher la case de consentement avant de signer." });
-      return;
-    }
-    if (!/^\d{6}$/.test(otp.trim())) {
-      setErreur({ status: 0, message: "Saisissez le code à 6 chiffres reçu par e-mail." });
       return;
     }
     if (!png) {
@@ -185,7 +147,6 @@ export default function SignatureDossier({ dossierId }: Props) {
     try {
       const r = await signerContrat({
         dossier_id: dossierId,
-        otp: otp.trim(),
         consentement: true,
         signature_image_base64: png,
       });
@@ -194,12 +155,12 @@ export default function SignatureDossier({ dossierId }: Props) {
       setInfo(`Signature enregistrée — statut « ${r.statut} »`);
     } catch (err) {
       const e = err as ApiError;
-      // Message serveur affiché tel quel (403 identité, 400 OTP/consentement…).
+      // Message serveur affiché tel quel (403 identité, 400 consentement…).
       setErreur({ status: e.status ?? 0, message: e.message ?? "Erreur inconnue" });
     } finally {
       setEnCours(false);
     }
-  }, [consentement, dossierId, otp]);
+  }, [consentement, dossierId]);
 
   const telecharger = useCallback(
     async (kind: "contrat" | "preuve") => {
@@ -364,33 +325,7 @@ export default function SignatureDossier({ dossierId }: Props) {
               </section>
 
               <section className="db-section sig-section">
-                <div className="db-section-header">
-                  <h2>3. Code de confirmation (e-mail)</h2>
-                  <button type="button" className="btn btn-outline" onClick={demanderOtp} disabled={otpEnCours}>
-                    {otpEnvoye ? otpCooldown > 0 ? `Renvoyer le code (${otpCooldown}s)` : "Renvoyer le code" : "Envoyer le code par e-mail"}
-                  </button>
-                </div>
-                <p className="sig-note">
-                  Un code à 6 chiffres vient d&apos;être envoyé à l&apos;adresse e-mail de votre compte (valable 10 minutes).
-                </p>
-                <div className="form-group sig-otp-group">
-                  <label htmlFor="sig-otp">Code reçu par e-mail</label>
-                  <input
-                    id="sig-otp"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    className="form-control sig-otp-input"
-                    placeholder="000000"
-                    maxLength={6}
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                  />
-                </div>
-              </section>
-
-              <section className="db-section sig-section">
-                <div className="db-section-header"><h2>4. Votre signature</h2></div>
+                <div className="db-section-header"><h2>3. Votre signature</h2></div>
                 <SignaturePad
                   mode={padMode}
                   typedText={typed}
@@ -406,14 +341,14 @@ export default function SignatureDossier({ dossierId }: Props) {
                   type="button"
                   className="btn btn-primary"
                   onClick={soumettre}
-                  disabled={enCours || padVide || !consentement || otp.trim().length !== 6}
+                  disabled={enCours || padVide || !consentement}
                   data-testid="sig-signer"
                 >
                   {enCours ? "Signature en cours…" : "Signer le contrat"}
                 </button>
-                {!consentement || otp.trim().length !== 6 || padVide ? (
+                {!consentement || padVide ? (
                   <p className="sig-note">
-                    Le bouton s&apos;active quand le consentement est coché, le code à 6 chiffres saisi et la signature dessinée.
+                    Le bouton s&apos;active quand le consentement est coché et la signature dessinée.
                   </p>
                 ) : null}
               </div>

@@ -146,11 +146,40 @@ const MIRROR_SEGMENTS = [
   "nos-services",
   "temoignages",
   "faq",
+  // M22 (audit 2026-12-27) : pages miroir existantes sous /en mais
+  // absentes de la table — la bascule de langue y renvoyait à l'accueil.
+  "client",
+  "conseil-juridique-fiscal",
+  "protection-oapi",
+  "redaction-contrats",
+  "solutions",
+  "espace-admin",
 ] as const;
 
 /**
+ * M22 (audit 2026-12-27) : sous-arbres ENTIÈREMENT mirrorés sous /en/
+ * (parité vérifiée arborescence par arborescence) — la bascule de
+ * langue conserve la page courante, y compris ses sous-chemins
+ * (tunnels de souscription, espace client, back-office admin) au
+ * lieu de rejeter l'utilisateur vers l'accueil.
+ */
+const MIRROR_TREES = ["souscription", "espace-client", "admin"] as const;
+
+/**
+ * Sous-arbres PARTIELLEMENT mirrorés : seule la partie listée existe
+ * sous /en (le reste — pages fonctionnelles à jeton non traduites —
+ * retombe sur l'accueil de la locale cible).
+ */
+const PARTIAL_MIRROR_TREES: Record<string, readonly string[]> = {
+  // /en/souscription-nouveau-flux/signature existe ; /paiement/{token} (lien
+  // e-mail) n'a pas de miroir EN.
+  "souscription-nouveau-flux": ["signature"],
+};
+
+/**
  * Calcule l'href de la page jumelle (FR↔EN) depuis le pathname
- * courant. `/` ↔ `/en` ; `/fiscalite` ↔ `/en/fiscalite`.
+ * courant. `/` ↔ `/en` ; `/fiscalite` ↔ `/en/fiscalite` ;
+ * `/souscription/oapi` ↔ `/en/souscription/oapi` (arbre mirroré).
  * Fallback : accueil de la locale cible (comportement source :
  * page inconnue → index de l'autre langue).
  */
@@ -163,10 +192,25 @@ export function mirrorHref(pathname: string, locale: "fr" | "en"): string {
   // Racine : `/` ↔ `/en`
   if (rest.length === 0) return locale === "en" ? "/en" : "/";
 
+  const first = rest[0];
+  const sub = rest.slice(1); // sous-chemin éventuel
+  const prefix = locale === "en" ? "/en" : "";
+
   // Page mappée : conserve la page courante
-  if (MIRROR_SEGMENTS.includes(rest[0] as (typeof MIRROR_SEGMENTS)[number])) {
-    const page = rest[0];
-    return locale === "en" ? `/en/${page}` : `/${page}`;
+  if (MIRROR_SEGMENTS.includes(first as (typeof MIRROR_SEGMENTS)[number])) {
+    return `${prefix}/${rest.join("/")}`;
+  }
+
+  // M22 : arbre entièrement mirroré — conserve la page ET son sous-chemin.
+  if ((MIRROR_TREES as readonly string[]).includes(first)) {
+    return `${prefix}/${rest.join("/")}`;
+  }
+
+  // M22 : arbre partiellement mirroré — seul le sous-chemin listé
+  // possède un miroir EN.
+  const partial = PARTIAL_MIRROR_TREES[first];
+  if (partial && sub.length > 0 && partial.includes(sub[0])) {
+    return `${prefix}/${rest.join("/")}`;
   }
 
   // Page inconnue (404, routes dynamiques…) → accueil (parité source)

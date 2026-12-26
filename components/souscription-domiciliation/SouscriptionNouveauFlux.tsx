@@ -215,9 +215,9 @@ export default function SouscriptionNouveauFlux({
   const [emailPaymentSuccessMsg, setEmailPaymentSuccessMsg] = useState<string | null>(null);
 
   // États pour le paiement direct Mobile Money
-  const [directPaymentState, setDirectPaymentState] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const [directPaymentErrorMsg, setDirectPaymentErrorMsg] = useState<string | null>(null);
-  const [directPaymentSuccessMsg, setDirectPaymentSuccessMsg] = useState<string | null>(null);
+  // (M16, audit 2026-12-27) Les états « paiement direct » sont retirés :
+  // leur handler a été supprimé lors du nettoyage des handlers morts et
+  // ils n'étaient plus lus nulle part (code mort).
 
   // Mandat 2026-12-24 : réglage admin « envoi du lien de paiement par e-mail ».
   // Désactivé (DÉFAUT) : après le formulaire, le client voit DIRECTEMENT la
@@ -917,8 +917,16 @@ export default function SouscriptionNouveauFlux({
               saveStep('sign');
             } else if (attempts >= MAX_POLL_ATTEMPTS) {
               clearInterval(interval!);
-              // Timeout : on passe à la signature
-              setPaymentConfirmed(true);
+              // M17 (audit 2026-12-27) : un délai dépassé N'EST PAS une
+              // confirmation — avant, le timeout marquait le paiement comme
+              // confirmé et permettait de signer un dossier jamais payé.
+              // On affiche une erreur explicite et on laisse le client
+              // réessayer (reprise de paiement) ou contacter le support.
+              setError(
+                "La confirmation du paiement n'a pas été reçue sous 10 minutes. " +
+                "Vérifiez que vous avez validé la demande sur votre téléphone, puis réessayez " +
+                "ou contactez le support avec votre référence de transaction."
+              );
             }
           } catch (err) {
             console.error('Erreur polling Campay:', err);

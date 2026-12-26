@@ -114,6 +114,11 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
   const [imapSyncing, setImapSyncing] = useState(false);
   const [imapUnreadCount, setImapUnreadCount] = useState(0);
   const [lastMailCount, setLastMailCount] = useState(0);
+  // m5 (audit 2026-12-27) : compteur en REF — la closure de l'intervalle de
+  // polling capturait lastMailCount=0 pour toujours : la condition
+  // « lastMailCount > 0 » était toujours fausse et la notification de
+  // nouveaux mails ne s'affichait jamais.
+  const lastMailCountRef = useRef(0);
   const [keyboardFocusedIndex, setKeyboardFocusedIndex] = useState<number | null>(null);
   const [previewExpandedId, setPreviewExpandedId] = useState<number | null>(null);
   const [draggedMailId, setDraggedMailId] = useState<number | null>(null);
@@ -337,9 +342,10 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
       try {
         const c = await adminFetchMailsCount();
         const n = c.non_lus ?? 0;
-        if (n > lastMailCount && lastMailCount > 0) {
-          setSendSuccess(`${n - lastMailCount} nouveau(x) mail(x) reçu(x)`);
+        if (n > lastMailCountRef.current && lastMailCountRef.current > 0) {
+          setSendSuccess(`${n - lastMailCountRef.current} nouveau(x) mail(x) reçu(x)`);
         }
+        lastMailCountRef.current = n;
         setLastMailCount(n);
       } catch {
         // ignorer silencieusement
@@ -434,43 +440,49 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
   // ---------- Données affichées ----------
   const mailsDisplay = useMemo(() => {
     const apiMails = resp?.data ?? [];
+    let list: MailSummary[];
+    // M20 (audit 2026-12-27) : les données réelles de l'API passent désormais
+    // par le MÊME pipeline dossiers/filtre/recherche/tri que les autres
+    // sources — l'ancien « return apiMails » immédiat rendait ces contrôles
+    // totalement inopérants dès la première donnée réelle.
     if (apiMails.length > 0 && !(resp?.demo)) {
-      return apiMails;
-    }
-    // Utiliser les vrais mails IMAP pour l'onglet inbox
-    if (folder === "inbox" && imapMails.length > 0) {
-      let list = imapMails.map(imapToMailSummary);
-      const r = (rechercheAppliquee ?? "").trim().toLowerCase();
-      if (r) {
-        list = list.filter((m) => m.expediteur.toLowerCase().includes(r) || m.sujet.toLowerCase().includes(r));
+      switch (folder) {
+        case "favoris":
+          // m3 : les favoris sont les mails de la catégorie « Favoris » —
+          // l'ancien filtre des non-lus n'a aucun rapport.
+          list = apiMails.filter((m) => (m.categorie ?? "").trim().toLowerCase() === "favoris");
+          break;
+        case "envoyes":
+          list = (envoyes?.data ?? []).map(envoyeToMailSummary);
+          break;
+        case "brouillons":
+        case "corbeille":
+          list = [];
+          break;
+        default: // inbox
+          list = [...apiMails];
       }
-      list.sort((a, b) => {
-        let va: any, vb: any;
-        if (sortBy === "date") va = new Date(a.recu_le).getTime(), vb = new Date(b.recu_le).getTime();
-        else if (sortBy === "sujet") va = (a.sujet || "").toLowerCase(), vb = (b.sujet || "").toLowerCase();
-        else va = (a.expediteur || "").toLowerCase(), vb = (b.expediteur || "").toLowerCase();
-        if (va < vb) return sortDir === "asc" ? -1 : 1;
-        if (va > vb) return sortDir === "asc" ? 1 : -1;
-        return 0;
-      });
-      return list.map((m) => ({ ...m }));
-    }
-    let list = [...DEMO_MAILS];
-    switch (folder) {
-      case "inbox":
-        break;
-      case "favoris":
-        list = list.filter((m) => !m.lu);
-        break;
-      case "envoyes":
-        list = (envoyes?.data ?? []).map(envoyeToMailSummary);
-        break;
-      case "brouillons":
-        list = [];
-        break;
-      case "corbeille":
-        list = [];
-        break;
+    } else if (folder === "inbox" && imapMails.length > 0) {
+      // Utiliser les vrais mails IMAP pour l'onglet inbox
+      list = imapMails.map(imapToMailSummary);
+    } else {
+      list = [...DEMO_MAILS];
+      switch (folder) {
+        case "inbox":
+          break;
+        case "favoris":
+          list = list.filter((m) => (m.categorie ?? "").trim().toLowerCase() === "favoris");
+          break;
+        case "envoyes":
+          list = (envoyes?.data ?? []).map(envoyeToMailSummary);
+          break;
+        case "brouillons":
+          list = [];
+          break;
+        case "corbeille":
+          list = [];
+          break;
+      }
     }
     if (filtre === "non_lus") list = list.filter((m) => !m.lu);
     const r = (rechercheAppliquee ?? "").trim().toLowerCase();
@@ -488,7 +500,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
       return 0;
     });
     return list.map((m) => ({ ...m }));
-  }, [resp, folder, filtre, rechercheAppliquee, sortBy, sortDir]);
+  }, [resp, folder, filtre, rechercheAppliquee, sortBy, sortDir, envoyes, imapMails, imapToMailSummary, envoyeToMailSummary]);
 
   // ---------- Actions ----------
   const ouvrirNouveau = () => {
@@ -718,8 +730,12 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
 
   // ---------- Actions sélection multiple ----------
   const toggleSelect = (id: number, e?: React.MouseEvent | React.ChangeEvent<HTMLInputElement>) => {
-    // Shift+clic pour sélection par plage (uniquement sur clic souris)
-    if (e instanceof MouseEvent && e.shiftKey && rangeStartId !== null) {
+    // Shift+clic pour sélection par plage (uniquement sur clic souris).
+    // m4 (audit 2026-12-27) : l'événement React est un SyntheticEvent —
+    // « e instanceof MouseEvent » n'était JAMAIS vrai (branche morte).
+    // React.MouseEvent expose shiftKey directement.
+    const isShiftClick = !!e && "shiftKey" in e && e.shiftKey === true;
+    if (isShiftClick && rangeStartId !== null) {
       const ids = mailsDisplay.map((m) => m.id);
       const startIdx = ids.indexOf(rangeStartId);
       const endIdx = ids.indexOf(id);
@@ -993,7 +1009,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
             <input
               type="search"
               className={`mail-search-input ${searchFocused ? 'mail-search-focused' : ''}`}
-              placeholder="Rechercher dans les courriels"
+              placeholder={t.searchPlaceholder}
               value={recherche}
               onChange={(e) => setRecherche(e.target.value)}
               onFocus={() => setSearchFocused(true)}
@@ -1252,15 +1268,15 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
 
             {selectedIds.size > 0 && (
               <div className="mail-bulk-actions">
-                <span className="mail-bulk-label">{selectedIds.size} sélectionné{selectedIds.size > 1 ? "s" : ""}</span>
+                <span className="mail-bulk-label">{selectedIds.size} {t.selectionnes}</span>
                 <button type="button" className="btn btn-outline mail-btn-sm" onClick={() => applyBulkAction("marquerLu")}>
-                  Marquer comme lu
+                  {t.marquerLu}
                 </button>
                 <button type="button" className="btn btn-outline mail-btn-sm" onClick={() => applyBulkAction("marquerNonLu")}>
-                  Marquer comme non lu
+                  {t.marquerNonLu}
                 </button>
                 <button type="button" className="btn btn-outline mail-btn-sm mail-btn-delete" onClick={() => applyBulkAction("supprimer")}>
-                  Supprimer
+                  {t.supprimer}
                 </button>
                 <button type="button" className="btn btn-outline mail-btn-sm" onClick={() => applyBulkAction("marquerFavori")}>
                   Marquer comme favori
@@ -1447,7 +1463,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                   className="btn btn-outline"
                   onClick={() => marquerLu(detail.id)}
                 >
-                  Marquer comme lu
+                  {t.marquerLu}
                 </button>
               )}
               <button

@@ -31,22 +31,10 @@ export function creerDossierSignature(
   return apiAuthPost<DossierCreeResponse>("/api/v1/signature/dossier", body);
 }
 
-// ---------- POST /api/v1/signature/otp ----------
-export interface OtpEnvoyeResponse {
-  message: string;
-  delivered: boolean;
-  dossier_id: number;
-  statut: string;
-}
-
-/** Envoie le code à 6 chiffres par e-mail (valable 10 min). Le code n'est jamais dans la réponse. */
-export function envoyerOtpSignature(dossierId: number): Promise<OtpEnvoyeResponse> {
-  return apiAuthPost<OtpEnvoyeResponse>("/api/v1/signature/otp", {
-    dossier_id: dossierId,
-  });
-}
-
 // ---------- POST /api/v1/signature/signer ----------
+// C3 (audit 2026-12-27) : l'OTP de signature a été complètement retiré —
+// plus de route /signature/otp ni de code à 6 chiffres. La signature
+// repose sur : compte authentifié + consentement explicite + canvas.
 export interface SignatureSigneeResponse {
   dossier_id: number;
   statut: string;
@@ -62,12 +50,11 @@ export interface SignatureSigneeResponse {
 
 export interface SignerPayload {
   dossier_id: number;
-  otp: string;
   consentement: boolean;
   signature_image_base64: string;
 }
 
-/** Signe : 200 statut=scelle, 400 OTP invalide/consentement requis, 403 dossier d'autrui. */
+/** Signe : 200 statut=scelle, 400 consentement requis, 403 dossier d'autrui. */
 export function signerContrat(payload: SignerPayload): Promise<SignatureSigneeResponse> {
   return apiAuthPost<SignatureSigneeResponse>("/api/v1/signature/signer", payload);
 }

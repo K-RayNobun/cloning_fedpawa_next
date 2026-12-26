@@ -256,7 +256,10 @@ export default function Header({ locale: localeProp }: HeaderProps) {
                       <li>
                         <Link
                           role="menuitem"
-                          href="/espace-client/parametres"
+                          // m1 (audit 2026-12-27) : lien localisé via routesFor
+                          // — l'href codé en dur renvoyait vers la page FR
+                          // depuis le miroir /en.
+                          href={`${routes.espaceClient}/parametres`}
                           onClick={() => setDesktopProfileOpen(false)}
                         >
                           <Icon name="steps" size={17} />
@@ -446,7 +449,7 @@ export default function Header({ locale: localeProp }: HeaderProps) {
                     </Link>
                   </li>
                   <li>
-                    <Link href="/espace-client/parametres" onClick={() => setMobileOpen(false)}>
+                    <Link href={`${routes.espaceClient}/parametres`} onClick={() => setMobileOpen(false)}>
                       {t.account.parametres}
                     </Link>
                   </li>
@@ -460,8 +463,9 @@ export default function Header({ locale: localeProp }: HeaderProps) {
             </div>
           )}
 
-          {/* Notifications mobile : item texte (parité desktop — la cloche
-              est desktop-only ; le menu mobile liste la page comme un lien). */}
+          {/* Notifications mobile : item texte — l'accès DESKTOP se fait
+              via le menu profil (icône cloche « Notifications »), le tiroir
+              mobile liste la page comme un lien direct. */}
           {connected && (
             <Link className="mobile-notif-link" href={routes.notifications} onClick={() => setMobileOpen(false)}>
               <Icon name="bell" size={15} /> {t.account.notifications}

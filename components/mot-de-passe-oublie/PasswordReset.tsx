@@ -61,6 +61,11 @@ export default function Forgot({ locale = "fr" }: ForgotProps) {
   const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
   const [otpTimer, setOtpTimer] = useState(179);
   const [canResend, setCanResend] = useState(false);
+  // M18 (audit 2026-12-27) : compteur de renvois — le chrono ne dépendait
+  // que de stage ; après expiration, setStage("otp") était un no-op et
+  // l'effet ne se relançait jamais (chrono figé à 00:00, bouton
+  // définitivement désactivé après un seul renvoi).
+  const [resendCount, setResendCount] = useState(0);
   const [newPwd, setNewPwd] = useState("");
   const [confirmPwd, setConfirmPwd] = useState("");
   const [showPwd, setShowPwd] = useState({ newPwd: false, confirmPwd: false });
@@ -89,7 +94,7 @@ export default function Forgot({ locale = "fr" }: ForgotProps) {
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [stage]);
+  }, [stage, resendCount]);
 
   const showToast = (message: string, type: "success" | "error" = "success") =>
     setToast({ message, type });
@@ -153,7 +158,8 @@ export default function Forgot({ locale = "fr" }: ForgotProps) {
       }
       setOtp(["", "", "", "", "", ""]);
       otpRefs.current[0]?.focus();
-      setStage("otp");
+      // M18 : relance le compte à rebours même si stage est déjà "otp".
+      setResendCount((c) => c + 1);
     } catch (err) {
       catchErr(err, t.toastResendKo);
       setCanResend(true);
