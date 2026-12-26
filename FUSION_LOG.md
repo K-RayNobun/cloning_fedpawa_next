@@ -533,3 +533,29 @@ rendus observés sont réels.
 - **Non-régression** : 16 pages × 2 viewports (1440 sombre / 390 clair),
   0 overflow, 0 erreur JS ; phase 1 re-passée 10/10 ; `next build` OK.
 
+
+### 5. Rebase sur la vague amont (f3f0874) — fusion des deux lignes de travail
+- Le remote avait évolué (mandats 2026-12-24 : toggles admin, paiement direct,
+  audit massif 52 défaillances, refonte mails « type Gmail », segments
+  d'envoi, méga-menu Solutions Métiers, Qui sommes-nous ?, Publications).
+- Résolution : Header fusionné (structure 2 niveaux de cette session +
+  fonctionnalités amont : Solutions Métiers, Publications, Qui sommes-nous ?,
+  en-tête tiroir mobile OSI) ; ThemeToggle fusionné (API amont id/size/label
+  + clé/persistance/sync multi-onglets de cette session, classe .mode-toggle) ;
+  CSS : compactage mononiveau amult remplacé par la barre 2 niveaux, sélecteurs
+  .theme-toggle renommés .mode-toggle.
+- Mails : le composant REFAIT de cette session est conservé (design vérifié
+  8-8,5/10) et les AJOUTS FONCTIONNELS amont sont portés : segments de
+  ciblage (pills manuel/segment + sélecteur + payload), badge fournisseur
+  d'envoi, regex CC. La surcouche Gmail amult (mail-item-*, compose-rows)
+  est retirée du JSX et de la CSS.
+- Publications : composant de cette session conservé + portage amult des
+  spinners (btn-spinner/is-loading) et de la validation d'URL du lien.
+- legacy-complex.css : toutes les règles .mail-/.apub- (base + vague Gmail,
+  108 règles) retirées — styles/admin-ui.css devient la source unique.
+- Méga-menu : panneau rendu totalement opaque (#060C19) + ombre renforcée
+  (le hero transparaissait derrière le rgba .99).
+- Recette post-fusion : build OK, phase 1 10/10, 16 pages × 2 viewports
+  0 overflow / 0 erreur JS, méga-menu ancré sous la barre (1440px, h=412,
+  overflow 0), compose segments vérifié (pills + sélecteur + bascule),
+  admin mails/publications 8-8,5/10 VLM (sombre + clair), mobile 390 0 overflow.
