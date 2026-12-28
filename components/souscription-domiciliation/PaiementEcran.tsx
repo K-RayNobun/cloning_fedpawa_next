@@ -29,6 +29,13 @@ import {
   schedulePaymentDetectedEvent,
   PAYMENT_SIMULATION_DELAY_MS,
 } from "@/lib/recette-simulation";
+import {
+  CAMEROON_PHONE_PATTERN,
+  PHONE_FORMAT_HINT,
+  PHONE_INVALID_MESSAGE,
+  isValidCameroonPhone,
+  normalizeCameroonPhone,
+} from "@/lib/phone";
 
 /** Services SANS contrat (règle métier phase 2) : paiement seul + félicitations. */
 export function serviceDepuisPack(pack?: string | null): string {
@@ -150,6 +157,11 @@ export default function PaiementEcran({
   // ==========================================================================
   const payer = async () => {
     if (!draftId) return;
+    // Validation client du numéro (formats variés acceptés, cf. lib/phone).
+    if (!isValidCameroonPhone(phone)) {
+      setErrorMsg(PHONE_INVALID_MESSAGE);
+      return;
+    }
     setPaying(true);
     setErrorMsg(null);
     try {
@@ -159,8 +171,9 @@ export default function PaiementEcran({
         transaction_id?: string | null;
         message?: string;
       }>(`/api/v1/souscription/${draftId}/pay`, {
-        phone,
-        telephone: phone, // compat : les deux variantes sont acceptées
+        // Normalisé en +2376XXXXXXXX avant envoi (Campay exige l'indicatif).
+        phone: normalizeCameroonPhone(phone),
+        telephone: normalizeCameroonPhone(phone), // compat : les deux variantes sont acceptées
         operator: operateur ?? undefined,
         operateur: operateur ?? undefined,
       });
@@ -411,12 +424,19 @@ export default function PaiementEcran({
                     <input
                       id="pay-phone-ecran"
                       type="tel"
+                      inputMode="tel"
+                      autoComplete="tel-national"
+                      pattern={CAMEROON_PHONE_PATTERN}
+                      title="Format attendu : +237 6 XX XX XX XX (ex : +237 6 72 03 98 43)"
                       className="paiement-form-control"
-                      placeholder="+237 6XX XXX XXX"
+                      placeholder="+237 6 XX XX XX XX"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                     />
                   </div>
+                  <small className="paiement-form-help">
+                    {PHONE_FORMAT_HINT}
+                  </small>
                   <small className="paiement-form-help">
                     {operateur
                       ? `Opérateur détecté : ${operateur === "MTN" ? "MTN Mobile Money" : "Orange Money"} — vous recevrez une demande de retrait à valider sur ce numéro.`
