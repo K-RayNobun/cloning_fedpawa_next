@@ -146,7 +146,7 @@ const jsonLd = {
 
 export default function EnRootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="navy" data-mode="dark"
+    <html lang="en" data-theme="navy" data-mode="light"
       className={`${playfair.variable} ${openSans.variable}`}>
       <head>
         <script

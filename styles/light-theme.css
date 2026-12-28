@@ -1,0 +1,333 @@
+/* ==========================================================
+   FEDPAWA — THÈME CLAIR (blanc dominant + bleu nuit)
+   ========================================================== */
+/* Demande client (recette UI) : la couleur MAJEURE du thème clair doit être
+   le BLANC, et la 2ème couleur le BLEU NUIT #15294D, appliquée aux composants
+   qui doivent se mettre en avant par rapport au blanc : barre de navigation,
+   top-bar, tiroir mobile, footer, bandes CTA/statistiques, boutons primaires.
+   Palette reprise du design historique des branches antérieures
+   (feat/ui-refonte-48h, feat/alt-prod : --color-bg-main #ffffff,
+   --color-primary #15294D, accent or #D4AF37), avec :
+   - le header (navbar) en bleu nuit plein (nouvelle demande explicite) ;
+   - l'or conservé uniquement comme accent (kickers, icônes, valeurs chiffrées
+     en #B8952B lisible sur blanc) ;
+   - les bandes « hero » de page claires (voile ivoire sur l'image).
+   Cette couche est non-layered et importée EN DERNIER dans theme-order.css :
+   elle gagne la cascade sur reference-theme.css (thème sombre) uniquement
+   sous html[data-mode="light"]. En data-mode="dark", le sombre navy/or
+   de reference-theme.css s'applique inchangé. */
+
+/* ---------- 1. Tokens du thème clair ---------- */
+html[data-mode="light"] {
+  /* Couleur d'action = bleu nuit (2ème couleur majeure) */
+  --color-primary: #15294D;
+  --color-primary-hover: #0A1424;
+  --color-primary-light: #213b6b;
+  --color-primary-soft: #eef2f8;
+  /* Accent or — assombri pour rester lisible sur blanc */
+  --color-gold: #B8952B;
+  --color-gold-soft: #D4AF37;
+  /* Surfaces claires : le blanc est la couleur majeure */
+  --color-bg-main: #ffffff;
+  --color-bg-alt: #FAF9F6;
+  --color-bg-section: #F3F1EC;
+  --color-bg-input: #ffffff;
+  /* Textes sombres sur fonds clairs */
+  --color-heading: #0A1424;
+  --color-text-main: #1E293B;
+  --color-text-muted: #5A6478;
+  --color-text-light: #94A3B8;
+  --color-on-primary: #ffffff;
+  /* Bordures ivoire du design historique */
+  --color-border: #E2DDD5;
+  --color-border-strong: #C9C2B6;
+  /* États (palette historique) */
+  --color-success: #1E7D4F;
+  --color-danger: #C0392B;
+  --color-warning: #8A6D1D;
+  /* Ombres légères */
+  --shadow-card: 0 8px 30px rgba(10, 20, 36, 0.10);
+  --shadow-card-hover: 0 18px 50px rgba(10, 20, 36, 0.18);
+  --shadow-btn: 0 6px 16px rgba(21, 41, 77, 0.30);
+  --shadow-btn-hover: 0 10px 24px rgba(21, 41, 77, 0.45);
+  --shadow-gold: 0 0 0 1px rgba(184, 149, 43, 0.35);
+  /* Le verre devient blanc translucide (cartes, TOC, notifications) */
+  --glass-bg: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(21, 41, 77, 0.16);
+}
+
+/* ---------- 2. Navbar bleu nuit (élément à mettre en avant) ---------- */
+html[data-mode="light"] .site-header {
+  background: #15294D;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+}
+html[data-mode="light"] .site-header.scrolled {
+  background: rgba(15, 32, 56, 0.97);
+  box-shadow: 0 10px 34px rgba(10, 20, 36, 0.35);
+}
+html[data-mode="light"] .brand-copy strong { color: #ffffff; }
+html[data-mode="light"] .brand-copy small { color: var(--color-gold-soft); }
+html[data-mode="light"] .brand-logo { border-color: rgba(212, 175, 55, 0.6); }
+html[data-mode="light"] .nav-link { color: #E7ECF5; }
+html[data-mode="light"] .nav-link:hover { color: #ffffff; }
+html[data-mode="light"] .nav-link.is-active { color: var(--color-gold-soft); }
+html[data-mode="light"] .nav-drop-btn { color: #E7ECF5; }
+html[data-mode="light"] .nav-drop-btn:hover,
+html[data-mode="light"] .nav-drop.open .nav-drop-btn { color: #ffffff; }
+html[data-mode="light"] .lang-toggle {
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+}
+html[data-mode="light"] .lang-toggle:hover { border-color: var(--color-gold-soft); color: var(--color-gold-soft); }
+html[data-mode="light"] .menu-toggle span { background: #ffffff; }
+html[data-mode="light"] .top-bar-demo { color: #A8B3C9; }
+html[data-mode="light"] .nav-profile-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: var(--color-gold-soft);
+}
+html[data-mode="light"] .nav-profile-btn:hover {
+  background: var(--color-gold-soft);
+  color: #15294D;
+}
+
+/* Panneaux déroulants (desktop) : blancs, au-dessus de la navbar bleue */
+html[data-mode="light"] .nav-drop-panel {
+  background: #ffffff;
+  border-color: #E2E8F0;
+  box-shadow: 0 18px 50px rgba(10, 20, 36, 0.18);
+}
+html[data-mode="light"] .nav-drop-item { color: #1E293B; }
+html[data-mode="light"] .nav-drop-item:hover {
+  background: var(--color-primary-soft);
+  color: #15294D;
+}
+html[data-mode="light"] .nav-drop-footer { border-top-color: #E2DDD5; }
+html[data-mode="light"] .profile-menu {
+  background: #ffffff;
+  border-color: #E2E8F0;
+  box-shadow: 0 18px 50px rgba(10, 20, 36, 0.18);
+}
+html[data-mode="light"] .profile-menu a,
+html[data-mode="light"] .profile-menu button { color: #1E293B; }
+html[data-mode="light"] .profile-menu a:hover,
+html[data-mode="light"] .profile-menu button:hover {
+  background: var(--color-primary-soft);
+  color: #15294D;
+}
+html[data-mode="light"] .profile-menu-logout { color: #C0392B; }
+html[data-mode="light"] .profile-menu-logout:hover {
+  background: rgba(192, 57, 43, 0.08) !important;
+  color: #C0392B !important;
+}
+
+/* ---------- 3. Bandes bleu nuit conservées (standout) ---------- */
+/* top-bar, tiroir mobile, footer, promo, intermède, CTA et stats restent
+   bleu nuit — ce sont les composants « qui se mettent en avant ». */
+html[data-mode="light"] .top-bar { background-color: #0A1424; }
+html[data-mode="light"] .footer-trust { border-top-color: rgba(212, 175, 55, 0.25); }
+/* Bordure des cartes bleu nuit sur fond clair : liseré or, pas verre clair */
+html[data-mode="light"] .stats-band,
+html[data-mode="light"] .proof-stat {
+  border-color: rgba(212, 175, 55, 0.3);
+}
+html[data-mode="light"] .cta-band,
+html[data-mode="light"] .cta-section { border: none; }
+
+/* ---------- 4. Hero de page clair (voile ivoire, design historique) ---------- */
+html[data-mode="light"] .page-hero {
+  background-image: linear-gradient(120deg, rgba(250, 249, 246, 0.94) 0%, rgba(243, 241, 236, 0.86) 55%, rgba(238, 242, 248, 0.78) 100%), url("/assets/images/hero_page_band.jpg");
+}
+html[data-mode="light"] .page-hero::before {
+  background:
+    radial-gradient(600px 420px at 82% 12%, rgba(21, 41, 77, 0.08), transparent 65%),
+    radial-gradient(700px 520px at 8% 88%, rgba(184, 149, 43, 0.10), transparent 70%);
+}
+html[data-mode="light"] .page-hero::after {
+  background-image: linear-gradient(rgba(21, 41, 77, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(21, 41, 77, 0.05) 1px, transparent 1px);
+}
+html[data-mode="light"] .hero-badge {
+  background: var(--color-primary-soft);
+  border-color: rgba(21, 41, 77, 0.2);
+  color: #15294D;
+}
+html[data-mode="light"] .page-hero .subtitle { color: #8A6D1D; }
+html[data-mode="light"] .hero-kicker { color: #B8952B; }
+
+/* ---------- 5. Boutons et pilules d'action : bleu nuit ---------- */
+html[data-mode="light"] .btn-primary {
+  background: linear-gradient(135deg, #1D355C, #15294D);
+  color: #ffffff;
+  box-shadow: var(--shadow-btn);
+}
+html[data-mode="light"] .btn-primary:hover {
+  background: linear-gradient(135deg, #15294D, #0A1424);
+  color: #ffffff;
+}
+html[data-mode="light"] .chip.active,
+html[data-mode="light"] .switch-btn.active-avec,
+html[data-mode="light"] .toc-mobile a.is-active {
+  background: linear-gradient(135deg, #1D355C, #15294D);
+  color: #ffffff;
+}
+html[data-mode="light"] .stepper-dot,
+html[data-mode="light"] .author-avatar,
+html[data-mode="light"] .plan-badge {
+  background: linear-gradient(135deg, #1D355C, #15294D);
+  color: #ffffff;
+}
+html[data-mode="light"] .switch-btn.active-sans { color: #C0392B; }
+html[data-mode="light"] .compare-val.sans { color: #C0392B; }
+html[data-mode="light"] .process-step.reached .process-step-dot {
+  background: linear-gradient(135deg, #1D355C, #15294D);
+  color: #ffffff;
+}
+html[data-mode="light"] .process-rail-fill,
+html[data-mode="light"] .quiz-progress-fill {
+  background: linear-gradient(180deg, #213b6b, #15294D);
+}
+html[data-mode="light"] .reading-progress-bar {
+  background: linear-gradient(90deg, #15294D, #213b6b);
+  box-shadow: 0 0 10px rgba(21, 41, 77, 0.5);
+}
+
+/* ---------- 6. Cartes : blanc sur fond blanc, ombre légère ---------- */
+html[data-mode="light"] .home-card,
+html[data-mode="light"] .profile-card,
+html[data-mode="light"] .service-card,
+html[data-mode="light"] .plan-card {
+  background: #ffffff;
+  border-color: #E2DDD5;
+}
+html[data-mode="light"] .profile-card.active {
+  background: linear-gradient(160deg, rgba(184, 149, 43, 0.08), #ffffff 70%);
+  border-color: var(--color-gold);
+}
+html[data-mode="light"] .service-card.active {
+  background: linear-gradient(160deg, rgba(184, 149, 43, 0.08), #ffffff 75%);
+  border-color: var(--color-gold);
+}
+html[data-mode="light"] .plan-card.popular {
+  background: linear-gradient(165deg, rgba(184, 149, 43, 0.10) 0%, #ffffff 60%);
+}
+html[data-mode="light"] .home-card::before,
+html[data-mode="light"] .profile-card::before {
+  background: linear-gradient(120deg, rgba(21, 41, 77, 0.06), transparent 50%);
+}
+html[data-mode="light"] .quiz,
+html[data-mode="light"] .calc,
+html[data-mode="light"] .quiz-teaser {
+  background: #ffffff;
+  border-color: #E2DDD5;
+}
+html[data-mode="light"] .quiz::before {
+  background: radial-gradient(circle, rgba(21, 41, 77, 0.07), transparent 70%);
+}
+html[data-mode="light"] .quiz-teaser::after { border-color: rgba(21, 41, 77, 0.15); }
+html[data-mode="light"] .calc-summary {
+  background: #F4F6FA;
+  border-color: #E2DDD5;
+}
+html[data-mode="light"] .journey-screen {
+  background: linear-gradient(165deg, #ffffff 0%, #F4F6FA 100%);
+  border-color: #E2DDD5;
+}
+html[data-mode="light"] .journey-screen-bar {
+  background: #0A1424;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+html[data-mode="light"] .faq-form-card {
+  background: linear-gradient(150deg, rgba(184, 149, 43, 0.07), #ffffff 60%);
+  border-color: #E2DDD5;
+}
+html[data-mode="light"] .case-results {
+  background: linear-gradient(150deg, rgba(184, 149, 43, 0.10), rgba(21, 41, 77, 0.04));
+  border-left-color: #E2DDD5;
+}
+html[data-mode="light"] .obstacle-card.reponse {
+  background: linear-gradient(150deg, rgba(184, 149, 43, 0.12), rgba(184, 149, 43, 0.04));
+  border-color: rgba(184, 149, 43, 0.4);
+}
+html[data-mode="light"] .qualification-sub {
+  background: linear-gradient(165deg, rgba(184, 149, 43, 0.08) 0%, #ffffff 55%, #F4F6FA 100%);
+  border-color: #E2DDD5;
+}
+html[data-mode="light"] .qualification-sub h3 { color: #0A1424; }
+
+/* ---------- 7. Slider avant/après en teintes claires ---------- */
+html[data-mode="light"] .ba-side-sans { background: linear-gradient(140deg, #EEF0F5, #E3E6EE 70%); }
+html[data-mode="light"] .ba-side-avec { background: linear-gradient(140deg, rgba(184, 149, 43, 0.16), #F4F6FA 65%); }
+html[data-mode="light"] .ba-side-sans .ba-tag {
+  background: rgba(192, 57, 43, 0.08);
+  border-color: rgba(192, 57, 43, 0.35);
+  color: #C0392B;
+}
+html[data-mode="light"] .ba-side-avec .ba-tag {
+  background: rgba(30, 125, 79, 0.08);
+  border-color: rgba(30, 125, 79, 0.35);
+  color: #1E7D4F;
+}
+html[data-mode="light"] .ba-side-sans .ba-list svg { color: #C0392B; }
+
+/* ---------- 8. Pilules de profil : lisibles sur blanc ---------- */
+html[data-mode="light"] .profile-pill-diaspora { color: #8A6D1D; }
+html[data-mode="light"] .profile-pill-local {
+  background: rgba(37, 99, 235, 0.10);
+  color: #2563EB;
+}
+html[data-mode="light"] .profile-pill-investisseur,
+html[data-mode="light"] .profile-pill-investor {
+  background: rgba(30, 125, 79, 0.10);
+  color: #1E7D4F;
+}
+html[data-mode="light"] .profile-pill-pme {
+  background: rgba(192, 57, 43, 0.10);
+  color: #C0392B;
+}
+
+/* ---------- 9. Widgets flottants, TOC mobile, drawer ---------- */
+html[data-mode="light"] .back-to-top {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: #E2DDD5;
+  color: #15294D;
+}
+html[data-mode="light"] .back-to-top:hover {
+  background: #15294D;
+  color: #ffffff;
+}
+html[data-mode="light"] .toc-mobile {
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom-color: #E2DDD5;
+}
+html[data-mode="light"] .toc a:hover { background: rgba(21, 41, 77, 0.05); }
+html[data-mode="light"] .contact-drawer {
+  background: linear-gradient(180deg, #ffffff, #F6F8FB);
+  border-left-color: #E2DDD5;
+  box-shadow: -24px 0 70px rgba(10, 20, 36, 0.25);
+}
+html[data-mode="light"] .contact-modal-backdrop { background: rgba(10, 20, 36, 0.55); }
+html[data-mode="light"] .nav-backdrop { background: rgba(10, 20, 36, 0.45); }
+
+/* ---------- 10. Sections alternées et divers ---------- */
+html[data-mode="light"] body > main .section-alt,
+html[data-mode="light"] .section-alt.glass {
+  background-image: radial-gradient(rgba(21, 41, 77, 0.045) 1px, transparent 1px);
+}
+html[data-mode="light"] .quote-mark { color: rgba(21, 41, 77, 0.10); }
+html[data-mode="light"] .gallery-item { border-color: #E2DDD5; }
+html[data-mode="light"] .gallery-item:hover { border-color: rgba(184, 149, 43, 0.45); }
+html[data-mode="light"] .gallery-item figcaption strong { color: #8A6D1D; }
+html[data-mode="light"] ::selection { background: rgba(21, 41, 77, 0.85); color: #ffffff; }
+html[data-mode="light"] ::-webkit-scrollbar-track { background: #F4F6FA; }
+html[data-mode="light"] ::-webkit-scrollbar-thumb { background: #C9C2B6; }
+html[data-mode="light"] ::-webkit-scrollbar-thumb:hover { background: #B8952B; }
+
+/* ---------- 11. Formulaires ---------- */
+html[data-mode="light"] .form-control:focus {
+  border-color: #15294D;
+  box-shadow: 0 0 0 3px rgba(21, 41, 77, 0.12);
+}
+html[data-mode="light"] .faq-search .form-control { background: #ffffff; }
+
+/* ---------- 12. Notification popup (clair) : variables déjà prévues
+   dans components/pwa/NotificationPopup.tsx via data-mode="light". ---------- */

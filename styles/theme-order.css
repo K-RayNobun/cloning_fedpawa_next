@@ -2,17 +2,22 @@
    Next émet les chunks CSS dans un ordre non contrôlable (constaté :
    sombre AVANT clair). Le règlement ne repose donc pas sur l'ordre mais
    sur les Cascade Layers : globals.css est confiné dans @layer legacy
-   (voir app/globals.css) et les deux couches ci-dessous, non-layered,
-   gagnent la cascade quelle que soit la charge. Ordre conservé par
-   lisibilité :
-     1. globals.css        (socle legacy clair)
-     2. reference-theme.css (couche design sombre — doit gagner)
-     3. legacy-complex.css  (habillage métier extrait de complex.css, F2)
-   Les layouts (FR, EN) et not-found importent uniquement ce fichier. */
+   (voir app/globals.css) et les couches ci-dessous, non-layered, gagnent
+   la cascade quelle que soit la charge. Ordre conservé par lisibilité :
+     1. globals.css          (socle legacy clair)
+     2. reference-theme.css  (couche design sombre navy/or)
+     3. legacy-complex.css   (habillage métier extrait de complex.css, F2)
+     4. souscription-form.css / paiement-dynamique.css / admin-ui.css
+                             (habillages fonctionnels dédiés)
+     5. light-theme.css      (thème clair blanc + bleu nuit — gagne en
+        html[data-mode="light"], layouts FR/EN/not-found)
+   light-theme.css reste EN DERNIER : ses règles de thème doivent gagner
+   sur tous les habillages métier quel que soit leur ordre d'import. */
 
 @import "../app/globals.css";
 @import "../app/reference-theme.css";
 @import "./legacy-complex.css";
 @import "./souscription-form.css";
 @import "./paiement-dynamique.css";
-@import "./admin-ui.css"; /* refonte UI admin (mails + publications) */
+@import "./admin-ui.css";
+@import "./light-theme.css";

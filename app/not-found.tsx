@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 
 export default function RootNotFound() {
   return (
-    <html lang="fr" data-theme="navy" data-mode="dark"
+    <html lang="fr" data-theme="navy" data-mode="light"
       className={`${playfair.variable} ${openSans.variable}`}>
       <head>
         {/* Thème jour/nuit : restaure le mode choisi AVANT la première
