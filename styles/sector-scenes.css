@@ -812,6 +812,281 @@
   .sector-hero .sector-hero-stats { opacity: 1 !important; }
 }
 
+/* ==========================================================
+   COUCHE V3 (mandat 2026-12-29) — scènes sectorielles enrichies :
+   démarrage à l'entrée à l'écran (sinon l'animation est finie avant
+   que l'utilisateur arrive à la scène), parallaxe au pointeur,
+   mobilier/personnages, ondes de respiration, kanban qui progresse
+   pièce par pièce, porte qui s'ouvre, courbe qui se redessine en
+   boucle avec fusée tractée, tampon à onde de choc, globe en rotation.
+   ========================================================== */
+
+/* --- Démarrage : animations CSS figées tant que la section n'est pas visible --- */
+.sector-scene:not(.in-view) .scene-svg,
+.sector-scene:not(.in-view) .scene-svg *,
+.sector-scene:not(.in-view) .scene-hud-corner { animation-play-state: paused; }
+
+/* --- Parallaxe au pointeur (variables --mx/--my posées par SectorSolution) --- */
+.scene-hud {
+  transform: perspective(1100px) rotateY(calc(var(--mx, 0) * 2.2deg)) rotateX(calc(var(--my, 0) * -2.2deg));
+  transition: transform 0.3s ease-out;
+  will-change: transform;
+}
+@media (hover: none) { .scene-hud { transform: none; } }
+.sector-scene-art { position: relative; }
+.scene-layer-main {
+  position: relative;
+  z-index: 1;
+  transform: translate3d(calc(var(--mx, 0) * 6px), calc(var(--my, 0) * 6px), 0);
+  transition: transform 0.35s ease-out;
+}
+.scene-layer-back {
+  position: absolute;
+  inset: -4% -6%;
+  z-index: 0;
+  border-radius: 20px;
+  background: radial-gradient(60% 60% at 50% 45%, rgba(240, 199, 94, 0.10), transparent 70%);
+  transform: translate3d(calc(var(--mx, 0) * -9px), calc(var(--my, 0) * -9px), 0) scale(0.97);
+  transition: transform 0.35s ease-out;
+}
+
+/* --- 1. Juristes : mobilier, portes, halo de la pièce visitée --- */
+.fp-door, .fp-furniture { opacity: 0; animation: sceneFadeUp 0.7s ease forwards; }
+.fp-furniture { filter: drop-shadow(0 0 3px rgba(240, 199, 94, 0.35)); }
+/* Vitrine du commerçant : halo chaud qui respire */
+.cm-window-glow { transform-box: fill-box; transform-origin: center; animation: sceneRay 4.5s ease-in-out infinite; }
+/* Continents du globe : défilement horizontal lent (rogné par le cercle) */
+.rm-land { animation: sceneLand 14s linear infinite; }
+@keyframes sceneLand {
+  from { transform: translateX(-150px); }
+  to { transform: translateX(150px); }
+}
+.fp-visit {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sceneVisit 10s ease-in-out infinite;
+}
+@keyframes sceneVisit {
+  0% { opacity: 0; transform: scale(0.5); }
+  5% { opacity: 0.5; transform: scale(1); }
+  16% { opacity: 0.15; transform: scale(1.6); }
+  22%, 100% { opacity: 0; transform: scale(1.8); }
+}
+
+/* --- 2. Santé mentale : aura, ondes, patient, plante, rayons, particules --- */
+.mh-aura { transform-box: fill-box; transform-origin: center; animation: sceneBreathe 6s ease-in-out infinite; }
+.mh-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sceneRipple 6s ease-out infinite;
+}
+@keyframes sceneRipple {
+  0% { transform: scale(0.55); opacity: 0.85; stroke-width: 1.6; }
+  100% { transform: scale(2.4); opacity: 0; stroke-width: 0.6; }
+}
+.mh-figure { transform-box: fill-box; transform-origin: 50% 100%; animation: sceneBreathe 6s ease-in-out infinite; }
+.mh-leaf { transform-box: fill-box; transform-origin: 50% 100%; animation: sceneSway 5.5s ease-in-out infinite; }
+.mh-leaf-2 { animation-delay: -1.8s; }
+.mh-leaf-3 { animation-delay: -3.1s; }
+@keyframes sceneSway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3.5deg); }
+}
+.mh-ray { animation: sceneRay 4.2s ease-in-out infinite; }
+@keyframes sceneRay {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.75; }
+}
+.mh-wave { animation: sceneWaveLoop 7s linear infinite; }
+.mh-wave-2 { animation-duration: 10s; animation-direction: reverse; }
+@keyframes sceneWaveLoop { to { transform: translateX(-80px); } }
+.mh-particle { animation: sceneParticle 5s ease-in-out infinite; }
+@keyframes sceneParticle {
+  0% { transform: translateY(6px); opacity: 0; }
+  30% { opacity: 0.8; }
+  100% { transform: translateY(-16px); opacity: 0; }
+}
+
+/* --- 3. Associations : halo du siège --- */
+.as-halo { transform-box: fill-box; transform-origin: center; animation: sceneBreathe 4s ease-in-out infinite; }
+.as-packet { opacity: 0; animation: scenePacketVis 12s linear infinite; }
+@keyframes scenePacketVis {
+  0% { opacity: 0; }
+  4% { opacity: 1; }
+  96% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* --- 4. Consultants : balayage du flux, cartes qui progressent colonne par colonne --- */
+.co-scan { animation: sceneScan 7.2s linear infinite; }
+@keyframes sceneScan {
+  from { transform: translateX(0); }
+  to { transform: translateX(232px); }
+}
+.co-card {
+  opacity: 1; /* remplace l'opacité 0 de la V1 : la carte en attente reste visible en PROSPECT */
+  animation: sceneCardFlow 7.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  will-change: transform;
+}
+@keyframes sceneCardFlow {
+  0%, 14% { transform: translateX(0); opacity: 1; }
+  22%, 36% { transform: translateX(72px); opacity: 1; }
+  44%, 58% { transform: translateX(144px); opacity: 1; }
+  66%, 82% { transform: translateX(216px); opacity: 1; }
+  87% { transform: translateX(216px); opacity: 0; }
+  88% { transform: translateX(0); opacity: 0; }
+  93%, 100% { transform: translateX(0); opacity: 1; }
+}
+.co-signed, .co-paid { opacity: 0; animation: sceneShowSigned 7.2s linear infinite; }
+.co-paid { animation-name: sceneShowPaid; }
+@keyframes sceneShowSigned {
+  0%, 44% { opacity: 0; }
+  48%, 84% { opacity: 1; }
+  88%, 100% { opacity: 0; }
+}
+@keyframes sceneShowPaid {
+  0%, 66% { opacity: 0; }
+  70%, 84% { opacity: 1; }
+  88%, 100% { opacity: 0; }
+}
+
+/* --- 5. Commerçants : porte, reflet, pancarte, articles, pièces, compteur --- */
+.cm-door { transform-box: fill-box; transform-origin: 0 50%; animation: sceneDoorOpen 7.2s ease-in-out infinite; }
+@keyframes sceneDoorOpen {
+  0%, 10% { transform: scaleX(1); }
+  20%, 52% { transform: scaleX(0.08); }
+  64%, 100% { transform: scaleX(1); }
+}
+.cm-sheen { animation: sceneSheen 5s ease-in-out infinite; }
+@keyframes sceneSheen {
+  0% { transform: translateX(0); opacity: 0; }
+  15% { opacity: 1; }
+  60% { opacity: 0.6; }
+  100% { transform: translateX(210px); opacity: 0; }
+}
+.cm-sign { transform-box: fill-box; transform-origin: 50% 0; animation: sceneSwing 3.4s ease-in-out infinite; }
+@keyframes sceneSwing {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+.cm-goods { transform-box: fill-box; animation: sceneBob 3.2s ease-in-out infinite; }
+@keyframes sceneBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.6px); }
+}
+.cm-coin { opacity: 0; animation: sceneCoinVis 7.2s linear infinite; }
+@keyframes sceneCoinVis {
+  0% { opacity: 0; }
+  3% { opacity: 1; }
+  93% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.cm-ledger-fill { transform-box: fill-box; transform-origin: 0 50%; animation: sceneLedger 7.2s linear infinite; }
+@keyframes sceneLedger {
+  0%, 40% { transform: scaleX(0); }
+  45%, 50% { transform: scaleX(0.34); }
+  55%, 60% { transform: scaleX(0.67); }
+  66%, 100% { transform: scaleX(1); }
+}
+
+/* --- 6. Startups : courbe qui se redessine, aire, jalons, étincelles --- */
+/* La fusée est positionnée par animateMotion : l'ancienne animation sceneRise
+   (translation fixe) la décalerait hors du cadre. */
+.st-rocket { animation: none; }
+.st-trail { transform-box: fill-box; transform-origin: 50% 100%; animation: sceneSpark 1.2s ease-out infinite; }
+.st-curve { animation: sceneCurveDraw 9s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+@keyframes sceneCurveDraw {
+  0% { stroke-dashoffset: 420; }
+  33%, 100% { stroke-dashoffset: 0; }
+}
+.st-area { animation: sceneAreaIn 9s ease infinite; }
+@keyframes sceneAreaIn {
+  0%, 20% { opacity: 0; }
+  33%, 100% { opacity: 1; }
+}
+.st-milestone {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sceneMilestone 9s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+@keyframes sceneMilestone {
+  0% { opacity: 0; transform: scale(0.4); }
+  5% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.st-spark { transform-box: fill-box; transform-origin: center; animation: sceneSpark 1.6s ease-out infinite; }
+@keyframes sceneSpark {
+  0% { opacity: 0; transform: scale(0.4); }
+  40% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.8); }
+}
+
+/* --- 7. Marchés publics : progression, texte qui se tape, cases, tampon --- */
+.mp-progress-fill { transform-box: fill-box; transform-origin: 0 50%; animation: sceneProgress 6s linear infinite; }
+@keyframes sceneProgress {
+  0%, 5% { transform: scaleX(0); }
+  6%, 15% { transform: scaleX(0.25); }
+  16%, 25% { transform: scaleX(0.5); }
+  26%, 35% { transform: scaleX(0.75); }
+  36%, 100% { transform: scaleX(1); }
+}
+.mp-text { transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(0); animation: sceneType 6s linear infinite; }
+@keyframes sceneType {
+  0% { transform: scaleX(0); }
+  7%, 100% { transform: scaleX(1); }
+}
+.mp-check { opacity: 0; transform-box: fill-box; transform-origin: center; animation: sceneCheck 6s linear infinite; }
+@keyframes sceneCheck {
+  0% { opacity: 0; transform: scale(0.3); }
+  2% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.mp-stamp {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sceneStamp 6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+@keyframes sceneStamp {
+  0%, 41% { opacity: 0; transform: scale(1.9) rotate(-10deg); }
+  44% { opacity: 1; transform: scale(0.92) rotate(-8deg); }
+  47% { transform: scale(1.05) rotate(-8deg); }
+  50%, 100% { opacity: 1; transform: scale(1) rotate(-8deg); }
+}
+.mp-shock {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sceneShock 6s ease-out infinite;
+}
+@keyframes sceneShock {
+  0%, 42% { opacity: 0; transform: scale(0.5); }
+  44% { opacity: 0.9; }
+  60%, 100% { opacity: 0; transform: scale(2.4); }
+}
+
+/* --- 8. Télétravail : plis, étoiles, extrémités des arcs --- */
+.rm-packet { opacity: 0; animation: scenePacketVis 4s linear infinite; }
+.rm-star { animation: sceneTwinkle 3s ease-in-out infinite; }
+@keyframes sceneTwinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.9; }
+}
+.rm-end { transform-box: fill-box; transform-origin: center; animation: sceneSpark 2.4s ease-out infinite; }
+.rm-hq-pulse { transform-box: fill-box; transform-origin: center; animation: scenePulse 2.6s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sector-scene .scene-svg, .sector-scene .scene-svg * { animation: none !important; }
+  .fp-door, .fp-furniture, .fp-visit, .st-milestone, .mp-check, .mp-stamp, .co-signed, .co-paid, .cm-coin, .as-packet, .rm-packet { opacity: 1 !important; }
+  .mp-text, .mp-progress-fill, .cm-ledger-fill { transform: none !important; }
+  .scene-hud, .scene-layer-main, .scene-layer-back { transform: none !important; }
+}
+@media (max-width: 767px) {
+  .scene-hud-tag { font-size: 0.56rem; letter-spacing: 0.18em; }
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 991px) {
   .sector-narrative { grid-template-columns: 1fr; }
@@ -830,4 +1105,11 @@
   .sector-narrative-visual img { animation: none !important; }
   .fp-room, .as-node, .mh-chair, .mp-step, .st-area { opacity: 1 !important; }
   .fp-path, .st-curve { stroke-dashoffset: 0 !important; }
+}
+@media (max-width: 575px) {
+  /* Scène : pleine largeur disponible et HUD dégagé du titre sur mobile */
+  .sector-scene .container { padding: 0 12px; }
+  .sector-scene-art { max-width: none; }
+  .scene-hud { padding: 14px 6px 10px; }
+  .sector-scene .sector-scene-copy { margin-bottom: 20px; }
 }

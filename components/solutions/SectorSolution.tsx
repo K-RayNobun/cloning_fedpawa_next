@@ -225,6 +225,49 @@ export default function SectorSolution({
   // Récit vertical : l'étape active suit le scroll.
   const [activeStep, setActiveStep] = useState(0);
   const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
+  // Scène animée : démarrage à l'entrée à l'écran + parallaxe au pointeur.
+  const sceneRef = useRef<HTMLElement | null>(null);
+  const hudRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const section = sceneRef.current;
+    if (!section) return;
+    const svgs = Array.from(section.querySelectorAll<SVGSVGElement>("svg.scene-svg"));
+    const freeze = () => svgs.forEach((s) => { s.setCurrentTime(0); s.pauseAnimations(); });
+    freeze();
+    if (!("IntersectionObserver" in window)) {
+      section.classList.add("in-view");
+      svgs.forEach((s) => s.unpauseAnimations());
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          section.classList.add("in-view");
+          svgs.forEach((s) => { s.setCurrentTime(0); s.unpauseAnimations(); });
+          io.disconnect();
+        }
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(section);
+    return () => io.disconnect();
+  }, []);
+
+  const onHudMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const el = hudRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
+    el.style.setProperty("--my", (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+  };
+  const onHudLeave = () => {
+    const el = hudRef.current;
+    if (!el) return;
+    el.style.setProperty("--mx", "0");
+    el.style.setProperty("--my", "0");
+  };
 
   useEffect(() => {
     const els = stepRefs.current.filter(Boolean) as HTMLElement[];
@@ -415,9 +458,9 @@ export default function SectorSolution({
       </section>
 
       {/* ============== SCÈNE ANIMÉE PROPRE AU SECTEUR (cadre HUD) ============== */}
-      <section className="sector-scene">
+      <section className="sector-scene" ref={sceneRef}>
         <div className="container">
-          <div className="scene-hud">
+          <div className="scene-hud" ref={hudRef} onPointerMove={onHudMove} onPointerLeave={onHudLeave}>
             <span className="scene-hud-corner tl" aria-hidden="true" />
             <span className="scene-hud-corner tr" aria-hidden="true" />
             <span className="scene-hud-corner bl" aria-hidden="true" />
