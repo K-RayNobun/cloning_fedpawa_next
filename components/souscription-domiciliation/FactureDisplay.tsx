@@ -1,5 +1,7 @@
 "use client";
 
+import { NOTE_FRAIS_ADMIN_OFFICIELS, type LigneFraisAdmin } from "@/lib/frais-admin";
+
 export interface FactureDisplayProps {
   numero: string;
   dateStr: string;
@@ -14,6 +16,12 @@ export interface FactureDisplayProps {
   niu?: string;
   rccm?: string;
   adresse?: string;
+  /** Grille officielle : détail des frais administratifs (à régler au coût réel). */
+  lignesAdmin?: LigneFraisAdmin[];
+  /** Libellé des honoraires (ex : « Honoraires FEDPAWA — Marque »). */
+  honoraireLibelle?: string;
+  /** Note officielle sur les frais administratifs. */
+  noteAdmin?: string;
 }
 
 export function FactureDisplay(props: FactureDisplayProps) {
@@ -31,6 +39,9 @@ export function FactureDisplay(props: FactureDisplayProps) {
     niu = "M09261890362B",
     rccm = "CM-DLA-01-2026-B13-00767",
     adresse = "Douala - Logpom (Immeuble Pharmacie de Logpom), Cameroun",
+    lignesAdmin = [],
+    honoraireLibelle = "Honoraires FEDPAWA",
+    noteAdmin,
   } = props;
 
   const fmtFCFA = (n: number) => n.toLocaleString("fr-FR") + " FCFA";
@@ -234,24 +245,46 @@ export function FactureDisplay(props: FactureDisplayProps) {
           <div className="fd-line-items">
             <div className="fd-line-item">
               <div className="fd-line-desc">
-                <span className="fd-line-title">Pack {gamme} — {service}</span>
-                <span className="fd-line-sub">Accompagnement mensuel · Simplifié</span>
+                <span className="fd-line-title">{honoraireLibelle} — {service}</span>
+                <span className="fd-line-sub">Frais de service FEDPAWA · À payer en ligne</span>
               </div>
               <span className="fd-line-amt">{fmtFCFA(montant)}</span>
             </div>
+            {lignesAdmin.map((l) => (
+              <div className="fd-line-item" key={l.label}>
+                <div className="fd-line-desc">
+                  <span className="fd-line-title">{l.label}</span>
+                  <span className="fd-line-sub">
+                    {l.detail ? l.detail + " · " : ""}Frais officiels — au coût réel
+                  </span>
+                </div>
+                <span className="fd-line-amt">
+                  {l.montantFCFA != null ? fmtFCFA(l.montantFCFA) : "Coût réel"}
+                </span>
+              </div>
+            ))}
           </div>
 
           <div className="fd-totals">
             <div className="fd-total-row">
-              <span className="fd-t-label">Sous-total HT</span>
+              <span className="fd-t-label">Honoraires FEDPAWA (à payer)</span>
               <span className="fd-t-value">{fmtFCFA(montant)}</span>
             </div>
+            {lignesAdmin.length > 0 && (
+              <div className="fd-total-row">
+                <span className="fd-t-label">Frais administratifs officiels (au coût réel)</span>
+                <span className="fd-t-value">
+                  {fmtFCFA(lignesAdmin.reduce((s, l) => s + (l.montantFCFA ?? 0), 0))}
+                  {lignesAdmin.some((l) => l.montantFCFA == null) ? " + coût réel" : ""}
+                </span>
+              </div>
+            )}
             <div className="fd-total-row">
               <span className="fd-t-label">TVA (0%)</span>
               <span className="fd-t-value">0 FCFA</span>
             </div>
             <div className="fd-total-row fd-grand">
-              <span className="fd-t-label">Total à payer</span>
+              <span className="fd-t-label">Total à payer (honoraires)</span>
               <span className="fd-t-value">{fmtFCFA(montant)}</span>
             </div>
           </div>
@@ -261,6 +294,13 @@ export function FactureDisplay(props: FactureDisplayProps) {
               {entreprise} — NIU: {niu} — RCCM: {rccm}
             </p>
           </div>
+          {(noteAdmin || lignesAdmin.length > 0) && (
+            <div className="fd-footer">
+              <p className="fd-small">
+                {noteAdmin ?? NOTE_FRAIS_ADMIN_OFFICIELS}
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </>

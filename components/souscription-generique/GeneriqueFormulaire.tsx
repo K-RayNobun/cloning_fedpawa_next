@@ -16,6 +16,11 @@ import { apiAuthPost, apiAuthPostForm, apiAuthGet, fetchMe } from "@/lib/auth";
 import { isEmailNonVerifieError } from "@/lib/verification";
 import { useEmailVerification } from "@/components/verification/EmailVerificationProvider";
 import { routesFor } from "@/lib/routes";
+import {
+  evalueFraisAdmin,
+  NOTE_FRAIS_ADMIN_OFFICIELS,
+  type ResultatFraisAdmin,
+} from "@/lib/frais-admin";
 
 // ---------------------------------------------------------------------------
 // Types de spécification
@@ -62,6 +67,10 @@ type RadioSpec = {
   label: string;
   desc?: string;
   hint?: string;
+  /** Grille officielle : code pack backend + prix de l'acte. */
+  packCode?: string;
+  prixFCFA?: number;
+  surDevis?: boolean;
 };
 
 type OptionSpec = {
@@ -723,12 +732,30 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
     return spec.packDetails[form.pack] ?? null;
   }, [spec.packDetails, form.pack]);
 
+  // ---------- Grille officielle : frais administratifs + devis ----------
+  // Source unique : lib/frais-admin.ts (GRILLE FEDPAWA.pdf). Évalue les
+  // frais administratifs officiels (frais & timbres, tarif IGS annuel,
+  // taxes OAPI) et détecte les configurations SUR DEVIS PERSONNALISÉ.
+  const fraisAdmin: ResultatFraisAdmin = useMemo(
+    () => evalueFraisAdmin(spec.serviceId, form),
+    [spec.serviceId, form],
+  );
+  const SUR_DEVIS = fraisAdmin.surDevis;
+
   const basePrice = useMemo(() => {
+    // Honoraires FEDPAWA issus de la grille officielle (OAPI par titre,
+    // contrats par acte, IGS par classe, création par forfait) : priorité
+    // sur le prix statique du spec.
+    if (!SUR_DEVIS && fraisAdmin.honoraireFCFA != null && spec.serviceId !== "domiciliation") {
+      return fraisAdmin.honoraireFCFA;
+    }
     if (currentPack) return currentPack.priceFCFA;
     return spec.priceFixedFCFA ?? 0;
-  }, [currentPack, spec]);
+  }, [fraisAdmin, SUR_DEVIS, currentPack, spec]);
 
-  const totalPrice = useMemo(() => basePrice * months, [basePrice, months]);
+  const totalPrice = useMemo(() =>
+    (SUR_DEVIS ? 0 : basePrice) * months,
+  [basePrice, months, SUR_DEVIS]);
 
   // ---------- Validation ----------
   function validateStep(n: number): string[] {
@@ -989,9 +1016,25 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
       // Code pack backend pour les services à prix fixe (création, contrats) :
       // sans pack explicite, le backend retombait sur son défaut 'oapi-standard'
       // et facturait le mauvais montant (source unique des tarifs désynchronisée).
-      if (!payload.pack && (spec as any).packCode) payload.pack = (spec as any).packCode;
+      // Grille officielle : l'évaluation des frais admin tranche le pack réel
+      // (OAPI par titre, contrats par acte, IGS par classe, création/devis).
+      if (fraisAdmin.packCode && spec.serviceId !== "domiciliation") {
+        payload.pack = fraisAdmin.packCode;
+      } else if (!payload.pack && (spec as any).packCode) {
+        payload.pack = (spec as any).packCode;
+      }
       if (currentPack) payload.planLabel = currentPack.label;
       payload.prix = totalPrice;
+      // Détail tarifaire officiel embarqué dans le dossier (repris par la
+      // facture de la phase 2) : honoraires vs frais administratifs.
+      payload.sur_devis = SUR_DEVIS;
+      if (SUR_DEVIS) payload.criteres_devis = fraisAdmin.criteresDevis;
+      payload.frais_admin = {
+        lignes: fraisAdmin.lignesAdmin,
+        honoraireLibelle: fraisAdmin.honoraireLibelle,
+        honoraireFCFA: SUR_DEVIS ? null : basePrice,
+        note: NOTE_FRAIS_ADMIN_OFFICIELS,
+      };
       // BUG-003 : purger les clés héritées d'un draft backend puis reconstruire
       // contrat_data depuis la saisie COURANTE du formulaire.
       LEGACY_DRAFT_KEYS.forEach((k) => delete payload[k]);
@@ -1057,6 +1100,26 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
         }
         // Stocker le draftId pour la redirection vers le flux unifié Signature → Paiement
         // (déclaré plus bas après création du ContractDraft)
+        // Grille officielle — SUR DEVIS PERSONNALISÉ : PAS de phase 2 (signature /
+        // paiement). On mémorise le contexte (service + critères) pour la page
+        // dédiée et l'onglet Support de l'Espace Client, puis on y redirige.
+        if (SUR_DEVIS) {
+          try {
+            sessionStorage.setItem(
+              "fedpawa_devis_perso",
+              JSON.stringify({
+                service: spec.serviceName,
+                serviceId: spec.serviceId,
+                criteres: fraisAdmin.criteresDevis,
+                at: Date.now(),
+              }),
+            );
+          } catch { /* stockage indisponible : la page saura retomber sur le service */ }
+          setSubmitting(false);
+          window.location.href =
+            "/souscription/devis-personnalise?service=" + encodeURIComponent(spec.serviceId);
+          return;
+        }
         // Créer un ContractDraft pour le flux signature/paiement (nouveau flux)
         // afin que /souscription/{id}/preview retrouve le dossier
         let newDraftId = null;
@@ -1069,7 +1132,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
           // plus de draft en phase 2, d'où « 0 FCFA » partout. On retombe
           // désormais sur le code pack du spec, et on transmet la périodicité
           // pour que le montant serveur soit exact (mensuel/semestriel/annuel).
-          const draftPack = form.pack || (spec as any).packCode || payload.pack;
+          const draftPack = fraisAdmin.packCode || form.pack || (spec as any).packCode || payload.pack;
           const draftRes = await apiAuthPost<any>("/api/v1/souscription/draft", {
             email: form.email,
             pack: draftPack,
@@ -1082,6 +1145,9 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
             niu: form.niu,
             representant: form.nomComplet,
             qualite: form.fonction || "Représentant légal",
+            // Grille officielle : détail tarifaire (honoraires vs frais
+            // administratifs) conservé dans le dossier pour la facture.
+            frais_admin: payload.frais_admin,
           });
           if (draftRes.ok || draftRes.status === 'draft_created') {
             newDraftId = draftRes.draft_id;
@@ -1202,8 +1268,18 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
   // le CTA final parle de paiement — plus de « Procéder à la Signature ».
   // Le serviceId de la spec pilote le libellé.
   const HAS_SIGNATURE = spec.serviceId === "domiciliation";
-  const CTA_FINAL_LABEL = HAS_SIGNATURE ? "Procéder à la Signature →" : "Procéder au Paiement →";
-  const STEP_FINAL_FALLBACK = HAS_SIGNATURE ? "Validation & Signature" : "Validation & Paiement";
+  // Grille officielle : la configuration relevé du devis personnalisé change
+  // la finalité du formulaire — le CTA devient une demande de devis.
+  const CTA_FINAL_LABEL = SUR_DEVIS
+    ? "Recevoir mon devis personnalisé →"
+    : HAS_SIGNATURE
+      ? "Procéder à la Signature →"
+      : "Procéder au Paiement →";
+  const STEP_FINAL_FALLBACK = SUR_DEVIS
+    ? "Validation & Devis personnalisé"
+    : HAS_SIGNATURE
+      ? "Validation & Signature"
+      : "Validation & Paiement";
 
   // ============================================================================
   // RENDU
@@ -1785,6 +1861,57 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                           </p>
                         </div>
                       )}
+                      {/* Détail tarifaire officiel — honoraires FEDPAWA vs frais
+                          administratifs (visible dès la souscription, mandat
+                          GRILLE FEDPAWA.pdf) */}
+                      {stepDef.id === step && step === TOTAL_STEPS && (
+                        <div
+                          className="frais-admin-recap"
+                          style={{
+                            background: "var(--color-bg-alt)",
+                            border: "1px solid var(--color-border)",
+                            borderRadius: 10,
+                            padding: "18px 20px",
+                            margin: "20px 0 4px",
+                          }}
+                        >
+                          <h4 style={{ margin: "0 0 10px", fontSize: "0.95rem", color: "var(--color-heading)" }}>
+                            Détail tarifaire — Grille officielle
+                          </h4>
+                          <div style={{ display: "grid", gap: 8 }}>
+                            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+                              <strong style={{ fontSize: "0.88rem" }}>{fraisAdmin.honoraireLibelle}</strong>
+                              <span style={{ fontSize: "0.88rem", fontWeight: 700, whiteSpace: "nowrap" }}>
+                                {SUR_DEVIS ? "Sur devis personnalisé" : fmtPrix(totalPrice)}
+                              </span>
+                            </div>
+                            {fraisAdmin.lignesAdmin.map((l) => (
+                              <div key={l.label} style={{ display: "grid", gap: 2, borderTop: "1px dashed var(--color-border)", paddingTop: 8 }}>
+                                <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+                                  <span style={{ fontSize: "0.85rem" }}>{l.label}</span>
+                                  <span style={{ fontSize: "0.85rem", fontWeight: 700, whiteSpace: "nowrap" }}>
+                                    {l.montantFCFA != null ? fmtFCFA(l.montantFCFA) : "Au coût réel"}
+                                  </span>
+                                </div>
+                                {l.detail && (
+                                  <small style={{ color: "var(--color-text-muted)", fontSize: "0.76rem" }}>{l.detail}</small>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                          <p style={{ margin: "12px 0 0", fontSize: "0.76rem", color: "var(--color-text-muted)", lineHeight: 1.55 }}>
+                            {SUR_DEVIS ? (
+                              <>
+                                Au vu de votre configuration ({fraisAdmin.criteresDevis.join(" ; ")}), cette prestation relève d'un
+                                <strong> devis personnalisé</strong>. Après validation, vous serez orienté vers votre Espace Client
+                                pour solliciter votre devis auprès de notre équipe.
+                              </>
+                            ) : (
+                              NOTE_FRAIS_ADMIN_OFFICIELS
+                            )}
+                          </p>
+                        </div>
+                      )}
                       {stepDef.id === step && step === TOTAL_STEPS && (
                         <div style={{ marginTop: 16 }}>
                           <button
@@ -2043,12 +2170,27 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                     <span>{fmtFCFA(totalPrice)}</span>
                   </div>
                 )}
+                {/* Grille officielle : honoraires vs frais administratifs */}
+                {!currentPack && !spec.invoice && !SUR_DEVIS && basePrice > 0 && (
+                  <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid #eee" }}>
+                    <span>Honoraires FEDPAWA</span>
+                    <span>{fmtPrix(basePrice)}</span>
+                  </div>
+                )}
+                {fraisAdmin.lignesAdmin.map((l) => (
+                  <div key={l.label} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px dashed #eee", gap: 10 }}>
+                    <span style={{ fontSize: "0.82rem" }} title={l.detail || l.label}>{l.label}</span>
+                    <span style={{ fontSize: "0.82rem", fontWeight: 600, whiteSpace: "nowrap" }}>
+                      {l.montantFCFA != null ? fmtFCFA(l.montantFCFA) : "Au coût réel"}
+                    </span>
+                  </div>
+                ))}
                 <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0" }}>
                   <span>Périodicité</span>
                   <span>{form.periodicite || "—"}</span>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", fontWeight: 700 }}>
-                  <span>Total</span>
+                  <span>{SUR_DEVIS ? "Devis personnalisé" : "Total honoraires"}</span>
                   <span>{fmtPrix(totalPrice)}</span>
                 </div>
                 {form.options && form.options.length > 0 && (
@@ -2059,9 +2201,14 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
               </div>
               <div className="summary-divider" />
               <div style={{ padding: "6px 0", fontWeight: 700 }}>
-                <span>Total à payer</span>
+                <span>{SUR_DEVIS ? "Sur devis personnalisé" : "Total à payer"}</span>
                 <span style={{ float: "right" }}>{fmtPrix(totalPrice)}</span>
               </div>
+              {!SUR_DEVIS && fraisAdmin.lignesAdmin.length > 0 && (
+                <p style={{ margin: "4px 0 0", fontSize: "0.72rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>
+                  Hors frais administratifs officiels, facturés au coût réel (voir le détail tarifaire à l'étape finale).
+                </p>
+              )}
               <div className="summary-secure-badge" style={{ marginTop: 10 }}>
                 <svg
                   viewBox="0 0 24 24"

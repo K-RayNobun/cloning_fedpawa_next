@@ -36,6 +36,11 @@ import {
   isValidCameroonPhone,
   normalizeCameroonPhone,
 } from "@/lib/phone";
+import {
+  evalueFraisAdmin,
+  NOTE_FRAIS_ADMIN_OFFICIELS,
+  type LigneFraisAdmin,
+} from "@/lib/frais-admin";
 
 /** Services SANS contrat (règle métier phase 2) : paiement seul + félicitations. */
 export function serviceDepuisPack(pack?: string | null): string {
@@ -150,6 +155,47 @@ export default function PaiementEcran({
   const fmt = (n: number) => n.toLocaleString("fr-FR") + " FCFA";
   const service = serviceDepuisPack(pack);
   const factureServiceLabel = serviceLabel || SERVICE_LABELS[service] || "Domiciliation d'Entreprise";
+
+  // ---- Grille officielle : détail tarifaire du dossier --------------------
+  // Le formulaire de phase 1 enregistre le détail (honoraires + frais
+  // administratifs) dans contrat_data.frais_admin du draft ; sinon on
+  // l'évalue depuis les données du dossier (source unique lib/frais-admin).
+  const [detailTarifaire, setDetailTarifaire] = useState<{
+    lignes: LigneFraisAdmin[];
+    honoraireLibelle: string;
+    note: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!draftId) return;
+    let cancelled = false;
+    apiAuthGet<any>(`/api/v1/souscription/${draftId}`)
+      .then((d) => {
+        if (cancelled || !d || d.status !== "ok") return;
+        const cd: Record<string, any> = (d as any).contrat_data ?? {};
+        const fa = cd.frais_admin;
+        if (fa && Array.isArray(fa.lignes) && fa.lignes.length > 0) {
+          setDetailTarifaire({
+            lignes: fa.lignes as LigneFraisAdmin[],
+            honoraireLibelle: String(fa.honoraireLibelle || "Honoraires FEDPAWA"),
+            note: String(fa.note || NOTE_FRAIS_ADMIN_OFFICIELS),
+          });
+        } else {
+          const r = evalueFraisAdmin(serviceDepuisPack(String(d.pack ?? pack)), cd);
+          if (r.lignesAdmin.length > 0) {
+            setDetailTarifaire({
+              lignes: r.lignesAdmin,
+              honoraireLibelle: r.honoraireLibelle,
+              note: NOTE_FRAIS_ADMIN_OFFICIELS,
+            });
+          }
+        }
+      })
+      .catch(() => { /* facture sans détail : dégradation silencieuse */ });
+    return () => {
+      cancelled = true;
+    };
+  }, [draftId, pack]);
 
   // ==========================================================================
   // Paiement Mobile Money (mode par défaut). Le montant est celui du dossier
@@ -352,6 +398,9 @@ export default function PaiementEcran({
               montant={montant ?? 0}
               clientNom={clientNom || undefined}
               entreprise="FEDPAWA CORPORATE SOLUTIONS SARL"
+              lignesAdmin={detailTarifaire?.lignes}
+              honoraireLibelle={detailTarifaire?.honoraireLibelle}
+              noteAdmin={detailTarifaire?.note}
             />
             <div className="paiement-invoice-cta">
               <button

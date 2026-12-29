@@ -33,7 +33,8 @@
           "type": "number",
           "placeholder": "Exemple : 15 000 000",
           "required": true,
-          "errorRequired": "Le chiffre d'affaires estimé est requis"
+          "errorRequired": "Le chiffre d'affaires estimé est requis",
+          "helpText": "Barème IGS (art. C40 LPF) : le tarif IGS annuel officiel et les honoraires FEDPAWA dépendent de votre classe de chiffre d'affaires (10 classes). À partir de 50 000 000 FCFA : Régime du Réel — devis personnalisé."
         },
         {
           "name": "secteur",
@@ -333,9 +334,53 @@
       "packs": [
         {
           "id": "fiscalite-simplifie",
-          "label": "Forfait Régime Simplifié",
+          "label": "Forfait IGS — Classes 1 à 7",
           "priceFCFA": 35000,
           "badge": "À partir de",
+          "features": {
+            "fr": [
+              "Déclarations mensuelles courantes : TVA, acomptes IS/IR, retenues à la source",
+              "Déclaration des taxes sur les salaires (IRPP, CNPS, Crédit Foncier, FNE)",
+              "Liasse fiscale annuelle (DSF) établie et déposée dans les délais",
+              "Représentation administrative et Quitus fiscaux (ANR)",
+              "Veille réglementaire permanente incluse"
+            ],
+            "en": [
+              "Monthly recurring declarations: VAT, corporate/income tax instalments, withholding taxes",
+              "Payroll taxes filing (income tax, CNPS social contributions, housing fund, FNE)",
+              "Annual tax return (DSF) prepared and filed on time",
+              "Administrative representation and tax clearance certificates (ANR)",
+              "Ongoing regulatory watch included"
+            ]
+          }
+        },
+        {
+          "id": "fiscalite-cls8-9",
+          "label": "Forfait IGS — Classes 8-9 (CA 10 à 30 M FCFA)",
+          "priceFCFA": 50000,
+          "badge": "Barème IGS",
+          "features": {
+            "fr": [
+              "Déclarations mensuelles courantes : TVA, acomptes IS/IR, retenues à la source",
+              "Déclaration des taxes sur les salaires (IRPP, CNPS, Crédit Foncier, FNE)",
+              "Liasse fiscale annuelle (DSF) établie et déposée dans les délais",
+              "Représentation administrative et Quitus fiscaux (ANR)",
+              "Veille réglementaire permanente incluse"
+            ],
+            "en": [
+              "Monthly recurring declarations: VAT, corporate/income tax instalments, withholding taxes",
+              "Payroll taxes filing (income tax, CNPS social contributions, housing fund, FNE)",
+              "Annual tax return (DSF) prepared and filed on time",
+              "Administrative representation and tax clearance certificates (ANR)",
+              "Ongoing regulatory watch included"
+            ]
+          }
+        },
+        {
+          "id": "fiscalite-cls10",
+          "label": "Forfait IGS — Classe 10 (CA 30 à 50 M FCFA)",
+          "priceFCFA": 75000,
+          "badge": "Barème IGS",
           "features": {
             "fr": [
               "Déclarations mensuelles courantes : TVA, acomptes IS/IR, retenues à la source",
@@ -404,7 +449,7 @@
   "packDetails": {
     "fiscalite-simplifie": {
       "id": "fiscalite-simplifie",
-      "label": "Forfait Régime Simplifié",
+      "label": "Forfait IGS — Classes 1 à 7",
       "priceFCFA": 35000,
       "badge": "À partir de",
       "features": {
@@ -424,6 +469,16 @@
         ]
       },
       "usd": null
+    },
+    "fiscalite-cls8-9": {
+      "id": "fiscalite-cls8-9",
+      "label": "Forfait IGS — Classes 8-9 (CA 10 à 30 M FCFA)",
+      "priceFCFA": 50000
+    },
+    "fiscalite-cls10": {
+      "id": "fiscalite-cls10",
+      "label": "Forfait IGS — Classe 10 (CA 30 à 50 M FCFA)",
+      "priceFCFA": 75000
     },
     "fiscalite-reel": {
       "id": "fiscalite-reel",

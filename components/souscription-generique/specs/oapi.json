@@ -3,7 +3,7 @@
   "serviceName": "Protection OAPI",
   "endpoint": "/api/v1/souscription/oapi",
   "priceFixedFCFA": 200000,
-  "priceLabel": "Protect Brand & Tech — de 200 000 à 900 000 FCFA / dossier (taxes OAPI au coût réel)",
+  "priceLabel": "Protection PI OAPI — honoraires FEDPAWA selon le type de titre (200 000 à 500 000 FCFA). Taxes officielles OAPI en sus, au coût réel.",
   "contract": true,
   "hideStepper": false,
   "totalSteps": 6,
@@ -24,11 +24,15 @@
           "errorRequired": "Le type d'actif est requis",
           "options": [
             "Marque",
-            "Logo",
-            "Logiciel",
-            "Dessin et Modèle",
-            "Brevet"
-          ]
+            "Nom commercial",
+            "Droit d'auteur (logiciel & application)",
+            "Dessin et modèle esthétique",
+            "Modèle d'utilité",
+            "Indication géographique",
+            "Obtention végétale",
+            "Invention (brevet)"
+          ],
+          "helpText": "Les taxes officielles OAPI (frais administratifs) sont distinctes des honoraires FEDPAWA : marque 350 000 FCFA (+ 75 000 FCFA / classe de Nice supplémentaire), nom commercial 60 000, droit d'auteur 50 000, dessin et modèle 30 000, modèle d'utilité 115 000, indication géographique 150 000, obtention végétale 250 000 FCFA — brevets sur devis."
         },
         {
           "name": "nomActif",
@@ -46,7 +50,8 @@
           "required": true,
           "pattern": "^[0-9]+(\\s*,\\s*[0-9]+)*$",
           "errorRequired": "La classe de Nice est requise",
-          "errorPattern": "Format de classe de Nice invalide (ex: 35, 42)"
+          "errorPattern": "Format de classe de Nice invalide (ex: 35, 42)",
+          "helpText": "Les classes de Nice supplémentaires ajoutent 75 000 FCFA de taxes officielles OAPI chacune."
         },
         {
           "name": "descriptionProduits",
@@ -218,7 +223,7 @@
           "required": true,
           "errorRequired": "La formule est requise",
           "options": [
-            "Protect Brand & Tech — De 200 000 à 900 000 FCFA / dossier"
+            "Protection PI OAPI — honoraires FEDPAWA selon le type de titre (200 000 à 500 000 FCFA)"
           ]
         }
       ],
@@ -297,7 +302,7 @@
   },
   "invoiceDetail": {
     "label": "Facture proforma",
-    "serviceLine": "Protection OAPI — Dépôt de marque/logo/actif",
+    "serviceLine": "Protection de la propriété intellectuelle — dépôt OAPI",
     "amountFCFA": 200000,
     "companyName": "FEDPAWA CORPORATE SOLUTIONS SARL",
     "companyNiu": "M09261890362B",

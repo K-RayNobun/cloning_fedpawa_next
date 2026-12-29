@@ -82,14 +82,14 @@ export const fiscaliteFr: PageDict = {
   pricingIntro:
     "Parce que chaque entreprise a des réalités différentes, notre tarification s'adapte précisément à votre régime fiscal et au volume de vos opérations.",
   planPopularBadge: "Populaire",
-  plan1Title: "Forfait Régime Simplifié",
+  plan1Title: "Forfait IGS — Classes 1 à 7",
   plan1Price: "35 000 FCFA HT",
   plan1PriceSuffix: " / mois",
   plan1Feature1: "Déclarations mensuelles DGI (TVA, Acomptes, Salaires)",
   plan1Feature2: "Veille réglementaire permanente",
   plan1Feature3: "Suivi de l'Attestation de Conformité Fiscale (ACF)",
   plan1Note:
-    "Idéal pour les PME locales, commerçants et prestataires de services nationaux.",
+    "Classes 1 à 7 de l'IGS — idéal pour les PME locales, commerçants et prestataires de services. Classes 8-9 : 50 000 FCFA / mois ; classe 10 : 75 000 FCFA / mois (barème ci-dessus).",
   plan1Cta: "Je sécurise ma fiscalité",
   plan2Title: "Régime du Réel / Corporate",
   plan2Price: "Sur Devis Personnalisé",
@@ -183,7 +183,7 @@ export const fiscaliteEn: PageDict = {
   pricingIntro:
     "Because every company is different, our pricing adapts precisely to your tax regime and your volume of operations.",
   planPopularBadge: "Populaire",
-  plan1Title: "Simplified Regime Plan",
+  plan1Title: "IGS Package — Classes 1 to 7",
   plan1Price: "35 000 FCFA HT",
   plan1PriceSuffix: " / month",
   plan1Feature1: "Monthly DGI e-filings (VAT, instalments, payroll)",

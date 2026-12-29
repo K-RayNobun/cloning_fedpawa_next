@@ -88,7 +88,7 @@ export default function ServicesExplorer({ services, labels, locale = "fr" }) {
               {/* Mandat 2026-12 : précision tarifaire sous chaque prix présenté. */}
               <p className="prix-note">
                 {locale === "fr"
-                  ? "Tarif = frais de service FEDPAWA — hors frais administratifs."
+                  ? "Tarif = frais de service FEDPAWA — hors frais administratifs (notaire, enregistrement, taxes et débours officiels facturés au coût réel)."
                   : "Rate = FEDPAWA service fee — administrative costs not included."}
               </p>
             </>

@@ -7,6 +7,7 @@
 
 import Link from "next/link";
 import { type Locale, getPageDictionary } from "@/lib/i18n";
+import { GrilleOapi } from "@/components/tarifs/GrilleOfficielle";
 import { routesFor, souscriptionHref } from "@/lib/routes";
 
 export interface OapiProps {
@@ -179,6 +180,13 @@ export default function Oapi({ locale = "fr" }: OapiProps) {
             <h2>{t.pricingTitle}</h2>
             <p>{t.pricingIntro}</p>
           </div>
+          <p className="prix-note">
+          {locale === "fr"
+          ? "Tarifs = frais de service FEDPAWA — hors frais administratifs (notaire, enregistrement, taxes et débours officiels facturés au coût réel)."
+          : "Rates = FEDPAWA service fees — administrative costs not included (notary, registration, taxes and official disbursements charged at actual cost)."}
+          </p>
+
+          <GrilleOapi />
           <div className="pricing-grid">
             <div className="pricing-card">
               <div className="card-header">
@@ -245,11 +253,6 @@ export default function Oapi({ locale = "fr" }: OapiProps) {
             className="oapi-pricing-note"
             dangerouslySetInnerHTML={{ __html: t.pricingNote }}
           />
-          <p className="prix-note">
-            {locale === "fr"
-              ? "Tarifs = frais de service FEDPAWA — hors frais administratifs (notaire, enregistrement, taxes et débours officiels facturés au coût réel)."
-              : "Rates = FEDPAWA service fees — administrative costs not included (notary, registration, taxes and official disbursements charged at actual cost)."}
-          </p>
         </div>
       </section>
     </>

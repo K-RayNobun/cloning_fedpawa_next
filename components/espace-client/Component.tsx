@@ -23,6 +23,7 @@ import {
 } from "@/lib/auth";
 import { getFriendlyErrorMessage } from "@/lib/errors";
 import { TARIFS_DOMICILIATION, TARIF_CREATION, TARIF_OAPI, TARIF_FISCALITE, TARIF_CONTRATS } from "@/lib/tarifs";
+import { texteDemandeDevis } from "@/lib/frais-admin";
 import { markNotificationsRead } from "@/lib/notifications";
 import {
   fetchNonLues,
@@ -86,7 +87,7 @@ const PLANS: Record<
     standard: { label: "Formule Totale OHADA — Création & Légalisation", price: TARIF_CREATION.prixFCFA, unit: "" },
   },
   oapi: {
-    protect_brand: { label: "Forfait Protect Brand & Tech", price: TARIF_OAPI.min, unit: "", range: "200 000 – 900 000 FCFA" },
+    protect_brand: { label: "Forfait Protection PI OAPI", price: TARIF_OAPI.min, unit: "", range: "200 000 – 500 000 FCFA" },
     anteriorite: { label: "Recherche d'Antériorité", price: 0, unit: "", range: "Au coût réel (sur devis)" },
     brevets: { label: "Brevets d'Invention", price: 0, unit: "", range: "Sur devis" },
   },
@@ -1540,7 +1541,19 @@ function TabProfil() {
 // ==========================================================
 // Onglet Support — POST /api/v1/support + historique tickets
 // + L020 messages de l'administration (GET /api/v1/mail/thread)
+// Mandat GRILLE FEDPAWA.pdf : l'onglet propose deux modes —
+//   • « message » : question au support (historique) ;
+//   • « devis » : sollicitation d'un devis personnalisé, avec message
+//     professionnel prérempli (service + critères relevés en phase 1).
 // ==========================================================
+
+const SERVICES_DEVIS: { id: string; label: string }[] = [
+  { id: "creation-entreprise", label: "Création / Transformation d'Entreprise" },
+  { id: "conseil-fiscal", label: "Conseil Juridique & Suivi Fiscal" },
+  { id: "oapi", label: "Protection de la Propriété Intellectuelle (OAPI)" },
+  { id: "contrats", label: "Rédaction de Contrats & Audit Juridique" },
+  { id: "domiciliation", label: "Domiciliation d'Entreprise" },
+];
 
 function TabSupport() {
   const { toast } = useToast();
@@ -1553,6 +1566,39 @@ function TabSupport() {
   const [readIds, setReadIds] = useState<Set<number>>(new Set());
   const [replyingAdminMsgId, setReplyingAdminMsgId] = useState<number | null>(null);
   const [replyAdminText, setReplyAdminText] = useState("");
+
+  // ---- Mode « Devis personnalisé » (mandat grille officielle) ----
+  const [mode, setMode] = useState<"message" | "devis">("message");
+  const [devisService, setDevisService] = useState("creation-entreprise");
+  const [devisCriteres, setDevisCriteres] = useState<string[]>([]);
+  const [devisMessage, setDevisMessage] = useState("");
+  const [devisTouched, setDevisTouched] = useState(false);
+
+  // ?mode=devis&service=… (CTA de la page /souscription/devis-personnalise)
+  // + contexte mémorisé en phase 1 (service + critères → devis personnalisé).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "devis") setMode("devis");
+    const svc = params.get("service");
+    if (svc && SERVICES_DEVIS.some((s) => s.id === svc)) setDevisService(svc);
+    try {
+      const raw = sessionStorage.getItem("fedpawa_devis_perso");
+      if (raw) {
+        const ctx = JSON.parse(raw) as { serviceId?: string; criteres?: string[] };
+        if (ctx.serviceId && SERVICES_DEVIS.some((s) => s.id === ctx.serviceId) && !svc) {
+          setDevisService(ctx.serviceId);
+        }
+        if (Array.isArray(ctx.criteres)) setDevisCriteres(ctx.criteres);
+      }
+    } catch { /* contexte indisponible : formulaire manuel */ }
+  }, []);
+
+  // Message professionnel prérempli — régénéré tant que le client ne l'a pas édité.
+  useEffect(() => {
+    if (mode !== "devis" || devisTouched) return;
+    const label = SERVICES_DEVIS.find((s) => s.id === devisService)?.label ?? devisService;
+    setDevisMessage(texteDemandeDevis(label, devisCriteres));
+  }, [mode, devisService, devisCriteres, devisTouched]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1617,6 +1663,42 @@ function TabSupport() {
     }
   };
 
+  // ---- Devis personnalisé : envoi d'une vraie demande de devis ----
+  const onSubmitDevis = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!devisMessage.trim()) return;
+    const label = SERVICES_DEVIS.find((s) => s.id === devisService)?.label ?? devisService;
+    setSending(true);
+    let tempTicket: ApiTicket | null = null;
+    try {
+      const tt: ApiTicket = {
+        id: nextTicketId - 1,
+        sujet: `Demande de devis personnalisé — ${label}`,
+        message: devisMessage.trim(),
+        statut: "en_cours",
+        created_at: new Date().toISOString(),
+        reponse: null,
+        reponse_at: null,
+      };
+      tempTicket = tt;
+      setTickets((prev) => (prev ? [tt, ...prev] : [tt]));
+      setNextTicketId((id) => id - 2);
+      await apiAuthPost("/api/v1/support", {
+        sujet: `[DEVIS] Demande de devis personnalisé — ${label}`,
+        message: devisMessage.trim(),
+      });
+      toast("Votre demande de devis a été transmise. Un conseiller vous répond sous 24h.", "success");
+      setDevisMessage("");
+      setDevisTouched(false);
+      reloadTickets();
+    } catch (err) {
+      setTickets((prev) => (prev ? prev.filter((t) => t.id !== tempTicket?.id) : prev));
+      toast(err instanceof Error ? err.message : "Erreur d'envoi.", "error");
+    } finally {
+      setSending(false);
+    }
+  };
+
   const ticketBadge = (st: string | null | undefined) => {
     if (st === "resolved" || st === "closed") return <span className="badge badge-success">Résolu</span>;
     if (st === "répondu" || st === "repondu") return <span className="badge badge-success">Répondu</span>;
@@ -1650,6 +1732,51 @@ function TabSupport() {
     <div className="db-tab-content active" id="tab-support">
       <div className="db-welcome"><div><h1>Support</h1><p>Une question ? Notre équipe est là pour vous aider.</p></div></div>
       <div className="db-section">
+        {/* Switch de mode — mandat GRILLE FEDPAWA.pdf : message au support
+            OU sollicitation d'un vrai devis personnalisé. */}
+        <div
+          role="tablist"
+          aria-label="Mode du formulaire de support"
+          style={{ display: "inline-flex", gap: 0, border: "1px solid var(--color-border)", borderRadius: 999, overflow: "hidden", marginBottom: 18 }}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "message"}
+            onClick={() => setMode("message")}
+            style={{
+              padding: "9px 18px",
+              border: 0,
+              cursor: "pointer",
+              fontSize: "0.85rem",
+              fontWeight: 700,
+              background: mode === "message" ? "var(--color-primary, #15294D)" : "transparent",
+              color: mode === "message" ? "#fff" : "var(--color-text-main)",
+            }}
+          >
+            Message au support
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "devis"}
+            onClick={() => setMode("devis")}
+            style={{
+              padding: "9px 18px",
+              border: 0,
+              borderLeft: "1px solid var(--color-border)",
+              cursor: "pointer",
+              fontSize: "0.85rem",
+              fontWeight: 700,
+              background: mode === "devis" ? "var(--color-primary, #15294D)" : "transparent",
+              color: mode === "devis" ? "#fff" : "var(--color-text-main)",
+            }}
+          >
+            Devis personnalisé
+          </button>
+        </div>
+
+        {mode === "message" && (
         <form id="supportForm" onSubmit={onSubmit}>
           <div className="form-group">
             <label htmlFor="support-sujet">Sujet de la demande</label>
@@ -1683,6 +1810,64 @@ function TabSupport() {
             {sending && <span className="btn-spinner" />}
             {sending ? "Envoi..." : "Envoyer"}</button>
         </form>
+        )}
+
+        {mode === "devis" && (
+          <form id="devisForm" onSubmit={onSubmitDevis}>
+            <p style={{ fontSize: "0.9rem", color: "var(--color-text-muted)", lineHeight: 1.6, marginTop: 0 }}>
+              Votre configuration relève d'un tarif sur mesure. Décrivez votre besoin : un conseiller
+              chiffre vos honoraires FEDPAWA et les frais administratifs officiels (notaire,
+              enregistrement, taxes, timbres) avant tout engagement.
+            </p>
+            <div className="form-group">
+              <label htmlFor="devis-service">Service concerné</label>
+              <select
+                id="devis-service"
+                name="service"
+                className="form-control"
+                value={devisService}
+                onChange={(e) => setDevisService(e.target.value)}
+              >
+                {SERVICES_DEVIS.map((s) => (
+                  <option key={s.id} value={s.id}>{s.label}</option>
+                ))}
+              </select>
+            </div>
+            {devisCriteres.length > 0 && (
+              <div className="form-group" style={{ background: "var(--color-bg-alt)", border: "1px dashed var(--color-border)", borderRadius: 8, padding: "10px 14px" }}>
+                <strong style={{ fontSize: "0.82rem" }}>Critères relevés lors de votre souscription :</strong>
+                <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+                  {devisCriteres.map((c) => (
+                    <li key={c} style={{ fontSize: "0.85rem", lineHeight: 1.5 }}>{c}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <div className="form-group">
+              <label htmlFor="devis-message">Votre demande de devis</label>
+              <textarea
+                id="devis-message"
+                name="message"
+                className="form-control"
+                rows={7}
+                maxLength={5000}
+                required
+                value={devisMessage}
+                onChange={(e) => {
+                  setDevisTouched(true);
+                  setDevisMessage(e.target.value);
+                }}
+              />
+              <small style={{ color: "var(--color-text-muted)", fontSize: "0.78rem" }}>
+                Vous pouvez ajuster ce message avant l'envoi. Précisez autant que possible les
+                caractéristiques de votre besoin.
+              </small>
+            </div>
+            <button type="submit" className={"btn btn-primary" + (sending ? " is-loading" : "")} disabled={sending}>
+              {sending && <span className="btn-spinner" />}
+              {sending ? "Envoi..." : "Solliciter mon devis personnalisé"}</button>
+          </form>
+        )}
 
         {/* L020: messages directs de l'administration (messagerie interne) */}
         <div id="adminMsgsSection" style={{ marginTop: 28 }}>

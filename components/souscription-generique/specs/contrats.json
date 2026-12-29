@@ -2,7 +2,7 @@
   "serviceId": "contrats",
   "serviceName": "Rédaction de Contrats",
   "endpoint": "/api/v1/souscription/contrats",
-  "priceLabel": "Forfait Acte Standard — de 50 000 à 150 000 FCFA HT",
+  "priceLabel": "Forfaits contrats — actes standards de 50 000 à 150 000 FCFA, actes complexes de 220 000 à 500 000 FCFA, audits de tiers sur devis personnalisé.",
   "contract": true,
   "hideStepper": false,
   "totalSteps": 6,
@@ -12,47 +12,152 @@
     {
       "id": 1,
       "title": "Sélection du type de contrat",
-      "description": "Choisissez le type de contrat à rédiger.",
+      "description": "Choisissez le type de contrat à rédiger. Forfaits actes standards : 50 000 à 150 000 FCFA · actes complexes : 220 000 à 500 000 FCFA · audits de tiers : sur devis personnalisé.",
       "radios": [
         {
-          "id": "commercial",
-          "label": "Commercial",
-          "desc": "Contrat de vente, prestation de services, fourniture"
+          "id": "contrats-garantie-cautionnement",
+          "label": "Engagement de garantie / cautionnement simple",
+          "desc": "Engagement de garantie ou de cautionnement simple",
+          "packCode": "contrats-garantie-cautionnement",
+          "prixFCFA": 50000
         },
         {
-          "id": "travail",
-          "label": "Travail",
-          "desc": "Contrat de travail, CDI, CDD, apprentissage"
+          "id": "contrats-mandat-procuration",
+          "label": "Contrat de mandat / procuration",
+          "desc": "Mandat, procuration ou délégation de pouvoir",
+          "packCode": "contrats-mandat-procuration",
+          "prixFCFA": 50000
         },
         {
-          "id": "prestation",
-          "label": "Prestation",
-          "desc": "Contrat de prestation intellectuelle ou technique"
+          "id": "contrats-avenant",
+          "label": "Avenant simple à un contrat existant",
+          "desc": "Avenant simple (modification ou renouvellement)",
+          "packCode": "contrats-avenant",
+          "prixFCFA": 60000
         },
         {
-          "id": "confidentialite",
-          "label": "Confidentialité",
-          "desc": "Accord de confidentialité (NDA)"
+          "id": "contrats-nda",
+          "label": "Accord de confidentialité (NDA)",
+          "desc": "Accord de confidentialité / NDA unilatéral ou réciproque",
+          "packCode": "contrats-nda",
+          "prixFCFA": 65000
         },
         {
-          "id": "bail",
-          "label": "Bail",
-          "desc": "Bail commercial, professionnel, d'habitation"
+          "id": "contrats-travail",
+          "label": "Contrat de travail (CDD / CDI / essai)",
+          "desc": "Contrat de travail CDD, CDI ou période d'essai",
+          "packCode": "contrats-travail",
+          "prixFCFA": 85000
         },
         {
-          "id": "distribution",
-          "label": "Distribution",
-          "desc": "Contrat de distribution, concession, franchise"
+          "id": "contrats-prestation-simple",
+          "label": "Contrat de prestation de services simple",
+          "desc": "Prestation de services simple (intellectuelle ou technique)",
+          "packCode": "contrats-prestation-simple",
+          "prixFCFA": 100000
         },
         {
-          "id": "franchise",
-          "label": "Franchise",
-          "desc": "Contrat de franchise, licence de marque"
+          "id": "contrats-cgv-cgu",
+          "label": "Conditions Générales de Vente / d'Utilisation (CGV / CGU)",
+          "desc": "CGV, CGU ou conditions de prestation",
+          "packCode": "contrats-cgv-cgu",
+          "prixFCFA": 135000
         },
         {
-          "id": "sous-traitance",
-          "label": "Sous-traitance",
-          "desc": "Contrat de sous-traitance, co-traitance"
+          "id": "contrats-bail",
+          "label": "Bail commercial ou d'habitation standard",
+          "desc": "Bail commercial, professionnel ou d'habitation standard",
+          "packCode": "contrats-bail",
+          "prixFCFA": 150000
+        },
+        {
+          "id": "contrats-location-gerance",
+          "label": "Contrat de location-gérance / mise à disposition de flotte",
+          "desc": "Location-gérance de fonds ou mise à disposition de flotte",
+          "packCode": "contrats-location-gerance",
+          "prixFCFA": 220000
+        },
+        {
+          "id": "contrats-sous-traitance",
+          "label": "Contrat de sous-traitance / marché de travaux",
+          "desc": "Sous-traitance, co-traitance ou marché de travaux",
+          "packCode": "contrats-sous-traitance",
+          "prixFCFA": 250000
+        },
+        {
+          "id": "contrats-informatique",
+          "label": "Contrat informatique / licence logicielle / SLA",
+          "desc": "Contrat informatique, licence logicielle ou SLA",
+          "packCode": "contrats-informatique",
+          "prixFCFA": 300000
+        },
+        {
+          "id": "contrats-distribution-franchise",
+          "label": "Contrat de distribution, franchise ou agence commerciale",
+          "desc": "Distribution, concession, franchise ou agence commerciale",
+          "packCode": "contrats-distribution-franchise",
+          "prixFCFA": 350000
+        },
+        {
+          "id": "contrats-cession-fonds",
+          "label": "Cession de fonds de commerce / parts sociales (hors notaire)",
+          "desc": "Cession de fonds de commerce ou de parts sociales (hors notaire)",
+          "packCode": "contrats-cession-fonds",
+          "prixFCFA": 420000
+        },
+        {
+          "id": "contrats-partenariat-jv",
+          "label": "Contrat de partenariat / joint-venture / consortium",
+          "desc": "Partenariat, joint-venture ou consortium",
+          "packCode": "contrats-partenariat-jv",
+          "prixFCFA": 450000
+        },
+        {
+          "id": "contrats-pacte-associes",
+          "label": "Pacte d'associés / convention d'actionnaires",
+          "desc": "Pacte d'associés ou convention d'actionnaires",
+          "packCode": "contrats-pacte-associes",
+          "prixFCFA": 500000
+        },
+        {
+          "id": "contrats-audit-pi",
+          "label": "Audit de propriété intellectuelle / actifs immatériels",
+          "desc": "Audit de propriété intellectuelle et d'actifs immatériels — sur devis personnalisé",
+          "packCode": "contrats-audit-pi",
+          "prixFCFA": 0,
+          "surDevis": true
+        },
+        {
+          "id": "contrats-audit-ohada",
+          "label": "Audit de conformité OHADA & gouvernance",
+          "desc": "Audit de conformité OHADA et de gouvernance — sur devis personnalisé",
+          "packCode": "contrats-audit-ohada",
+          "prixFCFA": 0,
+          "surDevis": true
+        },
+        {
+          "id": "contrats-audit-social",
+          "label": "Audit social & conformité Code du travail",
+          "desc": "Audit social et conformité au Code du travail — sur devis personnalisé",
+          "packCode": "contrats-audit-social",
+          "prixFCFA": 0,
+          "surDevis": true
+        },
+        {
+          "id": "contrats-audit-portfolio",
+          "label": "Audit contractuel de portefeuille",
+          "desc": "Audit contractuel de portefeuille de contrats — sur devis personnalisé",
+          "packCode": "contrats-audit-portfolio",
+          "prixFCFA": 0,
+          "surDevis": true
+        },
+        {
+          "id": "contrats-audit-dd",
+          "label": "Audit d'acquisition / due diligence juridique",
+          "desc": "Audit d'acquisition / due diligence juridique — sur devis personnalisé",
+          "packCode": "contrats-audit-dd",
+          "prixFCFA": 0,
+          "surDevis": true
         }
       ],
       "radiosRequired": true
@@ -340,7 +445,7 @@
   },
   "invoiceDetail": {
     "label": "Facture proforma",
-    "serviceLine": "Rédaction de contrats — Acte juridique",
+    "serviceLine": "Rédaction de contrat — forfait selon l'acte",
     "amountFCFA": 50000,
     "companyName": "FEDPAWA CORPORATE SOLUTIONS SARL",
     "companyNiu": "M09261890362B",

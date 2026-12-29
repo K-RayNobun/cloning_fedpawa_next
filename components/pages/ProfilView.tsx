@@ -109,7 +109,7 @@ export default function ProfilView({ slug, locale }) {
         faqMore: "Voir les 18 questions dans la FAQ",
         caseLink: "Voir l'étude de cas correspondante",
         ressources: "Explorer davantage chez FEDPAWA",
-        plansNote: "Devis détaillé avant tout engagement · Paiement par étapes · Sans frais cachés · Tarifs = frais de service FEDPAWA, hors frais administratifs",
+        plansNote: "Devis détaillé avant tout engagement · Paiement par étapes · Sans frais cachés · Tarifs = frais de service FEDPAWA, hors frais administratifs (notaire, enregistrement, taxes et débours officiels facturés au coût réel)",
         journey: {
           step: "Étape {n} sur {total}",
           prev: "Étape précédente",

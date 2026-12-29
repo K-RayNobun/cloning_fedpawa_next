@@ -3,7 +3,7 @@
   "serviceName": "Création d'Entreprise",
   "endpoint": "/api/v1/souscription/creation-entreprise",
   "priceFixedFCFA": 100000,
-  "priceLabel": "Création d'entreprise — Frais FEDPAWA 100 000 FCFA (notaire et taxes au coût réel)",
+  "priceLabel": "Création d'entreprise — Honoraires FEDPAWA 100 000 FCFA. Frais administratifs & timbres : 110 000 FCFA + timbres (min. 20 000 FCFA), facturés au coût réel.",
   "contract": true,
   "hideStepper": false,
   "totalSteps": 5,
