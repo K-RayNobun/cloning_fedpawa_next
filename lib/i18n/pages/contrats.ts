@@ -106,6 +106,8 @@ export const contratsFr: PageDict = {
   plan3Feature3: "Conseil et contre-propositions juridiques",
   plan3Feature4: "Rééquilibrage de la négociation",
   plan3Cta: "Demander un devis",
+  pricingNote:
+    "<strong>Tarification :</strong> Les tarifs affichés couvrent exclusivement les frais de service FEDPAWA. Les frais administratifs (notaire, enregistrement, taxes et débours officiels) ne sont pas inclus et sont facturés au coût réel.",
 };
 
 export const contratsEn: PageDict = {
@@ -208,4 +210,6 @@ export const contratsEn: PageDict = {
   plan3Feature3: "Conseil et contre-propositions juridiques",
   plan3Feature4: "Rebalancing of the negotiation",
   plan3Cta: "Request a quote",
+  pricingNote:
+    "<strong>Pricing:</strong> The rates displayed cover FEDPAWA service fees exclusively. Administrative costs (notary, registration, taxes and official disbursements) are not included and are charged at actual cost.",
 };

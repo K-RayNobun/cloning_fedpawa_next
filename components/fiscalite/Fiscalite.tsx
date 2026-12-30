@@ -185,11 +185,6 @@ export default function Fiscalite({ locale = "fr" }: FiscaliteProps) {
             <h2>{t.pricingTitle}</h2>
             <p>{t.pricingIntro}</p>
           </div>
-          <p className="prix-note">
-            {locale === "fr"
-              ? "Tarifs = frais de service FEDPAWA — hors frais administratifs (notaire, enregistrement, taxes et débours officiels facturés au coût réel)."
-              : "Rates = FEDPAWA service fees — administrative costs not included (notary, registration, taxes and official disbursements charged at actual cost)."}
-          </p>
 
           <div className="pricing-grid pricing-grid-fiscalite">
             <div className="pricing-card popular">
