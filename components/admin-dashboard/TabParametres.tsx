@@ -35,6 +35,10 @@ import ButtonLoader from "@/components/ui/ButtonLoader";
 interface ApiSettings {
   email_verification_enabled: boolean;
   payment_link_email_enabled: boolean;
+  /** Afficher les tableaux des frais administratifs sur les pages services. */
+  show_fees_tables: boolean;
+  /** Mode de collecte du virement bancaire : API Tranzak ou virement manuel + preuve. */
+  bank_transfer_mode: "manual" | "tranzak";
 }
 
 function SettingToggle({
@@ -82,6 +86,8 @@ export default function TabParametres() {
   const [saving, setSaving] = useState(false);
   const [emailVerification, setEmailVerification] = useState(false);
   const [paymentLinkEmail, setPaymentLinkEmail] = useState(false);
+  const [showFeesTables, setShowFeesTables] = useState(false);
+  const [bankTransferMode, setBankTransferMode] = useState<"manual" | "tranzak">("manual");
   const [loaded, setLoaded] = useState(false);
 
   const load = useCallback(async () => {
@@ -90,6 +96,8 @@ export default function TabParametres() {
       const data = await apiAuthGet<ApiSettings>("/api/v1/admin/settings");
       setEmailVerification(!!data.email_verification_enabled);
       setPaymentLinkEmail(!!data.payment_link_email_enabled);
+      setShowFeesTables(!!data.show_fees_tables);
+      setBankTransferMode(data.bank_transfer_mode === "tranzak" ? "tranzak" : "manual");
       setLoaded(true);
     } catch (e) {
       toast(getFriendlyErrorMessage(e), "error");
@@ -112,6 +120,12 @@ export default function TabParametres() {
         }
         if (typeof patch.payment_link_email_enabled === "boolean") {
           setPaymentLinkEmail(patch.payment_link_email_enabled);
+        }
+        if (typeof patch.show_fees_tables === "boolean") {
+          setShowFeesTables(patch.show_fees_tables);
+        }
+        if (patch.bank_transfer_mode === "manual" || patch.bank_transfer_mode === "tranzak") {
+          setBankTransferMode(patch.bank_transfer_mode);
         }
         toast("Paramètres enregistrés.", "success");
       } catch (e) {
@@ -155,18 +169,61 @@ export default function TabParametres() {
                 saving={saving}
                 onToggle={(next) => save({ payment_link_email_enabled: next })}
               />
+              <SettingToggle
+                title="Afficher les tableaux des frais administratifs"
+                descriptionOn="Activé : la grille tarifaire officielle (frais administratifs, timbres, barème IGS, taxes OAPI, honoraires) est affichée sur les pages services — création d'entreprise, fiscalité, OAPI et rédaction de contrats."
+                descriptionOff="Désactivé (défaut) : les tableaux de frais administratifs sont masqués — le client découvre ces frais uniquement lors de la facturation."
+                enabled={showFeesTables}
+                saving={saving}
+                onToggle={(next) => save({ show_fees_tables: next })}
+              />
+              <div className="setting-item">
+                <div className="setting-info">
+                  <h4>Paiement par virement bancaire</h4>
+                  <p>
+                    {bankTransferMode === "tranzak"
+                      ? "API Tranzak : le client paie par virement ou carte bancaire sur la plateforme sécurisée Tranzak (redirection, confirmation automatique). Requiert les clés TRANZAK_* côté API."
+                      : "Virement manuel + preuve (défaut) : le client vire vers le compte FEDPAWA et téléverse une preuve validée par l'équipe."}
+                  </p>
+                  <div style={{ display: "flex", gap: 8, marginTop: 10 }} role="group" aria-label="Mode de paiement par virement">
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${bankTransferMode === "tranzak" ? "btn-primary" : "btn-outline"}`}
+                      onClick={() => save({ bank_transfer_mode: "tranzak" })}
+                      disabled={saving}
+                    >
+                      API Tranzak
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${bankTransferMode === "manual" ? "btn-primary" : "btn-outline"}`}
+                      onClick={() => save({ bank_transfer_mode: "manual" })}
+                      disabled={saving}
+                    >
+                      Virement manuel + preuve
+                    </button>
+                  </div>
+                </div>
+              </div>
               <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8 }}>
                 <button
                   type="button"
                   className="btn btn-outline btn-sm"
                   disabled={saving}
-                  onClick={() => save({ email_verification_enabled: emailVerification, payment_link_email_enabled: paymentLinkEmail })}
+                  onClick={() =>
+                    save({
+                      email_verification_enabled: emailVerification,
+                      payment_link_email_enabled: paymentLinkEmail,
+                      show_fees_tables: showFeesTables,
+                      bank_transfer_mode: bankTransferMode,
+                    })
+                  }
                 >
                   <ButtonLoader isLoading={saving}>{saving ? "Enregistrement…" : "Enregistrer"}</ButtonLoader>
                 </button>
                 {loaded && !saving && (
                   <span style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
-                    État actuel : vérification e-mail {emailVerification ? "activée" : "désactivée"} · lien de paiement par e-mail {paymentLinkEmail ? "activé" : "désactivé"} — appliqué à tout le site.
+                    État actuel : vérification e-mail {emailVerification ? "activée" : "désactivée"} · lien de paiement par e-mail {paymentLinkEmail ? "activé" : "désactivé"} · tableaux de frais {showFeesTables ? "affichés" : "masqués"} · virement {bankTransferMode === "tranzak" ? "API Tranzak" : "manuel"} — appliqué à tout le site.
                   </span>
                 )}
               </div>

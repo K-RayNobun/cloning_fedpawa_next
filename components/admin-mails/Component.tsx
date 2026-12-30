@@ -55,6 +55,7 @@ import {
   type UserCategory,
   type ImapMessage,
   DEMO_MAILS,
+  adminUploadPieceJointe,
 } from "@/lib/mails";
 
 export interface AdminMailsProps {
@@ -78,6 +79,29 @@ function fmtTaille(octets: number | null | undefined): string {
   if (octets < 1024) return `${octets} o`;
   if (octets < 1024 * 1024) return `${(octets / 1024).toFixed(1)} Ko`;
   return `${(octets / (1024 * 1024)).toFixed(2)} Mo`;
+}
+
+/**
+ * Convertit le texte de l'éditeur (markdown léger) en HTML pour corps_html :
+ * **gras**, *italique*, titres #/##/###, listes "- ", paragraphes. Le champ
+ * corps_texte reste le texte brut (clients mail sans HTML, archivage).
+ */
+function richTextToHtml(text: string): string {
+  const esc = text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+  return esc
+    .replace(/^### (.+)$/gm, "<h3>$1</h3>")
+    .replace(/^## (.+)$/gm, "<h2>$1</h2>")
+    .replace(/^# (.+)$/gm, "<h1>$1</h1>")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, "<em>$1</em>")
+    .replace(/^- (.+)$/gm, "<li>$1</li>")
+    .replace(/(<li>[\s\S]*?<\/li>)(?!<li>)/g, "<ul>$1</ul>")
+    .split(/\n\{2,\}/)
+    .map((block) => (/^<(h[1-3]|ul)/.test(block.trim()) ? block : `<p>${block.replace(/\n/g, "<br>")}</p>`))
+    .join("\n");
 }
 
 export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
@@ -521,26 +545,41 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
 
   const envoyerMail = async () => {
     // Mode d'adressage : segment de ciblage > e-mail unique saisi.
-    const payload: AdminSendMailPayload =
-      destMode === "segment" && segmentChoisi
-        ? {
-            segment: segmentChoisi,
-            copie: formCopie.length > 0 ? formCopie : undefined,
-            sujet: formSujet,
-            corps_html: formTexte,
-            corps_texte: formTexte,
-          }
-        : {
-            destinataire: formDest,
-            copie: formCopie.length > 0 ? formCopie : undefined,
-            sujet: formSujet,
-            corps_html: formTexte,
-            corps_texte: formTexte,
-          };
     setBusy(true);
     setSendError("");
     setSendSuccess("");
     try {
+      // 1. Téléverser les pièces jointes (l'API d'envoi n'accepte que des
+      //    URL hébergées) : elles étaient auparavant collectées puis jamais
+      //    transmises (pièces jointes fantômes).
+      let piecesJointes: string[] | undefined;
+      if (formPiecesJointes.length > 0) {
+        const uploadees: string[] = [];
+        for (const f of formPiecesJointes) {
+          const rUp = await adminUploadPieceJointe(f);
+          uploadees.push(rUp.url);
+        }
+        piecesJointes = uploadees;
+      }
+      // 2. corps_html = conversion HTML du texte riche ; corps_texte = brut.
+      const payload: AdminSendMailPayload =
+        destMode === "segment" && segmentChoisi
+          ? {
+              segment: segmentChoisi,
+              copie: formCopie.length > 0 ? formCopie : undefined,
+              sujet: formSujet,
+              corps_html: richTextToHtml(formTexte),
+              corps_texte: formTexte,
+              pieces_jointes: piecesJointes,
+            }
+          : {
+              destinataire: formDest,
+              copie: formCopie.length > 0 ? formCopie : undefined,
+              sujet: formSujet,
+              corps_html: richTextToHtml(formTexte),
+              corps_texte: formTexte,
+              pieces_jointes: piecesJointes,
+            };
       const r = await adminSendMail(payload);
       setSendSuccess(r.message);
       clearDraft();
@@ -1803,7 +1842,13 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                 <button type="button" className="btn btn-outline mail-btn-cancel" onClick={annulerNouveau}>
                   Annuler
                 </button>
-                <button type="button" className="btn btn-outline mail-btn-delete" onClick={clearDraft}>
+                <button
+                type="button"
+                className="btn btn-outline mail-btn-delete"
+                onClick={() => {
+                  if (window.confirm("Supprimer le brouillon en cours ?")) clearDraft();
+                }}
+              >
                   SUPPRIMER
                 </button>
                 <button

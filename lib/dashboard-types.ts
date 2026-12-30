@@ -77,6 +77,8 @@ export interface ApiTicket {
   id: number;
   sujet?: string | null;
   message?: string | null;
+  /** Type de demande (renseignement, assistance, facturation, devis, reclamation, autre). */
+  type?: string | null;
   statut?: string | null;
   created_at?: string | null;
   reponse?: string | null;

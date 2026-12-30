@@ -1240,6 +1240,15 @@ function TabContrats({ documentViewerPath = "/admin-document" }: { documentViewe
 }
 
 // ==========================================================
+const SUPPORT_TYPE_LABELS: Record<string, string> = {
+  renseignement: "Renseignement",
+  assistance: "Assistance technique",
+  facturation: "Facturation & paiement",
+  devis: "Devis personnalisé",
+  reclamation: "Réclamation",
+  autre: "Autre",
+};
+
 // Tickets Support (onglet dynamique admin-dashboard.js)
 // ==========================================================
 
@@ -1289,11 +1298,12 @@ function TabTickets() {
             className="btn btn-outline btn-sm"
             style={{ fontSize: "0.85rem" }}
             onClick={() => {
-              const csv = ["ID,Client,Sujet,Statut,Date"];
+              const csv = ["ID,Client,Type,Sujet,Statut,Date"];
               tickets.forEach((t: any) => {
                 csv.push([
                   t.id,
                   `"${(t as any).client_nom ?? t.client ?? ""}"`,
+                  `"${(t as any).type ?? "general"}"`,
                   `"${t.sujet ?? ""}"`,
                   t.statut ?? "",
                   fmtDate(t.created_at)
@@ -1316,15 +1326,20 @@ function TabTickets() {
         {!loading && !error && (
           <div className="db-table-wrap">
             <table className="db-table">
-              <thead><tr><th>ID</th><th>Client</th><th>Sujet</th><th>Message</th><th>Date</th><th>Statut</th><th>Action</th></tr></thead>
+              <thead><tr><th>ID</th><th>Client</th><th>Type</th><th>Sujet</th><th>Message</th><th>Date</th><th>Statut</th><th>Action</th></tr></thead>
               <tbody>
                 {tickets.length === 0 ? (
-                  <EmptyRow cols={7} msg="Aucun ticket" />
+                  <EmptyRow cols={8} msg="Aucun ticket" />
                 ) : (
                   tickets.map((t) => (
                     <tr key={t.id}>
                       <td>#{t.id}</td>
                       <td>{(t as ApiTicket & { client_nom?: string }).client_nom ?? "—"}</td>
+                      <td>
+                        <span style={{ fontSize: "0.72rem", background: "rgba(21,41,77,0.08)", color: "var(--color-primary)", borderRadius: 6, padding: "2px 8px", whiteSpace: "nowrap" }}>
+                          {SUPPORT_TYPE_LABELS[(t as ApiTicket & { type?: string }).type ?? ""] ?? "Général"}
+                        </span>
+                      </td>
                       <td>{t.sujet ?? "—"}</td>
                       <td style={{ maxWidth: 300 }}>{t.message ?? "—"}</td>
                       <td>{fmtDate(t.created_at)}</td>

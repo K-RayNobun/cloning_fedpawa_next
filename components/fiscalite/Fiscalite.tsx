@@ -7,6 +7,7 @@
 import Link from "next/link";
 import { type Locale, getPageDictionary } from "@/lib/i18n";
 import { routesFor, souscriptionHref } from "@/lib/routes";
+import GrilleFeesAdmin from "@/components/tarifs/GrilleFeesAdmin";
 
 export interface FiscaliteProps {
   locale?: Locale;
@@ -239,6 +240,7 @@ export default function Fiscalite({ locale = "fr" }: FiscaliteProps) {
             className="oapi-pricing-note"
             dangerouslySetInnerHTML={{ __html: t.pricingNote }}
           />
+          <GrilleFeesAdmin service="fiscalite" />
         </div>
       </section>
     </>

@@ -24,6 +24,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FactureDisplay } from "@/components/souscription-domiciliation/FactureDisplay";
 import { apiAuthPost, apiAuthPostForm, apiAuthGet } from "@/lib/auth";
+import { apiFetch } from "@/lib/api";
 import {
   isTestPaymentNumber,
   schedulePaymentDetectedEvent,
@@ -150,6 +151,18 @@ export default function PaiementEcran({
   const [virementLoading, setVirementLoading] = useState(false);
   const [virementError, setVirementError] = useState<string | null>(null);
   const [virementStatut, setVirementStatut] = useState<{ statut: string; motif_rejet?: string | null } | null>(null);
+
+  // ---- Virement bancaire EN LIGNE (Tranzak) — mandat v3 ---------------
+  // Mode de collecte piloté par l'administrateur (Paramètres →
+  // « Paiement par virement bancaire ») : 'tranzak' = paiement bancaire en
+  // ligne (redirection sécurisée, confirmation automatique) ;
+  // 'manual' (défaut) = virement vers le compte + preuve à valider.
+  const [bankTransferMode, setBankTransferMode] = useState<"manual" | "tranzak">("manual");
+  const [bankModeLoaded, setBankModeLoaded] = useState(false);
+  const [tranzakUrl, setTranzakUrl] = useState<string | null>(null);
+  const [tranzakPending, setTranzakPending] = useState(false);
+  const [tranzakLoading, setTranzakLoading] = useState(false);
+  const [tranzakError, setTranzakError] = useState<string | null>(null);
 
   const operateur = useMemo(() => operateurDepuisNumero(phone), [phone]);
   const fmt = (n: number) => n.toLocaleString("fr-FR") + " FCFA";
@@ -294,6 +307,86 @@ export default function PaiementEcran({
   }, [phone, state, mode, detecterPaiement]);
 
   // ==========================================================================
+  // Mode de collecte du virement (paramètre administrateur).
+  useEffect(() => {
+    let cancelled = false;
+    apiFetch<{ bank_transfer_mode?: string }>("/api/v1/settings")
+      .then((d) => {
+        if (cancelled) return;
+        setBankTransferMode(d?.bank_transfer_mode === "tranzak" ? "tranzak" : "manual");
+      })
+      .catch(() => {
+        /* API indisponible : virement manuel par défaut */
+      })
+      .finally(() => {
+        if (!cancelled) setBankModeLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Statut Tranzak : au retour de la redirection de paiement (returnUrl) ou
+  // pendant l'attente, on interroge le backend (qui interroge Tranzak).
+  useEffect(() => {
+    if (mode !== "virement" || bankTransferMode !== "tranzak" || !draftId) return;
+    let cancelled = false;
+    const poll = async () => {
+      if (cancelled) return;
+      try {
+        const res = await apiAuthGet<{ statut?: string; url?: string }>(
+          `/api/v1/souscription/${draftId}/paiement-tranzak/status`
+        );
+        if (cancelled) return;
+        if (res.statut === "paye") {
+          setTranzakPending(false);
+          setSuccessMsg("Paiement bancaire confirmé.");
+          setState("success");
+          return;
+        }
+        if (res.statut === "en_attente") {
+          setTranzakPending(true);
+          if (res.url) setTranzakUrl(res.url);
+        }
+      } catch {
+        /* aucun paiement Tranzak initié : écran initial */
+      }
+    };
+    poll();
+    const interval = setInterval(poll, 6000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [mode, bankTransferMode, draftId]);
+
+  // Initialisation du paiement bancaire Tranzak : le backend crée la requête
+  // de paiement et renvoie l'URL d'autorisation (paymentAuthUrl).
+  const initPaiementTranzak = async () => {
+    if (!draftId) return;
+    setTranzakLoading(true);
+    setTranzakError(null);
+    try {
+      const res = await apiAuthPost<{ status: string; url: string; request_id: string }>(
+        `/api/v1/souscription/${draftId}/paiement-tranzak/init`,
+        {}
+      );
+      if (res.url) {
+        setTranzakUrl(res.url);
+        setTranzakPending(true);
+        window.location.href = res.url;
+      }
+    } catch (err) {
+      setTranzakError(
+        err instanceof Error
+          ? err.message
+          : "Erreur lors de l'initialisation du paiement bancaire."
+      );
+    } finally {
+      setTranzakLoading(false);
+    }
+  };
+
   // Paiement par virement bancaire (2e position du toggle).
   // ==========================================================================
   const initPaiementVirement = async () => {
@@ -550,7 +643,68 @@ export default function PaiementEcran({
             )}
 
             {/* ---------- Panneau Virement bancaire ----------------------- */}
-            {mode === "virement" && (
+            {mode === "virement" && bankTransferMode === "tranzak" && (
+              <div className="paiement-virement">
+                <p className="paiement-virement-intro">
+                  Réglez par virement bancaire ou carte bancaire via la
+                  plateforme sécurisée Tranzak. Vous serez redirigé vers la
+                  page de paiement, puis ramené ici automatiquement une fois le
+                  paiement effectué.
+                </p>
+
+                {tranzakError && (
+                  <div className="st-banner st-error" role="alert" style={{ marginBottom: 16 }}>
+                    <svg className="st-icon" viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth="2">
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M15 9l-6 6M9 9l6 6" />
+                    </svg>
+                    <div><strong>Envoi impossible.</strong>{` ${tranzakError}`}</div>
+                  </div>
+                )}
+
+                {tranzakPending ? (
+                  <>
+                    <div className="paiement-amount-row">
+                      <span className="paiement-amount-row-label">Montant à payer</span>
+                      <span className="paiement-amount-row-value">{fmt(montant ?? 0)}</span>
+                    </div>
+                    <p className="paiement-virement-intro">
+                      Paiement en cours de confirmation. Si vous n'avez pas terminé,
+                      vous pouvez reprendre là où vous en étiez :
+                    </p>
+                    {tranzakUrl && (
+                      <button
+                        type="button"
+                        className="paiement-btn-pay"
+                        onClick={() => {
+                          window.location.href = tranzakUrl;
+                        }}
+                      >
+                        Reprendre mon paiement bancaire
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div className="paiement-amount-row">
+                      <span className="paiement-amount-row-label">Montant à payer</span>
+                      <span className="paiement-amount-row-value">{fmt(montant ?? 0)}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className={"paiement-btn-pay" + (tranzakLoading ? " is-loading" : "")}
+                      onClick={initPaiementTranzak}
+                      disabled={tranzakLoading || !bankModeLoaded}
+                    >
+                      {tranzakLoading && <span className="btn-spinner" />}
+                      {`Régler ${fmt(montant ?? 0)} par virement bancaire`}
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+
+            {mode === "virement" && bankTransferMode === "manual" && (
               <div className="paiement-virement">
                 <p className="paiement-virement-intro">
                   Effectuez un virement vers nos coordonnées bancaires, puis

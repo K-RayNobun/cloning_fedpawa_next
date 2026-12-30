@@ -16,6 +16,8 @@ import { apiAuthPost, apiAuthPostForm, apiAuthGet, fetchMe } from "@/lib/auth";
 import { isEmailNonVerifieError } from "@/lib/verification";
 import { useEmailVerification } from "@/components/verification/EmailVerificationProvider";
 import { routesFor } from "@/lib/routes";
+import ComboboxField, { type ComboboxGroup } from "@/components/souscription-generique/ComboboxField";
+import { CONTRATS_CATEGORIES } from "@/lib/contrats-types";
 import {
   evalueFraisAdmin,
   NOTE_FRAIS_ADMIN_OFFICIELS,
@@ -26,7 +28,7 @@ import {
 // Types de spécification
 // ---------------------------------------------------------------------------
 
-type FieldType = "text" | "number" | "email" | "tel" | "textarea" | "select" | "date" | "checkbox";
+type FieldType = "text" | "number" | "email" | "tel" | "textarea" | "select" | "date" | "checkbox" | "combobox";
 
 type FieldSpec = {
   name: string;
@@ -44,6 +46,10 @@ type FieldSpec = {
   dependsOn?: { field: string; value: string };
   requiredIf?: { field: string; value: string };
   hint?: string;
+  /** Combobox : source des groupes d'options (seule « contrats-types » est supportée). */
+  comboboxSource?: string;
+  /** Mention d'aide affichée sous le champ (HTML ; {supportHref} remplacé). */
+  helpNoteHtml?: string;
 };
 
 type FileDropzoneSpec = {
@@ -261,6 +267,17 @@ function meKeyFor(fieldName: string): string {
     niu: "niu",
   };
   return map[fieldName] ?? fieldName;
+}
+
+/** Groupes d'options d'une combobox (source unique : lib/contrats-types.ts). */
+function comboboxGroupsFor(field: FieldSpec): ComboboxGroup[] {
+  if (field.comboboxSource === "contrats-types") {
+    return CONTRATS_CATEGORIES.map((c) => ({
+      label: c.label,
+      options: c.types.map((t) => ({ value: t.id, label: t.label, price: t.price })),
+    }));
+  }
+  return [];
 }
 
 function isFieldVisible(field: FieldSpec, form: Record<string, any>): boolean {
@@ -1422,6 +1439,27 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                           const isRCCNNIU = field.name === "rccm" || field.name === "niu";
                           const isRCCNNIURequired = isRCCNNIU && spec.rccmNiuConditional && isCreationStructure;
                           const fieldRequired = isRCCNNIU ? isRCCNNIURequired : isFieldRequired(field, form);
+                          // Combobox (recherche instantanée) — ex. type de contrat.
+                          // La valeur sélectionnée est un code pack (ex. « contrats-nda »),
+                          // directement consommé par lib/frais-admin (fraisAdmin.packCode).
+                          if (field.type === "combobox") {
+                            return (
+                              <ComboboxField
+                                key={field.name}
+                                id={fieldId}
+                                name={field.name}
+                                label={field.label}
+                                placeholder={field.placeholder}
+                                required={fieldRequired}
+                                groups={comboboxGroupsFor(field)}
+                                value={form[field.name] || ""}
+                                onChange={(v) => set(field.name, v)}
+                                error={Boolean(fieldErrors[field.name])}
+                                helpNoteHtml={field.helpNoteHtml}
+                                supportHref={routes.espaceClient + "?tab=support"}
+                              />
+                            );
+                          }
                           return (
                             <div key={field.name} className="form-group">
                               <label htmlFor={fieldId}>

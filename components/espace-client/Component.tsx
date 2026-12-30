@@ -1555,9 +1555,24 @@ const SERVICES_DEVIS: { id: string; label: string }[] = [
   { id: "domiciliation", label: "Domiciliation d'Entreprise" },
 ];
 
+/** Types de demande support — catégorisent les tickets pour le suivi admin. */
+const SUPPORT_TICKET_TYPES = [
+  { id: "renseignement", label: "Renseignement" },
+  { id: "assistance", label: "Assistance technique" },
+  { id: "facturation", label: "Facturation & paiement" },
+  { id: "devis", label: "Demande de devis personnalisé" },
+  { id: "reclamation", label: "Réclamation" },
+  { id: "autre", label: "Autre" },
+] as const;
+
+function supportTypeLabel(id: string): string {
+  return SUPPORT_TICKET_TYPES.find((t) => t.id === id)?.label ?? id;
+}
+
 function TabSupport() {
   const { toast } = useToast();
   const [sujet, setSujet] = useState("");
+  const [ticketType, setTicketType] = useState("renseignement");
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [tickets, setTickets] = useState<ApiTicket[] | null>(null);
@@ -1579,6 +1594,12 @@ function TabSupport() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("mode") === "devis") setMode("devis");
+    // Pré-remplissage « requête de clarification » (lien depuis les
+    // formulaires de souscription) : type « Renseignement » + sujet proposé.
+    const typParam = params.get("type");
+    if (typParam && SUPPORT_TICKET_TYPES.some((t) => t.id === typParam)) setTicketType(typParam);
+    const sujetParam = params.get("sujet");
+    if (sujetParam) setSujet(sujetParam.slice(0, 150));
     const svc = params.get("service");
     if (svc && SERVICES_DEVIS.some((s) => s.id === svc)) setDevisService(svc);
     try {
@@ -1641,6 +1662,7 @@ function TabSupport() {
         id: nextTicketId,
         sujet: sujet.trim(),
         message: message.trim(),
+        type: ticketType,
         statut: "en_cours",
         created_at: new Date().toISOString(),
         reponse: null,
@@ -1649,7 +1671,7 @@ function TabSupport() {
       tempTicket = tt;
       setTickets((prev) => (prev ? [tt, ...prev] : [tt]));
       setNextTicketId((id) => id - 1);
-      await apiAuthPost("/api/v1/support", { sujet: sujet.trim(), message: message.trim() });
+      await apiAuthPost("/api/v1/support", { type: ticketType, sujet: sujet.trim(), message: message.trim() });
       toast("Message envoyé au support. Réponse sous 24h.", "success");
       setSujet("");
       setMessage("");
@@ -1675,6 +1697,7 @@ function TabSupport() {
         id: nextTicketId - 1,
         sujet: `Demande de devis personnalisé — ${label}`,
         message: devisMessage.trim(),
+        type: "devis",
         statut: "en_cours",
         created_at: new Date().toISOString(),
         reponse: null,
@@ -1684,6 +1707,7 @@ function TabSupport() {
       setTickets((prev) => (prev ? [tt, ...prev] : [tt]));
       setNextTicketId((id) => id - 2);
       await apiAuthPost("/api/v1/support", {
+        type: "devis",
         sujet: `[DEVIS] Demande de devis personnalisé — ${label}`,
         message: devisMessage.trim(),
       });
@@ -1732,6 +1756,24 @@ function TabSupport() {
     <div className="db-tab-content active" id="tab-support">
       <div className="db-welcome"><div><h1>Support</h1><p>Une question ? Notre équipe est là pour vous aider.</p></div></div>
       <div className="db-section">
+        {/* Contact rapide WhatsApp — alternative immédiate au formulaire tracé. */}
+        <div style={{ display: "flex", gap: 12, alignItems: "center", background: "var(--color-bg-alt)", border: "1px solid var(--color-border)", borderRadius: 10, padding: "12px 14px", marginBottom: 18, flexWrap: "wrap" }}>
+          <div style={{ flex: 1, minWidth: 220 }}>
+            <strong style={{ fontSize: "0.9rem" }}>Besoin d'une réponse rapide ?</strong>
+            <p style={{ fontSize: "0.82rem", color: "var(--color-text-muted)", margin: "4px 0 0" }}>
+              Contactez directement un conseiller FEDPAWA sur WhatsApp, ou utilisez le formulaire ci-dessous pour une demande suivie dans votre espace.
+            </p>
+          </div>
+          <a
+            href="https://wa.me/237691704802?text=Bonjour%20FEDPAWA%2C%20j%27ai%20besoin%20d%27aide."
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary"
+            style={{ whiteSpace: "nowrap" }}
+          >
+            💬 WhatsApp
+          </a>
+        </div>
         {/* Switch de mode — mandat GRILLE FEDPAWA.pdf : message au support
             OU sollicitation d'un vrai devis personnalisé. */}
         <div
@@ -1778,6 +1820,23 @@ function TabSupport() {
 
         {mode === "message" && (
         <form id="supportForm" onSubmit={onSubmit}>
+          <div className="form-group">
+            <label htmlFor="support-type">Type de demande</label>
+            <select
+              id="support-type"
+              name="type"
+              className="form-control"
+              value={ticketType}
+              onChange={(e) => setTicketType(e.target.value)}
+            >
+              {SUPPORT_TICKET_TYPES.map((t) => (
+                <option key={t.id} value={t.id}>{t.label}</option>
+              ))}
+            </select>
+            <small className="field-hint">
+              Le type permet à notre équipe d'identifier immédiatement la nature de votre demande et d'accélérer le traitement.
+            </small>
+          </div>
           <div className="form-group">
             <label htmlFor="support-sujet">Sujet de la demande</label>
             <input
@@ -1984,7 +2043,14 @@ function TabSupport() {
               <div key={t.id} style={{ border: "1px solid var(--color-border)", borderRadius: 10, padding: "14px 16px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "flex-start" }}>
                   <strong style={{ fontSize: "0.95rem", color: "var(--color-heading)" }}>{t.sujet}</strong>
-                  {ticketBadge(t.statut)}
+                  <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+                    {t.type && t.type !== "general" && (
+                      <span style={{ fontSize: "0.7rem", background: "rgba(21,41,77,0.08)", color: "var(--color-primary)", borderRadius: 6, padding: "2px 8px", whiteSpace: "nowrap" }}>
+                        {supportTypeLabel(t.type)}
+                      </span>
+                    )}
+                    {ticketBadge(t.statut)}
+                  </span>
                 </div>
                 <p style={{ fontSize: "0.86rem", color: "var(--color-text-main)", margin: "8px 0 6px" }}>
                   {(t.message ?? "")}

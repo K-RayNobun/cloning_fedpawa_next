@@ -559,3 +559,35 @@ rendus observés sont réels.
   0 overflow / 0 erreur JS, méga-menu ancré sous la barre (1440px, h=412,
   overflow 0), compose segments vérifié (pills + sélecteur + bascule),
   admin mails/publications 8-8,5/10 VLM (sombre + clair), mobile 390 0 overflow.
+
+---
+
+## Session 2026-12-30 (4) — v3 client : combobox contrats, support typé,
+## Tranzak, tableaux de frais pilotés, facture client, admin mails
+
+Portage des 7 chantiers du retour client sur l'état réel du distant
+(les sessions précédentes étaient déjà poussées : grille officielle,
+devis personnalisé, PaiementEcran partagé, TabParametres, settings).
+
+1. Contrats : combobox recherchable des 20 types (3 catégorisations,
+   filtre insensible aux accents, prix par type) — la valeur est un
+   packCode : toute la machinerie existante (lib/frais-admin, payload.pack,
+   sur_devis, dérivation devis-personnalise) est inchangée.
+2. Support : type de demande (Renseignement…Autre) + contact WhatsApp +
+   pré-remplissage ?type=&sujet= + badges (client + admin + CSV).
+3. Facture : bloc « Facturé à » (nom, tél., e-mail, adresse) — PDF
+   (repli dernier draft) sur la facture détaillée existante.
+4. Paramètres : show_fees_tables + bank_transfer_mode ajoutés au système
+   de settings existant (Setting KEYS, AdminController, GET /settings
+   public, TabParametres) ; GrilleFeesAdmin sur les 4 pages services,
+   masqué par défaut.
+5. Tranzak : TranzakService (token caché 90 %, create/details) +
+   PaiementTranzakController (init/status → paid_awaiting_signature) +
+   intégration dans PaiementEcran (les deux parcours de paiement) ;
+   clés TRANZAK_ENABLED/APP_ID/APP_KEY/MODE/RETURN_URL.
+6. Admin mails : pièces jointes réellement téléversées puis envoyées +
+   corps_html généré du texte riche.
+7. SouscriptionController : debug error_log purgés (report()).
+
+Recette : tsc 0 erreur fichiers portés ; build 119/119 ; E2E navigateur
+(combobox, filtres audit/nda, devis, liens support) OK.

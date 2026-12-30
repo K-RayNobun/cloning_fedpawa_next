@@ -16,7 +16,9 @@
 // ==========================================================
 
 import { ApiError } from "@/lib/api";
-import { apiAuthGet, apiAuthPost, apiAuthDelete, apiAuthPut } from "@/lib/auth";
+import { apiAuthGet, apiAuthPost, apiAuthDelete, apiAuthPut,
+  apiAuthPostForm,
+} from "@/lib/auth";
 
 // ---------- Types (contrat §2, table mails_recus) ----------
 
@@ -119,6 +121,8 @@ export interface AdminSendMailPayload {
   sujet: string;
   corps_html?: string;
   corps_texte?: string;
+  /** URLs des pièces jointes préalablement téléversées (upload-piece-jointe). */
+  pieces_jointes?: string[];
 }
 
 /** GET /admin/mails/segments → segments de ciblage des destinataires. */
@@ -264,6 +268,17 @@ export function adminUpdateMailCategorie(
 }
 
 // ---------- Envoi de nouveaux mails (admin sortant) ----------
+
+/** POST /admin/mails/upload-piece-jointe — téléverser une pièce jointe
+ * avant l'envoi ; renvoie l'URL publique à passer dans pieces_jointes. */
+export function adminUploadPieceJointe(file: File): Promise<{ url: string; nom: string; type: string; taille: number }> {
+  const form = new FormData();
+  form.append("fichier", file);
+  return apiAuthPostForm<{ url: string; nom: string; type: string; taille: number }>(
+    "/api/v1/admin/mails/upload-piece-jointe",
+    form,
+  );
+}
 
 /** POST /admin/mails — envoyer un nouveau mail (admin). */
 export function adminSendMail(
