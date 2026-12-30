@@ -123,6 +123,9 @@ export interface AdminSendMailPayload {
   corps_texte?: string;
   /** URLs des pièces jointes préalablement téléversées (upload-piece-jointe). */
   pieces_jointes?: string[];
+  /** Compte d'expédition (mandat 2026-12-31) : 1 = administrateur
+   *  (contact@fedpawa.com), 2 = support (support@fedpawa.com). Défaut 1. */
+  compte?: 1 | 2;
 }
 
 /** GET /admin/mails/segments → segments de ciblage des destinataires. */
@@ -142,6 +145,9 @@ export interface AdminReplyMailPayload {
   corps_html?: string;
   corps_texte?: string;
   sujet?: string;
+  /** Compte d'expédition (mandat 2026-12-31) : 1 = administrateur,
+   *  2 = support. Défaut 1. */
+  compte?: 1 | 2;
 }
 
 export const MAILS_PAR_PAGE = 10;
@@ -171,15 +177,19 @@ export interface AdminMailsQuery {
   recherche?: string;
   page?: number;
   par_page?: number;
+  /** Compte de la boîte (mandat 2026-12-31) : 1 = administrateur,
+   *  2 = support. Filtre imap_account côté API. */
+  compte?: 1 | 2;
 }
 
-/** GET /admin/mails?lu=&recherche=&page=&par_page= — liste paginée + filtres. */
+/** GET /admin/mails?lu=&recherche=&page=&par_page=&compte= — liste paginée + filtres. */
 export function adminFetchMails(
   q: AdminMailsQuery = {},
 ): Promise<MailsPage<MailSummary>> {
   const params = new URLSearchParams();
   if (q.lu === "non_lus") params.set("lu", "0");
   if (q.recherche) params.set("recherche", q.recherche);
+  if (q.compte) params.set("compte", String(q.compte));
   params.set("page", String(q.page ?? 1));
   params.set("par_page", String(q.par_page ?? MAILS_PAR_PAGE));
   return apiAuthGet<MailsPage<MailSummary>>(
@@ -187,17 +197,31 @@ export function adminFetchMails(
   );
 }
 
-/** GET /admin/mails/count → {total, non_lus} (badge). */
-export function adminFetchMailsCount(): Promise<MailsCount> {
-  return apiAuthGet<MailsCount>("/api/v1/admin/mails/count");
+/** GET /admin/mails/count?compte= → {total, non_lus} (badge du compte actif). */
+export function adminFetchMailsCount(compte?: 1 | 2): Promise<MailsCount> {
+  const params = new URLSearchParams();
+  if (compte) params.set("compte", String(compte));
+  const qs = params.toString();
+  return apiAuthGet<MailsCount>(`/api/v1/admin/mails/count${qs ? `?${qs}` : ""}`);
 }
 
-/** GET /admin/mails/provider → fournisseur d'envoi actif (Resend / smtp Private Email). */
+/** GET /admin/mails/provider → fournisseur d'envoi actif (Resend / smtp Private Email)
+ * + les deux comptes d'expédition de la boîte (mandat 2026-12-31). */
 export interface MailProvider {
   driver: string;
   from: string;
   from_name: string;
   resend_actif: boolean;
+  /** Comptes d'expédition disponibles dans la boîte admin. */
+  comptes?: MailCompte[];
+}
+
+/** Un compte d'expédition de la boîte admin (1 = administrateur, 2 = support). */
+export interface MailCompte {
+  id: 1 | 2;
+  role: "admin" | "support";
+  label: string;
+  adresse: string;
 }
 
 export function adminFetchMailProvider(): Promise<MailProvider> {
@@ -249,9 +273,11 @@ export function adminMarquerMailLu(id: number): Promise<{ lu: boolean }> {
   return apiAuthPost<{ lu: boolean }>(`/api/v1/admin/mails/${id}/lu`);
 }
 
-/** POST /admin/mails/tout-lu. */
-export function adminMarquerToutLu(): Promise<{ lu: boolean }> {
-  return apiAuthPost<{ lu: boolean }>(`/api/v1/admin/mails/tout-lu`);
+/** POST /admin/mails/tout-lu — tout marquer comme lu (compte actif). */
+export function adminMarquerToutLu(compte?: 1 | 2): Promise<{ lu: boolean }> {
+  return apiAuthPost<{ lu: boolean }>(
+    `/api/v1/admin/mails/tout-lu${compte ? `?compte=${compte}` : ""}`,
+  );
 }
 
 /** DELETE /admin/mails/{id} — supprimer un mail reçu. */
@@ -295,13 +321,15 @@ export function adminReplyMail(
   return apiAuthPost<{ message: string; mail: { id: number; destinataire: string; sujet: string; statut: string; envoye_le?: string } }>(`/api/v1/admin/mails/${id}/replier`, payload);
 }
 
-/** GET /admin/mails/envoyes — liste des mails envoyés (admin). */
+/** GET /admin/mails/envoyes — liste des mails envoyés (compte actif). */
 export function adminFetchEnvoyes(
   q: {
     page?: number;
     par_page?: number;
     recherche?: string;
     statut?: 'en_attente' | 'envoye' | 'echec';
+    /** Mandat 2026-12-31 : envois du compte choisi (1 = admin, 2 = support). */
+    compte?: 1 | 2;
   } = {},
 ): Promise<MailsEnvoyesPage> {
   const params = new URLSearchParams();
@@ -309,6 +337,7 @@ export function adminFetchEnvoyes(
   if (q.par_page) params.set('par_page', String(q.par_page));
   if (q.recherche) params.set('recherche', q.recherche);
   if (q.statut) params.set('statut', q.statut);
+  if (q.compte) params.set('compte', String(q.compte));
   return apiAuthGet<MailsEnvoyesPage>(
     `/api/v1/admin/mails/envoyes?${params.toString()}`,
   );

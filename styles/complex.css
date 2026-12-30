@@ -3438,6 +3438,10 @@ html[data-mode="dark"] .global-loader-message {
   cursor: not-allowed;
 }
 
+/* NB : le sélecteur de compte de la boîte admin (.mail-account-*) est
+   défini dans styles/admin-ui.css — feuille réellement chargée par la
+   page /admin/mails (mandat 2026-12-31). */
+
 .mail-nav {
   padding: 0 20px;
   display: flex;

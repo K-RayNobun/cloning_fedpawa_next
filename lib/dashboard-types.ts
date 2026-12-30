@@ -83,6 +83,21 @@ export interface ApiTicket {
   created_at?: string | null;
   reponse?: string | null;
   reponse_at?: string | null;
+  /** Fil de discussion (mandat 2026-12-31) : réponses admin/client ordonnées. */
+  messages?: ApiTicketMessage[];
+}
+
+// ---------- Fil de discussion d'un ticket support (ticket_messages) ----------
+
+export interface ApiTicketMessage {
+  id: number;
+  /** 'client' | 'admin' — qui a écrit cette réponse. */
+  sender_type: string;
+  sender_id?: number | null;
+  content: string;
+  /** Message du fil auquel cette réponse répond ; null = message initial du ticket. */
+  in_reply_to_id?: number | null;
+  created_at?: string | null;
 }
 
 // ---------- Messages du formulaire de contact public (GET /api/v1/admin/lists -> contact_messages) ----------

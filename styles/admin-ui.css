@@ -81,6 +81,45 @@
 .mail-compose-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-btn-hover); }
 .mail-compose-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
+/* --- 1a-bis. Switch de compte de la boîte (mandat 2026-12-31) :
+       Administrateur (contact@fedpawa.com) ↔ Support (support@fedpawa.com).
+       Réception IMAP, envoyés et émission suivent le compte choisi. --- */
+.mail-account-switch { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+.mail-account-title {
+  font-size: 0.64rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--color-text-light); opacity: 0.85;
+}
+.mail-account-option {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 8px 11px;
+  background: transparent; border: 1px solid var(--color-border);
+  border-radius: 9px; cursor: pointer; text-align: left;
+  transition: all 0.2s ease;
+}
+.mail-account-option:hover { border-color: rgba(212, 175, 55, 0.55); }
+.mail-account-active {
+  background: var(--color-primary-soft);
+  border-color: rgba(212, 175, 55, 0.65);
+}
+.mail-account-radio {
+  flex: 0 0 auto; width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid var(--color-text-light); background: transparent;
+  box-sizing: border-box;
+}
+.mail-account-active .mail-account-radio {
+  border-color: #E3BE4C;
+  background: radial-gradient(circle, #E3BE4C 0 42%, transparent 48%);
+}
+.mail-account-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.mail-account-text strong {
+  font-size: 0.78rem; line-height: 1.3; color: var(--color-heading);
+}
+.mail-account-active .mail-account-text strong { color: #E3BE4C; }
+.mail-account-text small {
+  font-size: 0.68rem; color: var(--color-text-light);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
 .mail-nav { padding: 4px 12px 10px; display: flex; flex-direction: column; gap: 3px; }
 .mail-nav-item {
   display: flex; align-items: center; gap: 11px;
@@ -596,5 +635,10 @@ body.admin-page .promo-banner { display: none; }
   border-color: rgba(212, 175, 55, 0.45); font-weight: 700;
 }
 .mail-compose-provider {
+  font-size: 0.72rem; color: var(--color-text-light); font-style: italic;
+}
+/* Variante inline : en-tête des vues Répondre / Transférer — compte actif. */
+.mail-compose-provider-inline {
+  display: inline-block; margin-left: auto; white-space: nowrap;
   font-size: 0.72rem; color: var(--color-text-light); font-style: italic;
 }

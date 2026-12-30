@@ -30,7 +30,7 @@ export const profilsDiasporaFr: PageDict = {
   // B1 Hero
   heroTitle: "Vous êtes de la diaspora. Votre entreprise sera au Cameroun.",
   heroSubtitle:
-    "Vous travaillez à Paris, Bruxelles, Montréal ou Dubaï, et vous voulez bâtir votre entreprise au Cameroun sans y résider, sans intermédiaires douteux et sans y passer tous vos retours au pays. Nous avons conçu un parcours à distance pour exactement cela : vous transmettez vos documents en ligne, nous instruisons tout au Cameroun, vous suivez chaque étape depuis votre espace client.",
+    "Que vous soyez en Europe, en Amérique, en Afrique ou en Asie… où que vous soyez dans le monde, vous voulez bâtir votre entreprise au Cameroun sans y résider, sans intermédiaires douteux et sans y passer tous vos retours au pays. Nous avons conçu un parcours à distance pour exactement cela : vous transmettez vos documents en ligne, nous instruisons tout au Cameroun, vous suivez chaque étape depuis votre espace client.",
   heroCta: "Planifier mon appel de diagnostic",
   heroCtaSub: "30 minutes, gratuit, en visioconférence.",
 
@@ -514,7 +514,7 @@ export const profilsEn: PageDict = {
 export const profilsDiasporaEn: PageDict = {
   heroTitle: "You are from the diaspora. Your company will be in Cameroon.",
   heroSubtitle:
-    "You work in Paris, Brussels, Montreal or Dubai, and you want to build your company in Cameroon without residing there, without dubious intermediaries and without spending all your home visits on paperwork. We have designed a remote journey for exactly that: you submit your documents online, we handle everything in Cameroon, you follow every step from your client area.",
+    "Whether you are in Europe, America, Africa or Asia… wherever you are in the world, you want to build your company in Cameroon without residing there, without dubious intermediaries and without spending all your home visits on paperwork. We have designed a remote journey for exactly this: you submit your documents online, we handle everything in Cameroon, you follow every step from your client area.",
   heroCta: "Schedule my diagnostic call",
   heroCtaSub: "30 minutes, free, by videoconference.",
 

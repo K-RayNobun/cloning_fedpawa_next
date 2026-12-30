@@ -12,7 +12,7 @@
 "use client";
 
 import CloseTag from "./CloseTag";
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import {
   apiAuthGet,
   apiAuthGetBlob,
@@ -32,12 +32,14 @@ import type {
   ApiMailMessage,
   ApiContactMessage,
   ApiTicket,
+  ApiTicketMessage,
   ApiThrottle,
 } from "@/lib/dashboard-types";
 import TabKyc from "@/components/admin-dashboard/TabKyc";
 import TabParametres from "@/components/admin-dashboard/TabParametres";
 import {
   fmtDate,
+  fmtDateTime,
   fmtFCFA,
   statutBadgeVariant,
 } from "@/lib/dashboard-format";
@@ -62,7 +64,8 @@ type TabId =
   | "virements"
   | "stats"
   | "parametres"
-  | "mails";
+  | "mails"
+  | "publications";
 
 interface NavItem {
   tab: TabId;
@@ -85,6 +88,7 @@ const NAV_ITEMS: NavItem[] = [
   { tab: "parametres", label: "Paramètres", svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg> },
   { tab: "stats", label: "Statistiques", svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg> },
   { tab: "mails", label: "Boîte Mail", href: "/admin/mails", svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" style={{ color: "var(--color-gold)", width: 36, height: 36 }}><rect x="2" y="3" width="20" height="14" rx="2" ry="2" /><polyline points="22,6 12,13 2,6" /></svg> },
+  { tab: "publications", label: "Publications", href: "/admin/publications", svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" style={{ color: "var(--color-gold)", width: 36, height: 36 }}><path d="M3 11l18-5v12L3 13v-2z" /><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" /></svg> },
 ];
 
 function StatutBadge({ statut }: { statut: string | null | undefined }) {
@@ -185,8 +189,16 @@ export default function AdminDashboard({
             <button
               key={item.tab}
               type="button"
-              className={`db-tab-chip${activeTab === item.tab ? " active" : ""}`}
-              onClick={() => setActiveTab(item.tab)}
+              className={`db-tab-chip${activeTab === item.tab && !item.href ? " active" : ""}`}
+              onClick={() => {
+                // Items externes (Boîte Mail, Publications) : navigation réelle,
+                // pas de changement d'onglet interne (le panneau n'existe pas ici).
+                if (item.href) {
+                  window.location.href = item.href;
+                } else {
+                  setActiveTab(item.tab);
+                }
+              }}
             >
               {item.label}
             </button>
@@ -1250,37 +1262,182 @@ const SUPPORT_TYPE_LABELS: Record<string, string> = {
 };
 
 // Tickets Support (onglet dynamique admin-dashboard.js)
+// Mandat 2026-12-31 : chaque ticket expose sa conversation complète
+// (message initial + fil de réponses admin/client). Chaque réponse est
+// précédée d'une citation du message auquel elle répond — l'admin sait
+// toujours à quel message du client il répond, comme le client côté
+// espace client.
 // ==========================================================
 
-function TabTickets() {
-  const { lists, loading, error, reload } = useAdminData();
-  const { toast } = useToast();
-  const tickets: ApiTicket[] = lists?.tickets?.data ?? [];
-  const ticketsOpen = tickets.filter((t) => t.statut !== "closed" && t.statut !== "resolved").length;
-  const [replyingTicketId, setReplyingTicketId] = useState<number | null>(null);
-  const [replyText, setReplyText] = useState("");
+/** Aperçu tronqué d'un message pour la citation « En réponse à : … ». */
+function ticketCitePreview(texte: string, max = 110): string {
+  const t = (texte ?? "").replace(/\s+/g, " ").trim();
+  return t.length > max ? t.slice(0, max) + "…" : t;
+}
 
-  const reply = async (ticketId: number) => {
-    if (!replyText.trim()) return;
-    setReplyingTicketId(ticketId);
+/** Une conversation dépliable sous une ligne de ticket : le fil
+ *  complet avec citations + la zone de réponse de l'admin. */
+function TicketConversation({
+  ticket,
+  onReplied,
+}: {
+  ticket: ApiTicket & { client_nom?: string };
+  onReplied: () => void;
+}) {
+  const { toast } = useToast();
+  const [texte, setTexte] = useState("");
+  const [sending, setSending] = useState(false);
+  const fil = ticket.messages ?? [];
+
+  // L'admin répond au dernier message du CLIENT dans le fil ;
+  // sans relance client, il répond au message initial (la demande d'origine).
+  const dernierClient = [...fil].reverse().find((m) => m.sender_type === "client");
+  const inReplyTo = dernierClient ? dernierClient.id : null;
+  const cible = dernierClient
+    ? { auteur: ticket.client_nom ?? "Le client", texte: dernierClient.content }
+    : { auteur: ticket.client_nom ?? "Le client", texte: ticket.message ?? "" };
+
+  const citation = (m: ApiTicketMessage): { auteur: string; texte: string } => {
+    if (m.in_reply_to_id == null) {
+      // Réponse au message initial du ticket.
+      return { auteur: ticket.client_nom ?? "Le client", texte: ticket.message ?? "" };
+    }
+    const parent = fil.find((x) => x.id === m.in_reply_to_id);
+    if (!parent) {
+      return {
+        auteur: parent === undefined && m.sender_type === "admin" ? (ticket.client_nom ?? "Le client") : "FEDPAWA",
+        texte: "(message introuvable)",
+      };
+    }
+    return {
+      auteur: parent.sender_type === "admin" ? "FEDPAWA (vous)" : ticket.client_nom ?? "Le client",
+      texte: parent.content,
+    };
+  };
+
+  const envoyer = async () => {
+    if (!texte.trim()) return;
+    setSending(true);
     try {
-      const res = await apiAuthPost<{ error?: string }>("/api/v1/admin/ticket/reply", {
-        ticket_id: ticketId,
-        reponse: replyText.trim(),
-      });
+      const payload: Record<string, unknown> = {
+        ticket_id: ticket.id,
+        reponse: texte.trim(),
+      };
+      if (inReplyTo !== null) payload.in_reply_to_id = inReplyTo;
+      await apiAuthPost("/api/v1/admin/ticket/reply", payload);
       toast("Réponse envoyée. Le client la verra dans son espace.", "success");
-      setReplyingTicketId(null);
-      setReplyText("");
-      reload();
+      setTexte("");
+      onReplied();
     } catch (err) {
       toast(err instanceof Error ? err.message : "Échec de l'enregistrement.", "error");
+    } finally {
+      setSending(false);
     }
   };
 
-  const cancelReply = () => {
-    setReplyingTicketId(null);
-    setReplyText("");
-  };
+  return (
+    <div style={{ padding: "14px 10px 10px", background: "var(--color-bg-alt)", borderRadius: 10 }}>
+      <div style={{ display: "grid", gap: 10 }}>
+        {/* Message initial du ticket (racine du fil) */}
+        <div style={{ display: "flex", justifyContent: "flex-start" }}>
+          <div style={{ maxWidth: "92%", background: "var(--color-bg-main)", border: "1px solid var(--color-border)", borderRadius: 10, padding: "10px 12px", width: "fit-content" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "center", marginBottom: 6 }}>
+              <strong style={{ fontSize: "0.78rem", color: "var(--color-heading)" }}>
+                {ticket.client_nom ?? "Client"} — demande initiale
+              </strong>
+              <span style={{ fontSize: "0.72rem", color: "var(--color-text-muted)" }}>{fmtDateTime(ticket.created_at)}</span>
+            </div>
+            <p style={{ fontSize: "0.86rem", margin: 0, whiteSpace: "pre-wrap", color: "var(--color-text-main)" }}>
+              {ticket.message ?? ""}
+            </p>
+          </div>
+        </div>
+
+        {/* Réponses du fil : chaque citation AVANT le contenu de la réponse */}
+        {fil.map((m) => {
+          const isAdmin = m.sender_type === "admin";
+          const cite = citation(m);
+          return (
+            <div key={m.id} style={{ display: "flex", justifyContent: isAdmin ? "flex-end" : "flex-start" }}>
+              <div
+                style={{
+                  maxWidth: "92%",
+                  width: "fit-content",
+                  background: "var(--color-bg-main)",
+                  border: `1px solid var(--color-border)`,
+                  borderLeft: isAdmin ? undefined : "3px solid var(--color-primary)",
+                  borderRight: isAdmin ? "3px solid var(--color-gold)" : undefined,
+                  borderRadius: 10,
+                  padding: "10px 12px",
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "center", marginBottom: 6 }}>
+                  <strong style={{ fontSize: "0.78rem", color: isAdmin ? "var(--color-gold)" : "var(--color-primary)" }}>
+                    {isAdmin ? "🟡 FEDPAWA (réponse)" : `🔵 ${ticket.client_nom ?? "Client"}`}
+                  </strong>
+                  <span style={{ fontSize: "0.72rem", color: "var(--color-text-muted)" }}>{fmtDateTime(m.created_at)}</span>
+                </div>
+                <div
+                  style={{
+                    fontSize: "0.72rem",
+                    color: "var(--color-text-muted)",
+                    background: "rgba(0,0,0,0.03)",
+                    borderLeft: "2px dashed var(--color-border)",
+                    borderRadius: 4,
+                    padding: "4px 8px",
+                    marginBottom: 8,
+                  }}
+                >
+                  En réponse à <strong>{cite.auteur}</strong> : « {ticketCitePreview(cite.texte)} »
+                </div>
+                <p style={{ fontSize: "0.86rem", margin: 0, whiteSpace: "pre-wrap", color: "var(--color-text-main)" }}>
+                  {m.content}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+
+        {/* Réponse de l'admin — rattachée au dernier message client */}
+        <div style={{ background: "var(--color-bg-main)", border: "1px solid var(--color-border)", borderRadius: 10, padding: "10px 12px" }}>
+          <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginBottom: 8 }}>
+            Vous répondez à <strong style={{ color: "var(--color-heading)" }}>{cible.auteur}</strong> : « {ticketCitePreview(cible.texte)} »
+          </div>
+          <div style={{ display: "flex", gap: 6, alignItems: "flex-start" }}>
+            <textarea
+              className="form-control"
+              rows={3}
+              style={{ fontSize: "0.85rem", flex: 1 }}
+              placeholder="Votre réponse au client…"
+              maxLength={5000}
+              value={texte}
+              onChange={(e) => setTexte(e.target.value)}
+            />
+            <button
+              type="button"
+              className={"btn btn-primary" + (sending ? " is-loading" : "")}
+              style={{ whiteSpace: "nowrap", padding: "8px 14px", fontSize: "0.85rem" }}
+              onClick={envoyer}
+              disabled={sending || !texte.trim()}
+            >
+              {sending ? "Envoi…" : "Envoyer"}
+            </button>
+          </div>
+          <div style={{ fontSize: "0.72rem", color: "var(--color-text-muted)", marginTop: 6 }}>
+            Votre réponse sera visible dans l'espace client du ticket, avec la citation du message auquel elle répond.
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TabTickets() {
+  const { lists, loading, error, reload } = useAdminData();
+  const tickets: (ApiTicket & { client_nom?: string })[] = lists?.tickets?.data ?? [];
+  const ticketsOpen = tickets.filter((t) => t.statut !== "closed" && t.statut !== "resolved").length;
+  // Conversation dépliable (mandat 2026-12-31) : un ticket ouvert à la fois.
+  const [openTicketId, setOpenTicketId] = useState<number | null>(null);
 
   return (
     <div className="db-tab-content active" id="tab-tickets">
@@ -1331,60 +1488,45 @@ function TabTickets() {
                 {tickets.length === 0 ? (
                   <EmptyRow cols={8} msg="Aucun ticket" />
                 ) : (
-                  tickets.map((t) => (
-                    <tr key={t.id}>
-                      <td>#{t.id}</td>
-                      <td>{(t as ApiTicket & { client_nom?: string }).client_nom ?? "—"}</td>
-                      <td>
-                        <span style={{ fontSize: "0.72rem", background: "rgba(21,41,77,0.08)", color: "var(--color-primary)", borderRadius: 6, padding: "2px 8px", whiteSpace: "nowrap" }}>
-                          {SUPPORT_TYPE_LABELS[(t as ApiTicket & { type?: string }).type ?? ""] ?? "Général"}
-                        </span>
-                      </td>
-                      <td>{t.sujet ?? "—"}</td>
-                      <td style={{ maxWidth: 300 }}>{t.message ?? "—"}</td>
-                      <td>{fmtDate(t.created_at)}</td>
-                      <td><StatutBadge statut={t.statut} /></td>
-                      <td>
-                        {t.reponse ? (
-                          <span style={{ fontSize: "0.78rem", color: "var(--color-text-muted)" }}>Répondu</span>
-                        ) : replyingTicketId === t.id ? (
-                          <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
-                            <input
-                              type="text"
-                              value={replyText}
-                              onChange={(e) => setReplyText(e.target.value)}
-                              placeholder="Votre réponse..."
-                              style={{ padding: "4px 8px", fontSize: "0.75rem", flex: 1 }}
-                            />
+                  tickets.map((t) => {
+                    const nbMessages = (t.messages ?? []).length;
+                    const ouvert = openTicketId === t.id;
+                    return (
+                      <Fragment key={t.id}>
+                        <tr>
+                          <td>#{t.id}</td>
+                          <td>{t.client_nom ?? "—"}</td>
+                          <td>
+                            <span style={{ fontSize: "0.72rem", background: "rgba(21,41,77,0.08)", color: "var(--color-primary)", borderRadius: 6, padding: "2px 8px", whiteSpace: "nowrap" }}>
+                              {SUPPORT_TYPE_LABELS[(t as ApiTicket & { type?: string }).type ?? ""] ?? "Général"}
+                            </span>
+                          </td>
+                          <td>{t.sujet ?? "—"}</td>
+                          <td style={{ maxWidth: 300 }}>{t.message ?? "—"}</td>
+                          <td>{fmtDate(t.created_at)}</td>
+                          <td><StatutBadge statut={t.statut} /></td>
+                          <td>
                             <button
+                              className="btn btn-primary"
+                              style={{ padding: "4px 10px", fontSize: "0.78rem", whiteSpace: "nowrap" }}
                               type="button"
-                              className="btn btn-primary btn-sm"
-                              onClick={() => reply(t.id)}
-                              disabled={!replyText.trim()}
+                              onClick={() => setOpenTicketId(ouvert ? null : t.id)}
                             >
-                              Envoyer
+                              {ouvert ? "Fermer" : "Conversation"}
+                              {nbMessages > 0 && !ouvert ? ` (${nbMessages})` : ""}
                             </button>
-                            <button
-                              type="button"
-                              className="btn btn-outline btn-sm"
-                              onClick={cancelReply}
-                            >
-                              Annuler
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            className="btn btn-primary"
-                            style={{ padding: "4px 10px", fontSize: "0.78rem" }}
-                            type="button"
-                            onClick={() => setReplyingTicketId(t.id)}
-                          >
-                            Répondre
-                          </button>
+                          </td>
+                        </tr>
+                        {ouvert && (
+                          <tr>
+                            <td colSpan={8} style={{ padding: "0 6px 12px" }}>
+                              <TicketConversation ticket={t} onReplied={reload} />
+                            </td>
+                          </tr>
                         )}
-                      </td>
-                    </tr>
-                  ))
+                      </Fragment>
+                    );
+                  })
                 )}
               </tbody>
             </table>

@@ -147,8 +147,38 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
   const [previewExpandedId, setPreviewExpandedId] = useState<number | null>(null);
   const [draggedMailId, setDraggedMailId] = useState<number | null>(null);
 
-  // ---------- Sélection de compte IMAP ----------
-  const [imapAccount, setImapAccount] = useState<1 | 2>(1);
+  // ---------- Sélection de compte (mandat 2026-12-31) ----------
+  // La boîte bascule entre le compte Administrateur (1) et le compte
+  // Support (2) : réception IMAP, liste, envoyés et émission suivent
+  // le compte actif. Mémorisé d'une visite à l'autre (localStorage).
+  const [imapAccount, setImapAccount] = useState<1 | 2>(() => {
+    try {
+      const raw = localStorage.getItem("fedpawa_mail_account");
+      return raw === "2" ? 2 : 1;
+    } catch {
+      return 1;
+    }
+  });
+  // Descriptifs des deux comptes (libellés + adresses) — provider API,
+  // repli local si l'API ne répond pas.
+  const [mailComptes, setMailComptes] = useState<MailCompte[]>([
+    { id: 1, role: "admin", label: "Administrateur", adresse: "contact@fedpawa.com" },
+    { id: 2, role: "support", label: "Support", adresse: "support@fedpawa.com" },
+  ]);
+  const mailCompteRef = useRef(imapAccount);
+  mailCompteRef.current = imapAccount;
+  const compteActif = mailComptes.find((c) => c.id === imapAccount) ?? mailComptes[0];
+  const basculerCompte = useCallback((compte: 1 | 2) => {
+    setImapAccount(compte);
+    try {
+      localStorage.setItem("fedpawa_mail_account", String(compte));
+    } catch {
+      /* localStorage indisponible — ignorer */
+    }
+    setPage(1);
+    setImapCurrentPage(1);
+    setSelectedIds(new Set());
+  }, []);
 
   // ---------- Fournisseur d'envoi + segments de ciblage (portage
   // de la version amont : envoi manuel OU par segment de clients) ----------
@@ -227,15 +257,16 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
 
   const loadEnvoyes = useCallback(() => {
     setEnvoyesLoading(true);
-    adminFetchEnvoyes({ page: 1, par_page: MAILS_PAR_PAGE })
+    adminFetchEnvoyes({ page: 1, par_page: MAILS_PAR_PAGE, compte: mailCompteRef.current })
       .then(setEnvoyes)
       .catch(() => setEnvoyes(null))
       .finally(() => setEnvoyesLoading(false));
   }, []);
 
+  // Mandat 2026-12-31 : les envoyés suivent le compte actif.
   useEffect(() => {
     loadEnvoyes();
-  }, [loadEnvoyes]);
+  }, [loadEnvoyes, imapAccount]);
 
   // Contexte back-office : on retire le chrome marketing (FAB WhatsApp,
   // footer vitrine) tant que la messagerie est affichée.
@@ -244,10 +275,16 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
     return () => document.body.classList.remove("admin-page");
   }, []);
 
-  // Fournisseur d'envoi actif + segments de ciblage (portage amont).
+  // Fournisseur d'envoi actif + segments de ciblage (portage amont)
+  // + descriptif des comptes d'expédition (mandat 2026-12-31).
   useEffect(() => {
     adminFetchMailProvider()
-      .then((p) => setProvider({ driver: p.driver, from: p.from }))
+      .then((p) => {
+        setProvider({ driver: p.driver, from: p.from });
+        if (Array.isArray(p.comptes) && p.comptes.length >= 2) {
+          setMailComptes(p.comptes);
+        }
+      })
       .catch(() => setProvider(null));
     adminFetchMailSegments()
       .then(setSegments)
@@ -290,14 +327,15 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
       recherche: rechercheAppliquee,
       page,
       par_page: MAILS_PAR_PAGE,
+      compte: imapAccount,
     })
       .then((r) => setResp(r))
       .catch(() => setError(t.loadError))
       .finally(() => setLoading(false));
-    adminFetchMailsCount()
+    adminFetchMailsCount(imapAccount)
       .then(setCount)
       .catch(() => setCount(null));
-  }, [filtre, rechercheAppliquee, page, t.loadError]);
+  }, [filtre, rechercheAppliquee, page, t.loadError, imapAccount]);
 
   useEffect(() => {
     load();
@@ -364,7 +402,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
     const intervalMs = visibleRef.current ? 30000 : 120000;
     intervalRef.current = setInterval(async () => {
       try {
-        const c = await adminFetchMailsCount();
+        const c = await adminFetchMailsCount(mailCompteRef.current);
         const n = c.non_lus ?? 0;
         if (n > lastMailCountRef.current && lastMailCountRef.current > 0) {
           setSendSuccess(`${n - lastMailCountRef.current} nouveau(x) mail(x) reçu(x)`);
@@ -562,6 +600,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
         piecesJointes = uploadees;
       }
       // 2. corps_html = conversion HTML du texte riche ; corps_texte = brut.
+      //    Compte d'expédition : le compte de boîte actif (mandat 2026-12-31).
       const payload: AdminSendMailPayload =
         destMode === "segment" && segmentChoisi
           ? {
@@ -571,6 +610,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
               corps_html: richTextToHtml(formTexte),
               corps_texte: formTexte,
               pieces_jointes: piecesJointes,
+              compte: imapAccount,
             }
           : {
               destinataire: formDest,
@@ -579,6 +619,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
               corps_html: richTextToHtml(formTexte),
               corps_texte: formTexte,
               pieces_jointes: piecesJointes,
+              compte: imapAccount,
             };
       const r = await adminSendMail(payload);
       setSendSuccess(r.message);
@@ -614,6 +655,8 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
         sujet: replyDraft.sujet || undefined,
         corps_html: replyDraft.corps || undefined,
         corps_texte: replyDraft.corps || undefined,
+        // Compte d'expédition : le compte de boîte actif (mandat 2026-12-31).
+        compte: imapAccount,
       });
       setSendSuccess(r.message);
       setView("detail");
@@ -652,6 +695,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
         sujet: transfertSujet,
         corps_html: transfertCorps,
         corps_texte: transfertCorps,
+        compte: imapAccount,
       });
       setSendSuccess(r.message);
       setView("detail");
@@ -720,7 +764,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
   const marquerToutLu = () => {
     setBusy(true);
     setMessage("");
-    adminMarquerToutLu()
+    adminMarquerToutLu(imapAccount)
       .then(() => {
         setResp((r) => (r ? { ...r, data: r.data.map((m) => ({ ...m, lu: true })) } : r));
         setDetail((d) => (d ? { ...d, lu: true } : d));
@@ -984,6 +1028,28 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
           >
             Nouveau message <FiSend size={18} />
           </button>
+          {/* Switch de compte (mandat 2026-12-31) : boîte et expédition
+              suivent le compte choisi — Administrateur ou Support. */}
+          <div className="mail-account-switch" role="radiogroup" aria-label="Compte de la boîte">
+            <span className="mail-account-title">Compte de la boîte</span>
+            {mailComptes.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                role="radio"
+                aria-checked={imapAccount === c.id}
+                className={`mail-account-option${imapAccount === c.id ? " mail-account-active" : ""}`}
+                onClick={() => basculerCompte(c.id)}
+                title={`Boîte et envoi depuis ${c.adresse}`}
+              >
+                <span className="mail-account-radio" aria-hidden="true" />
+                <span className="mail-account-text">
+                  <strong>{c.role === "support" ? "🎧" : "👑"} {c.label}</strong>
+                  <small>{c.adresse}</small>
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
         <nav className="mail-nav">
           <div
@@ -1271,12 +1337,12 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                 <button
                   type="button"
                   className="btn btn-outline mail-btn-sm"
-                  onClick={() => setImapAccount(imapAccount === 1 ? 2 : 1)}
+                  onClick={() => basculerCompte(imapAccount === 1 ? 2 : 1)}
                   disabled={imapLoading}
-                  title={`Basculer vers le compte ${imapAccount === 1 ? 2 : 1}`}
+                  title={`Boîte et envoi actifs : ${compteActif?.adresse} — basculer vers ${imapAccount === 1 ? "le compte Support" : "le compte Administrateur"}`}
                 >
                   <FiMail size={16} />
-                  Compte {imapAccount}
+                  {compteActif ? `${compteActif.label} (${compteActif.adresse})` : `Compte ${imapAccount}`}
                 </button>
                 <button
                   type="button"
@@ -1603,6 +1669,9 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                 ← Retour
               </button>
               <h1 className="mail-compose-title">Répondre</h1>
+              <span className="mail-compose-provider mail-compose-provider-inline">
+                De : {compteActif?.label} — {compteActif?.adresse}
+              </span>
             </div>
             {sendError && <p className="mail-error">{sendError}</p>}
             {sendSuccess && <p className="mail-success">{sendSuccess}</p>}
@@ -1648,6 +1717,9 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                 ← Retour
               </button>
               <h1 className="mail-compose-title">Transférer</h1>
+              <span className="mail-compose-provider mail-compose-provider-inline">
+                De : {compteActif?.label} — {compteActif?.adresse}
+              </span>
             </div>
             {sendError && <p className="mail-error">{sendError}</p>}
             {sendSuccess && <p className="mail-success">{sendSuccess}</p>}
@@ -1753,8 +1825,8 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                   </select>
                 )}
                 {provider && (
-                  <span className="mail-compose-provider" title={`Envoi via ${provider.driver} — ${provider.from}`}>
-                    Envoi via {provider.driver === "resend" ? "Resend" : "Private Email"}
+                  <span className="mail-compose-provider" title={`Envoi via ${provider.driver} — ${compteActif?.adresse ?? provider.from}`}>
+                    De : {compteActif?.adresse ?? provider.from} · via {provider.driver === "resend" ? "Resend" : "Private Email"}
                   </span>
                 )}
               </div>

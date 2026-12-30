@@ -42,6 +42,7 @@ import type {
   ApiKyc,
   ApiMailMessage,
   ApiTicket,
+  ApiTicketMessage,
   DashboardData,
 } from "@/lib/dashboard-types";
 import {
@@ -1573,6 +1574,162 @@ function supportTypeLabel(id: string): string {
   return SUPPORT_TICKET_TYPES.find((t) => t.id === id)?.label ?? id;
 }
 
+// ==========================================================
+// Fil de discussion d'un ticket support (mandat 2026-12-31) :
+// chaque réponse est précédée d'une citation du message auquel
+// elle répond — le client voit toujours à quel message le
+// support répond (et le support voit de même côté dashboard).
+// ==========================================================
+
+function ticketCitePreview(texte: string, max = 110): string {
+  const t = texte.replace(/\s+/g, " ").trim();
+  return t.length > max ? t.slice(0, max) + "…" : t;
+}
+
+function TicketThread({
+  ticket,
+  onReplied,
+}: {
+  ticket: ApiTicket;
+  onReplied: () => void;
+}) {
+  const { toast } = useToast();
+  const [texte, setTexte] = useState("");
+  const [sending, setSending] = useState(false);
+  const fil = ticket.messages ?? [];
+
+  // Le client répond au dernier message du support dans le fil ;
+  // sans message du support, sa relance s'adresse au message initial.
+  const dernierAdmin = [...fil].reverse().find((m) => m.sender_type === "admin");
+  const inReplyTo = dernierAdmin ? dernierAdmin.id : null;
+
+  /** Citation affichée AVANT le contenu d'une réponse. */
+  const citation = (m: ApiTicketMessage): { auteur: string; texte: string } => {
+    if (m.in_reply_to_id == null) {
+      // Réponse au message initial du ticket (la demande d'origine du client).
+      return { auteur: "Vous", texte: ticket.message ?? "" };
+    }
+    const parent = fil.find((x) => x.id === m.in_reply_to_id);
+    if (!parent) {
+      return {
+        auteur: m.sender_type === "admin" ? "Vous" : "Support FEDPAWA",
+        texte: "(message introuvable)",
+      };
+    }
+    return {
+      auteur: parent.sender_type === "admin" ? "Support FEDPAWA" : "Vous",
+      texte: parent.content,
+    };
+  };
+
+  const envoyer = async () => {
+    if (!texte.trim()) return;
+    setSending(true);
+    try {
+      const payload: Record<string, unknown> = {
+        ticket_id: ticket.id,
+        content: texte.trim(),
+      };
+      if (inReplyTo !== null) payload.in_reply_to_id = inReplyTo;
+      await apiAuthPost("/api/v1/support/reply", payload);
+      toast("Réponse envoyée au support.", "success");
+      setTexte("");
+      onReplied();
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Échec de l'envoi.", "error");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div style={{ marginTop: 10, display: "grid", gap: 10 }}>
+      {fil.map((m) => {
+        const isAdmin = m.sender_type === "admin";
+        const cite = citation(m);
+        return (
+          <div
+            key={m.id}
+            style={{ display: "flex", justifyContent: isAdmin ? "flex-start" : "flex-end" }}
+          >
+            <div
+              style={{
+                maxWidth: "92%",
+                background: isAdmin ? "var(--color-bg-alt)" : "rgba(21,41,77,0.06)",
+                border: "1px solid var(--color-border)",
+                borderRadius: 10,
+                padding: "10px 12px",
+                width: "fit-content",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  gap: 10,
+                  alignItems: "center",
+                  marginBottom: 6,
+                }}
+              >
+                <strong style={{ fontSize: "0.78rem", color: isAdmin ? "var(--color-primary)" : "var(--color-heading)" }}>
+                  {isAdmin ? "🔵 Support FEDPAWA" : "Vous"}
+                </strong>
+                <span style={{ fontSize: "0.72rem", color: "var(--color-text-muted)" }}>
+                  {fmtDateTime(m.created_at)}
+                </span>
+              </div>
+              {/* Citation du message auquel cette réponse répond —
+                  toujours affichée AVANT le contenu de la réponse. */}
+              <div
+                style={{
+                  fontSize: "0.72rem",
+                  color: "var(--color-text-muted)",
+                  background: "rgba(0,0,0,0.03)",
+                  borderLeft: "2px dashed var(--color-border)",
+                  borderRadius: 4,
+                  padding: "4px 8px",
+                  marginBottom: 8,
+                }}
+              >
+                En réponse à <strong>{cite.auteur}</strong> : « {ticketCitePreview(cite.texte)} »
+              </div>
+              <p style={{ fontSize: "0.86rem", margin: 0, whiteSpace: "pre-wrap", color: "var(--color-text-main)" }}>
+                {m.content}
+              </p>
+            </div>
+          </div>
+        );
+      })}
+
+      {/* Répondre dans la conversation */}
+      <div style={{ display: "flex", gap: 6, alignItems: "flex-start", marginTop: 2 }}>
+        <textarea
+          className="form-control"
+          rows={2}
+          style={{ fontSize: "0.85rem", flex: 1 }}
+          placeholder={
+            inReplyTo !== null
+              ? "Répondre au support…"
+              : "Relancer cette demande…"
+          }
+          maxLength={5000}
+          value={texte}
+          onChange={(e) => setTexte(e.target.value)}
+        />
+        <button
+          type="button"
+          className={"btn btn-primary" + (sending ? " is-loading" : "")}
+          style={{ whiteSpace: "nowrap", padding: "8px 14px", fontSize: "0.85rem" }}
+          onClick={envoyer}
+          disabled={sending || !texte.trim()}
+        >
+          {sending ? "Envoi…" : "Répondre"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function TabSupport() {
   const { toast } = useToast();
   const [sujet, setSujet] = useState("");
@@ -2069,15 +2226,26 @@ function TabSupport() {
                     Voir le message complet
                   </span>
                 )}
-                {t.reponse ? (
-                  <div style={{ background: "var(--color-bg-alt)", borderRadius: 8, padding: "10px 12px", margin: "8px 0" }}>
-                    <strong style={{ fontSize: "0.78rem", color: "var(--color-primary)" }}>Réponse du support :</strong>
-                    <p style={{ fontSize: "0.86rem", margin: "4px 0 0" }}>{t.reponse}</p>
-                    <div style={{ fontSize: "0.74rem", color: "var(--color-text-muted)", marginTop: 4 }}>
-                      {fmtDate(t.reponse_at)}
-                    </div>
-                  </div>
-                ) : null}
+                {/* Fil de discussion (mandat 2026-12-31) : les réponses du
+                    support comme les relances du client, chaque réponse
+                    précédée d'une citation du message auquel elle répond.
+                    Tickets sans fil : bloc réponse historique conservé. */}
+                {(t.messages ?? []).length > 0 ? (
+                  <TicketThread ticket={t} onReplied={reloadTickets} />
+                ) : (
+                  <>
+                    {t.reponse ? (
+                      <div style={{ background: "var(--color-bg-alt)", borderRadius: 8, padding: "10px 12px", margin: "8px 0" }}>
+                        <strong style={{ fontSize: "0.78rem", color: "var(--color-primary)" }}>Réponse du support :</strong>
+                        <p style={{ fontSize: "0.86rem", margin: "4px 0 0" }}>{t.reponse}</p>
+                        <div style={{ fontSize: "0.74rem", color: "var(--color-text-muted)", marginTop: 4 }}>
+                          {fmtDate(t.reponse_at)}
+                        </div>
+                      </div>
+                    ) : null}
+                    <TicketThread ticket={t} onReplied={reloadTickets} />
+                  </>
+                )}
                 <div style={{ fontSize: "0.76rem", color: "var(--color-text-muted)" }}>
                   Envoyé le {fmtDate(t.created_at)}
                 </div>

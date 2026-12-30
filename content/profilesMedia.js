@@ -21,7 +21,7 @@ export const profileMedia = {
         note: "Agence FEDPAWA, Logpom — Douala. Visite possible les jours ouvrés ou en visioconférence.",
         items: [
           { src: "/images/profils/accueil-logpom.jpg", alt: "L'accueil de l'agence FEDPAWA à Logpom, Douala", caption: "Votre siège social", sub: "Une adresse commerciale crédible que votre banque et vos clients visitent sans hésiter." },
-          { src: "/images/profils/signature-electronique.jpg", alt: "Préparation des statuts d'entreprise", caption: "Statuts préparés à distance", sub: "Mandats et actes transmis depuis Paris ou Montréal, valables devant le greffe." },
+          { src: "/images/profils/signature-electronique.jpg", alt: "Préparation des statuts d'entreprise", caption: "Statuts préparés à distance", sub: "Mandats et actes transmis depuis n'importe quel continent, valables devant le greffe." },
           { src: "/images/profils/salle-reunion.jpg", alt: "La salle de réunion de l'agence FEDPAWA", caption: "La salle de réunion", sub: "Réservable à la demande pour vos rendez-vous, les jours où vous êtes au pays." },
         ],
       },
@@ -48,7 +48,7 @@ export const profileMedia = {
         },
         {
           q: "Qui crée son entreprise au Cameroun depuis la diaspora ?",
-          a: "84 travailleurs de la diaspora — informaticiens, infirmiers, commerçants, enseignants, chauffeurs — ont déjà créé leur SARL ou leur SA avec FEDPAWA depuis la France, la Belgique, le Canada, les États-Unis ou Dubaï. La plupart n'ont pas voyagé pendant la procédure : actes préparés par nos équipes, dossier instruit à Douala, suivi dans l'espace client.",
+          a: "84 travailleurs de la diaspora — informaticiens, infirmiers, commerçants, enseignants, chauffeurs — ont déjà créé leur SARL ou leur SA avec FEDPAWA depuis l'Europe, l'Amérique, l'Afrique ou l'Asie… et où que vous soyez dans le monde, la même démarche à distance s'applique. La plupart n'ont pas voyagé pendant la procédure : actes préparés par nos équipes, dossier instruit à Douala, suivi dans l'espace client.",
         },
         {
           q: "Comment valider les statuts sans venir au Cameroun ?",
@@ -61,7 +61,7 @@ export const profileMedia = {
         { title: "Rapatrier des fonds vers votre entreprise", desc: "Justificatifs bancaires, réglementation des changes et bonnes pratiques de transfert.", linkLabel: "Lire le guide", href: "/faq" },
         { title: "Étude de cas : une SARL de conseil depuis Lyon", desc: "11 jours ouvrés du premier appel à la première facture émise.", linkLabel: "Lire l'étude de cas", href: "/temoignages#etude-diaspora" },
         { title: "Questions fréquentes", desc: "Des réponses sur nos services, nos formules et le fonctionnement de FEDPAWA.", linkLabel: "Voir la FAQ", href: "/faq" },
-        { title: "Témoignages de la diaspora", desc: "Ce que disent les clients partis de France, de Belgique et du Canada.", linkLabel: "Lire les témoignages", href: "/temoignages" },
+        { title: "Témoignages de la diaspora", desc: "Ce que disent les clients de tous les continents — où qu'ils soient dans le monde.", linkLabel: "Lire les témoignages", href: "/temoignages" },
         { title: "Tarifs transparents", desc: "Devis détaillé avant tout engagement, paiement par étapes, sans frais cachés.", linkLabel: "Voir les formules", href: "/nos-services#grille" },
         { title: "Parler à un conseiller", desc: "Un conseiller répond le jour même, par téléphone, WhatsApp ou visioconférence.", linkLabel: "Nous contacter", href: "/contact" },
       ],
@@ -80,7 +80,7 @@ export const profileMedia = {
         note: "FEDPAWA agency, Logpom — Douala. Visit on business days or by video call.",
         items: [
           { src: "/images/profils/accueil-logpom.jpg", alt: "The reception of the FEDPAWA agency in Logpom, Douala", caption: "Your registered office", sub: "A credible business address your bank and your clients can visit without hesitation." },
-          { src: "/images/profils/signature-electronique.jpg", alt: "Preparation of articles of association", caption: "Articles prepared remotely", sub: "Mandates and acts submitted from Paris or Montreal, valid before the registry." },
+          { src: "/images/profils/signature-electronique.jpg", alt: "Preparation of articles of association", caption: "Articles prepared remotely", sub: "Mandates and acts submitted from any continent, valid before the registry." },
           { src: "/images/profils/salle-reunion.jpg", alt: "The meeting room of the FEDPAWA agency", caption: "The meeting room", sub: "Bookable on demand for your appointments, on the days you are back home." },
         ],
       },
@@ -107,7 +107,7 @@ export const profileMedia = {
         },
         {
           q: "Who starts a company in Cameroon from the diaspora?",
-          a: "84 diaspora professionals — IT consultants, nurses, traders, teachers, drivers — have already created their SARL or SA with FEDPAWA from France, Belgium, Canada, the United States or Dubai. Most did not travel during the procedure: acts prepared by our teams, file processed in Douala, tracking in the client area.",
+          a: "84 diaspora professionals — IT consultants, nurses, traders, teachers, drivers — have already created their SARL or SA with FEDPAWA from Europe, America, Africa or Asia… and wherever you are in the world, the same remote process applies. Most did not travel during the procedure: acts prepared by our teams, file processed in Douala, tracking in the client area.",
         },
         {
           q: "How do I sign the articles without coming to Cameroon?",
@@ -120,7 +120,7 @@ export const profileMedia = {
         { title: "Sending funds to your company", desc: "Bank justifications, exchange regulations and transfer best practices.", linkLabel: "Read the guide", href: "/faq" },
         { title: "Case study: a consulting SARL from Lyon", desc: "11 business days from the first call to the first invoice issued.", linkLabel: "Read the case study", href: "/temoignages#etude-diaspora" },
         { title: "Common questions", desc: "Answers about our services, plans and how FEDPAWA works.", linkLabel: "View FAQ", href: "/faq" },
-        { title: "Diaspora testimonials", desc: "What clients from France, Belgium and Canada say about FEDPAWA.", linkLabel: "Read testimonials", href: "/temoignages" },
+        { title: "Diaspora testimonials", desc: "What clients from every continent — wherever they are in the world — say about FEDPAWA.", linkLabel: "Read testimonials", href: "/temoignages" },
         { title: "Transparent pricing", desc: "Detailed quote before any commitment, milestone payments, no hidden fees.", linkLabel: "See plans", href: "/nos-services#grille" },
         { title: "Talk to an advisor", desc: "An advisor answers the same day, by phone, WhatsApp or video call.", linkLabel: "Contact us", href: "/contact" },
       ],
@@ -253,7 +253,7 @@ export const profileMedia = {
       interlude: {
         kicker: "Douala — porte d'entrée du marché CEMAC",
         title: "Vous entrez sur un nouveau marché. Nous posons le cadre.",
-        text: "Filiale, bureau de représentation, dépôt de marque : chaque décision d'implantation engage des capitaux et des délais. Nos équipes juridiques préparent les actes, déposent au greffe et à l'OAPI, et vous remettent un reporting mensuel écrit. Depuis Bruxelles, Casablanca ou Singapour, vous gardez la main.",
+        text: "Filiale, bureau de représentation, dépôt de marque : chaque décision d'implantation engage des capitaux et des délais. Nos équipes juridiques préparent les actes, déposent au greffe et à l'OAPI, et vous remettent un reporting mensuel écrit. Que votre siège soit en Europe, en Amérique, en Afrique ou en Asie… où que vous soyez dans le monde, vous gardez la main.",
         image: "/images/profils/interlude-investisseur.jpg",
         alt: "Poignée de main entre partenaires lors d'une réunion d'affaires",
       },
@@ -312,7 +312,7 @@ export const profileMedia = {
       interlude: {
         kicker: "Douala — gateway to the CEMAC market",
         title: "You are entering a new market. We set the frame.",
-        text: "Subsidiary, representative office, trademark filing: every entry decision commits capital and time. Our legal teams draft the acts, file with the registry and the OAPI, and deliver a written monthly report. From Brussels, Casablanca or Singapore, you stay in control.",
+        text: "Subsidiary, representative office, trademark filing: every entry decision commits capital and time. Our legal teams draft the acts, file with the registry and the OAPI, and deliver a written monthly report. Whether your headquarters are in Europe, America, Africa or Asia… wherever you are in the world, you stay in control.",
         image: "/images/profils/interlude-investisseur.jpg",
         alt: "Handshake between partners during a business meeting",
       },

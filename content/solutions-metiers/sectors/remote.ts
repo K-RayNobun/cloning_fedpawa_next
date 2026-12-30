@@ -11,7 +11,7 @@ export const remoteFR: SectorContent = {
   hero: {
     kicker: "Solutions Métiers — Télétravail & Nomades Numériques",
     title: "Votre société est enregistrée au Cameroun, votre adresse vous suit partout",
-    lead: "Vous travaillez depuis Lisbonne, Montréal ou Bali : votre société, elle, est solidement enregistrée au Cameroun. FEDPAWA installe son siège social à Logpom, Douala et gère tout à distance — souscription en ligne depuis l'étranger, immatriculation sans retour au pays, courrier physique scanné et envoyé par e-mail ou WhatsApp le jour même, colis réexpédiés au frais réel de port. Une gamme pensée pour les nomades — Essential Digital, Business Virtual, Premium Executive — et une fiscalité des revenus internationaux tenue à jour. L'adresse est partout ; la société est en règle.",
+    lead: "Que vous soyez en Europe, en Amérique, en Afrique ou en Asie… où que vous soyez dans le monde, votre société, elle, est solidement enregistrée au Cameroun. FEDPAWA installe son siège social à Logpom, Douala et gère tout à distance — souscription en ligne depuis l'étranger, immatriculation sans retour au pays, courrier physique scanné et envoyé par e-mail ou WhatsApp le jour même, colis réexpédiés au frais réel de port. Une gamme pensée pour les nomades — Essential Digital, Business Virtual, Premium Executive — et une fiscalité des revenus internationaux tenue à jour. L'adresse est partout ; la société est en règle.",
     stats: [
       { value: 100, suffix: " %", label: "à distance, de la souscription à l'immatriculation" },
       { value: 0, label: "retour au pays à prévoir" },
@@ -74,7 +74,7 @@ export const remoteEN: SectorContent = {
   hero: {
     kicker: "Industry Solutions — Remote Work & Digital Nomads",
     title: "Your company is registered in Cameroon, your address follows you everywhere",
-    lead: "You work from Lisbon, Montreal or Bali: your company, meanwhile, is solidly registered in Cameroon. FEDPAWA sets up its registered office in Logpom, Douala and manages everything remotely — online subscription from abroad, incorporation without returning home, physical mail scanned and sent by email or WhatsApp the same day, parcels forwarded at actual shipping cost. A range built for nomads — Essential Digital, Business Virtual, Premium Executive — and tax compliance for international revenues kept up to date. The address is everywhere; the company stays compliant.",
+    lead: "Whether you are in Europe, America, Africa or Asia… wherever you are in the world, your company, meanwhile, is solidly registered in Cameroon. FEDPAWA sets up its registered office in Logpom, Douala and manages everything remotely — online subscription from abroad, incorporation without returning home, physical mail scanned and sent by email or WhatsApp the same day, parcels forwarded at actual shipping cost. A range built for nomads — Essential Digital, Business Virtual, Premium Executive — and tax compliance for international revenues kept up to date. The address is everywhere; the company stays compliant.",
     stats: [
       { value: 100, suffix: " %", label: "remote, from subscription to incorporation" },
       { value: 0, label: "return trips home required" },
