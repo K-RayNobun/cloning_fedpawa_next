@@ -119,7 +119,7 @@ export const oapiFr: PageDict = {
   plan3Feature3: "Suivi des examens de brevets",
   plan3Cta: "Demander un devis Brevet",
   pricingNote:
-    "<strong>Note sur les débours et taxes officielles :</strong> Les taxes officielles de dépôt perçues par l'OAPI, la recherche d'antériorité complète, les frais de publication obligatoire et les débours administratifs varient selon la nature de l'actif (marque, logiciel, etc.) et le nombre de classes de protection retenues. Ils vous sont facturés au coût réel. Les brevets d'invention font l'objet d'un devis personnalisé spécifique en raison de la complexité technique du dossier.",
+    "<strong>Tarification :</strong> Les tarifs affichés couvrent exclusivement les frais de service FEDPAWA. Les frais administratifs (notaire, enregistrement, taxes et débours officiels) ne sont pas inclus et sont facturés au coût réel.",
 };
 
 export const oapiEn: PageDict = {
@@ -233,5 +233,5 @@ export const oapiEn: PageDict = {
   plan3Feature3: "Suivi des examens de brevets",
   plan3Cta: "Request a Patent quote",
   pricingNote:
-    "<strong>Note on disbursements and official taxes:</strong> Les taxes officielles de dépôt perçues par l'OAPI, la recherche d'antériorité complète, les frais de publication obligatoire et les débours administratifs varient selon la nature de l'actif (marque, logiciel, etc.) et le nombre de classes de protection retenues. Ils vous sont facturés au coût réel. Les brevets d'invention font l'objet d'un devis personnalisé spécifique en raison de la complexité technique du dossier.",
+    "<strong>Pricing:</strong> The rates displayed cover FEDPAWA service fees exclusively. Administrative costs (notary, registration, taxes and official disbursements) are not included and are charged at actual cost.",
 };

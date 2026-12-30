@@ -7,7 +7,6 @@
 
 import Link from "next/link";
 import { type Locale, getPageDictionary } from "@/lib/i18n";
-import { GrilleContrats } from "@/components/tarifs/GrilleOfficielle";
 import { routesFor, souscriptionHref } from "@/lib/routes";
 
 export interface ContratsProps {
@@ -197,12 +196,11 @@ export default function Contrats({ locale = "fr" }: ContratsProps) {
             <h2>{t.pricingTitle}</h2>
           </div>
           <p className="prix-note">
-          {locale === "fr"
-          ? "Tarifs = frais de service FEDPAWA — hors frais administratifs (notaire, enregistrement, taxes et débours officiels facturés au coût réel)."
-          : "Rates = FEDPAWA service fees — administrative costs not included (notary, registration, taxes and official disbursements charged at actual cost)."}
+            {locale === "fr"
+              ? "Tarifs = frais de service FEDPAWA — hors frais administratifs (notaire, enregistrement, taxes et débours officiels facturés au coût réel)."
+              : "Rates = FEDPAWA service fees — administrative costs not included (notary, registration, taxes and official disbursements charged at actual cost)."}
           </p>
 
-          <GrilleContrats />
           <div className="pricing-grid">
             <div className="pricing-card">
               <div className="card-header">

@@ -110,7 +110,7 @@ export const creationFr: PageDict = {
   pricingFeature4: "Livraison du Kit Corporate complet (RCCM, NIU, Statuts)",
   pricingCta: "Je crée mon entreprise",
   pricingNote:
-    "<strong>Transparence sur les débours officiels :</strong> Les frais de notaire, les taxes légales d'enregistrement, les droits de timbre administratifs et les débours officiels varient selon la forme juridique retenue et le montant du capital social. Ils sont facturés au coût réel, sur présentation des justificatifs officiels.",
+    "<strong>Tarification :</strong> Les tarifs affichés couvrent exclusivement les frais de service FEDPAWA. Les frais administratifs (notaire, enregistrement, taxes et débours officiels) ne sont pas inclus et sont facturés au coût réel.",
 };
 
 export const creationEn: PageDict = {
@@ -219,5 +219,5 @@ export const creationEn: PageDict = {
     "Livraison du Kit Corporate complet (RCCM, NIU, Statuts)",
   pricingCta: "Create my company",
   pricingNote:
-    "<strong>Transparency on official disbursements:</strong> Notary fees, legal registration taxes, administrative stamp duties and official disbursements vary according to the chosen legal form and the amount of share capital.",
+    "<strong>Pricing:</strong> The rates displayed cover FEDPAWA service fees exclusively. Administrative costs (notary, registration, taxes and official disbursements) are not included and are charged at actual cost.",
 };
