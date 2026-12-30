@@ -165,6 +165,7 @@ export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
             aria-haspopup="true"
             aria-expanded={servicesOpen}
             aria-label={t.nav.services}
+            data-tuto="services"
             onClick={() => setServicesOpen((v) => !v)}
           >
             {t.nav.services}
@@ -187,6 +188,19 @@ export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
               </Link>
             </div>
           </div>
+        </li>
+
+        {/* Tutoriels (mandat 2026-12-30) : documentation pas à pas avec
+            captures annotées + accès au tutoriel interactif « Essayer en
+            mode guidé » (vrai formulaire, arrêt avant tout paiement). */}
+        <li>
+          <Link
+            href={routes.tutoriels}
+            className={`nav-link${isActive(routes.tutoriels) ? " is-active" : ""}`}
+            data-tuto="tutoriels"
+          >
+            {t.nav.tutoriels}
+          </Link>
         </li>
 
         {/* Dropdown « Profils » — les différents profils (même pattern que Services). */}

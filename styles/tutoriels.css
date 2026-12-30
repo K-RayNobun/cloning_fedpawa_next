@@ -1,0 +1,879 @@
+/* ==========================================================================
+   tutoriels.css — habillages du système de tutoriels FEDPAWA
+   (mandat 2026-12-30) :
+
+     1. CoachTour     : moteur de visite guidée (spotlight + infobulle) ;
+     2. WelcomeTour   : tour de première visite (utilise CoachTour) ;
+     3. Mode guidé    : bandeau + carte d'accompagnement + écran de fin
+                        dans le formulaire générique (?tuto=1) ;
+     4. Documentation : hub /tutoriels, micro-tutos navigables sans
+                        changement d'URL, captures annotées (badges ①②③).
+   Palette du site : bleu nuit #15294D / #0A1424, doré #D4AF37, fond clair.
+   ========================================================================== */
+
+/* ===== 1. CoachTour (spotlight) ========================================== */
+
+.coach-tour {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  color: #0a1424;
+  font-family: var(--font-open-sans, "Open Sans", Arial, sans-serif);
+}
+
+.coach-tour-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 20, 36, 0.68);
+}
+
+.coach-tour-spot {
+  position: absolute;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 4px #d4af37,
+    0 0 0 20000px rgba(10, 20, 36, 0.68);
+  pointer-events: none;
+  transition: top 0.18s ease, left 0.18s ease, width 0.18s ease, height 0.18s ease;
+}
+
+.coach-tour-tip {
+  position: absolute;
+  width: min(400px, calc(100vw - 32px));
+  background: #ffffff;
+  border: 1px solid rgba(21, 41, 77, 0.14);
+  border-radius: 14px;
+  padding: 18px 20px 16px;
+  box-shadow: 0 18px 48px rgba(10, 20, 36, 0.35);
+  outline: none;
+}
+
+.coach-tour-tip:focus-visible {
+  box-shadow: 0 0 0 3px #d4af37, 0 18px 48px rgba(10, 20, 36, 0.35);
+}
+
+.coach-tour-tip-center {
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%);
+}
+
+.coach-tour-badge {
+  display: inline-block;
+  background: #15294d;
+  color: #d4af37;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.coach-tour-title {
+  margin: 10px 0 6px;
+  font-family: var(--font-playfair, Georgia, serif);
+  font-size: 1.2rem;
+  line-height: 1.25;
+  color: #0a1424;
+}
+
+.coach-tour-text {
+  margin: 0 0 14px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #33415c;
+}
+
+.coach-tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.coach-tour-skip {
+  background: none;
+  border: none;
+  padding: 6px 2px;
+  font-size: 0.82rem;
+  color: #6b7a99;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.coach-tour-skip:hover {
+  color: #0a1424;
+}
+
+.coach-tour-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.coach-tour-btn {
+  background: #15294d;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.coach-tour-btn:hover {
+  background: #0a1424;
+}
+
+.coach-tour-btn-ghost {
+  background: transparent;
+  color: #15294d;
+  border: 1px solid rgba(21, 41, 77, 0.28);
+}
+
+.coach-tour-btn-ghost:hover {
+  background: rgba(21, 41, 77, 0.06);
+}
+
+/* ===== 3. Mode guidé du formulaire (?tuto=1) ============================ */
+
+.tuto-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(135deg, #15294d 0%, #1d3a6b 60%, #33548f 100%);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  color: #fff;
+}
+
+.tuto-banner-icon {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.tuto-banner-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tuto-banner-body strong {
+  color: #d4af37;
+  font-size: 0.95rem;
+}
+
+.tuto-banner-body span {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.tuto-banner-quit {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tuto-banner-quit:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.tuto-coach-card {
+  background: #fdfcf9;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  border-left: 4px solid #d4af37;
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 22px;
+}
+
+.tuto-coach-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.tuto-coach-badge {
+  background: #d4af37;
+  color: #0a1424;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.tuto-coach-toggle {
+  background: none;
+  border: none;
+  color: #6b7a99;
+  font-size: 0.82rem;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.tuto-coach-title {
+  margin: 2px 0 6px;
+  font-size: 1.05rem;
+  color: #15294d;
+}
+
+.tuto-coach-text {
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #33415c;
+}
+
+.tuto-coach-tip {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #5a4a12;
+  background: rgba(212, 175, 55, 0.12);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+/* Écran de fin du tutoriel */
+.tuto-end-card {
+  background: #fdfcf9;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  border-radius: 16px;
+  padding: 44px 30px;
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.tuto-end-icon {
+  font-size: 3rem;
+  line-height: 1;
+  margin-bottom: 14px;
+}
+
+.tuto-end-title {
+  margin: 0 0 12px;
+  font-family: var(--font-playfair, Georgia, serif);
+  font-size: 1.7rem;
+  color: #15294d;
+}
+
+.tuto-end-text {
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: #33415c;
+  margin: 0 0 10px;
+}
+
+.tuto-end-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+/* ===== 4. Documentation /tutoriels ======================================= */
+
+.tut-hero {
+  background:
+    linear-gradient(135deg, rgba(10, 20, 36, 0.96) 0%, rgba(21, 41, 77, 0.96) 55%, rgba(51, 84, 143, 0.94) 100%),
+    radial-gradient(circle at 82% 18%, rgba(212, 175, 55, 0.22), transparent 46%);
+  color: #fff;
+  padding: 72px 0 56px;
+  text-align: center;
+}
+
+.tut-hero-kicker {
+  display: inline-block;
+  color: #d4af37;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.tut-hero h1 {
+  font-family: var(--font-playfair, Georgia, serif);
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  margin: 0 0 14px;
+  color: #fff;
+}
+
+.tut-hero p {
+  max-width: 720px;
+  margin: 0 auto 8px;
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.tut-hero-actions {
+  margin-top: 26px;
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Le bouton secondaire du hero doit rester lisible sur le fond bleu nuit
+   (retour contrôle visuel : contraste trop faible avec le style par défaut). */
+.tut-hero .btn-outline {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.75);
+  background: rgba(10, 20, 36, 0.25);
+}
+
+.tut-hero .btn-outline:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Cartes services du hub */
+.tut-catalog {
+  padding: 56px 0 32px;
+}
+
+.tut-section-title {
+  font-family: var(--font-playfair, Georgia, serif);
+  font-size: 1.6rem;
+  color: #15294d;
+  margin: 0 0 6px;
+  text-align: center;
+}
+
+.tut-section-sub {
+  text-align: center;
+  color: #5b6b8c;
+  font-size: 0.96rem;
+  margin: 0 0 30px;
+}
+
+.tut-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.tut-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid rgba(21, 41, 77, 0.12);
+  border-radius: 14px;
+  padding: 22px 22px 18px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  overflow: hidden;
+}
+
+.tut-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(212, 175, 55, 0.65);
+  box-shadow: 0 16px 38px rgba(10, 20, 36, 0.14);
+}
+
+.tut-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #15294d, #d4af37);
+}
+
+.tut-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(21, 41, 77, 0.07);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+.tut-card h3 {
+  margin: 4px 0 2px;
+  font-size: 1.08rem;
+  color: #15294d;
+}
+
+.tut-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #5b6b8c;
+  flex: 1;
+}
+
+.tut-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.tut-chip {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(21, 41, 77, 0.08);
+  color: #15294d;
+}
+
+.tut-chip-gold {
+  background: rgba(212, 175, 55, 0.16);
+  color: #7a5e0d;
+}
+
+.tut-card-cta {
+  margin-top: 10px;
+  color: #15294d;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+/* Bloc « Essayer en mode guidé » du hub */
+.tut-try {
+  margin: 30px 0 56px;
+  background: linear-gradient(135deg, #15294d 0%, #1d3a6b 70%);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 16px;
+  padding: 30px 28px;
+  color: #fff;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+}
+
+.tut-try-body {
+  flex: 1 1 380px;
+}
+
+.tut-try h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-playfair, Georgia, serif);
+  font-size: 1.35rem;
+  color: #fff;
+}
+
+.tut-try p {
+  margin: 0 0 6px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.tut-try-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 260px;
+}
+
+.tut-try-btn {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  background: #d4af37;
+  color: #0a1424;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border-radius: 9px;
+  padding: 11px 16px;
+  transition: filter 0.15s ease;
+}
+
+.tut-try-btn:hover {
+  filter: brightness(1.06);
+}
+
+.tut-try-note {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.66);
+  text-align: center;
+}
+
+/* Page service : sommaire + panneaux */
+.tut-page {
+  padding: 40px 0 60px;
+}
+
+.tut-back {
+  display: inline-block;
+  margin-bottom: 14px;
+  color: #15294d;
+  font-weight: 600;
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.tut-back:hover {
+  text-decoration: underline;
+}
+
+.tut-layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.tut-summary {
+  position: sticky;
+  top: 96px;
+  background: #fff;
+  border: 1px solid rgba(21, 41, 77, 0.12);
+  border-radius: 12px;
+  padding: 16px 14px;
+}
+
+.tut-summary h2 {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5b6b8c;
+}
+
+.tut-summary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tut-summary-list button {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.86rem;
+  color: #33415c;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.tut-summary-list button:hover {
+  background: rgba(21, 41, 77, 0.06);
+}
+
+.tut-summary-list li.is-active button {
+  background: #15294d;
+  color: #fff;
+}
+
+.tut-summary-list li.is-done button {
+  color: #1e7d4f;
+}
+
+.tut-summary-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(21, 41, 77, 0.1);
+  font-size: 0.7rem;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+li.is-active .tut-summary-num {
+  background: #d4af37;
+  color: #0a1424;
+}
+
+li.is-done .tut-summary-num {
+  background: rgba(30, 125, 79, 0.14);
+}
+
+.tut-panel {
+  background: #fff;
+  border: 1px solid rgba(21, 41, 77, 0.12);
+  border-radius: 14px;
+  padding: 28px 30px;
+}
+
+.tut-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.tut-panel-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #15294d;
+  color: #d4af37;
+  font-weight: 800;
+  font-size: 1rem;
+  flex: 0 0 auto;
+}
+
+.tut-panel h2 {
+  margin: 0;
+  font-family: var(--font-playfair, Georgia, serif);
+  font-size: 1.45rem;
+  color: #15294d;
+}
+
+.tut-panel-intro {
+  color: #5b6b8c;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 4px 0 18px;
+}
+
+.tut-bloc {
+  margin: 0 0 26px;
+}
+
+.tut-bloc h3 {
+  font-size: 1.02rem;
+  color: #15294d;
+  margin: 0 0 8px;
+}
+
+.tut-bloc p {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: #33415c;
+  margin: 0 0 8px;
+}
+
+/* Capture annotée : image + badges ①②③ superposés */
+.tut-capture {
+  position: relative;
+  border: 1px solid rgba(21, 41, 77, 0.16);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f3f5f9;
+  margin: 12px 0 6px;
+}
+
+.tut-capture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tut-marker {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 999px;
+  background: #d4af37;
+  color: #0a1424;
+  font-weight: 800;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #0a1424;
+  box-shadow: 0 3px 10px rgba(10, 20, 36, 0.4);
+  pointer-events: none;
+}
+
+.tut-legendes {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tut-legendes li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #33415c;
+}
+
+.tut-leg-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #d4af37;
+  color: #0a1424;
+  font-weight: 800;
+  font-size: 0.75rem;
+  flex: 0 0 auto;
+}
+
+.tut-note {
+  display: flex;
+  gap: 10px;
+  background: rgba(21, 41, 77, 0.05);
+  border-left: 3px solid #15294d;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #33415c;
+  margin: 14px 0 0;
+}
+
+.tut-note-gold {
+  background: rgba(212, 175, 55, 0.1);
+  border-left-color: #d4af37;
+}
+
+/* Barre de navigation bas/bas de panneau : Précédent / Suivant SANS
+   changement d'URL (tout reste sur la même page). */
+.tut-panel-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid rgba(21, 41, 77, 0.12);
+  margin-top: 26px;
+  padding-top: 18px;
+  flex-wrap: wrap;
+}
+
+.tut-panel-nav-btn {
+  border: none;
+  border-radius: 9px;
+  padding: 11px 20px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.tut-panel-nav-prev {
+  background: transparent;
+  color: #15294d;
+  border: 1px solid rgba(21, 41, 77, 0.25);
+}
+
+.tut-panel-nav-prev:hover {
+  background: rgba(21, 41, 77, 0.06);
+}
+
+.tut-panel-nav-next {
+  background: #15294d;
+  color: #fff;
+}
+
+.tut-panel-nav-next:hover {
+  background: #0a1424;
+}
+
+.tut-panel-nav-next.tut-is-final {
+  background: #d4af37;
+  color: #0a1424;
+}
+
+.tut-panel-nav-position {
+  font-size: 0.82rem;
+  color: #5b6b8c;
+}
+
+/* Divers */
+.tut-alert-admin {
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px dashed rgba(212, 175, 55, 0.7);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #5a4a12;
+  margin: 14px 0 0;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 1024px) {
+  .tut-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .tut-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tut-summary {
+    position: static;
+  }
+  .tut-summary-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 640px) {
+  .tut-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tut-panel {
+    padding: 20px 16px;
+  }
+  .tut-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .tut-try {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coach-tour-spot {
+    transition: none;
+  }
+  .tut-card:hover {
+    transform: none;
+  }
+}

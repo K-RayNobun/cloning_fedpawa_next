@@ -66,6 +66,8 @@ const PACK2SERVICE: Record<string, string> = {
   anteriorite: "oapi",
   brevets: "oapi",
   simplifie: "fiscalite",
+  cls89: "fiscalite",
+  cls10: "fiscalite",
   reel: "fiscalite",
   complexe: "contrats",
   integral: "contrats",
@@ -92,7 +94,9 @@ const PLANS: Record<
     brevets: { label: "Brevets d'Invention", price: 0, unit: "", range: "Sur devis" },
   },
   fiscalite: {
-    simplifie: { label: "Forfait Régime Simplifié", price: TARIF_FISCALITE.simplifie.prixFCFA, unit: "/ mois" },
+    simplifie: { label: "Forfait Starter — IGS Classes 1 à 7", price: TARIF_FISCALITE.simplifie.prixFCFA, unit: "/ mois" },
+    cls89: { label: "Forfait Pro — IGS Classes 8 et 9", price: TARIF_FISCALITE.cls89.prixFCFA, unit: "/ mois" },
+    cls10: { label: "Forfait Premium — IGS Classe 10", price: TARIF_FISCALITE.cls10.prixFCFA, unit: "/ mois" },
     reel: { label: "Régime du Réel / Corporate", price: 0, unit: "", range: "Sur devis" },
   },
   contrats: {

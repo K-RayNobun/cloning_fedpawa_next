@@ -3160,14 +3160,21 @@ pre, code, .lien-pdf, .url-longue { overflow-wrap: anywhere; word-break: break-w
 }
 
 /* Mandat 2026-12 (retours déploiement) : packs de la page Fiscalité.
-   Le style inline (grid 2 colonnes) écrasait la règle mobile et gardait les
-   deux packs serrés côte à côte sur téléphone. La classe dédiée repasse à une
-   seule colonne sous 768 px. */
+   Mandat 2026-12-30 : QUATRE packs IGS (Starter / Pro / Premium / Corporate)
+   — grille 4 colonnes sur grand écran, 2 colonnes sur tablette, 1 colonne
+   sous 768 px. */
 .pricing-grid-fiscalite {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: 860px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 1280px;
   margin: 0 auto;
-  gap: 26px;
+  gap: 22px;
+}
+@media (max-width: 1100px) {
+  .pricing-grid-fiscalite {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 880px;
+    gap: 24px;
+  }
 }
 @media (max-width: 768px) {
   .pricing-grid-fiscalite {

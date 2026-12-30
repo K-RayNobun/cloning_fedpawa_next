@@ -155,6 +155,7 @@ export default function Header({ locale: localeProp }: HeaderProps) {
   const langHref = mirrorHref(pathnameFromRouter, locale === "en" ? "fr" : "en");
 
   const mainLinks = [
+    { href: routes.tutoriels, label: t.nav.tutoriels },
     { href: routes.profils, label: t.nav.profils },
     { href: routes.temoignages, label: t.nav.temoignages },
     // Publications : visible connecté ou non (mandat 2026-12).

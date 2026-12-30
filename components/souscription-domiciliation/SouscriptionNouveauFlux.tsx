@@ -205,8 +205,10 @@ export default function SouscriptionNouveauFlux({
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
   const [signatureLinkSent, setSignatureLinkSent] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
-  const [paymentInitiated, setPaymentInitiated] = useState(false);
-  const [paymentTransactionId, setPaymentTransactionId] = useState<string | null>(null);
+  // (Bug phase 2 2026-12-30) Les états « paiement initié » morts sont retirés :
+  // setPaymentInitiated n'était jamais appelé et l'effet de polling associé
+  // était du code mort. L'attente de confirmation Mobile Money est désormais
+  // gérée par PaiementEcran (écran « pending » + polling du dossier).
   // États pour l'étape de paiement (étape 2)
   const [paymentEmail, setPaymentEmail] = useState("");
 // États pour l'envoi de lien par e-mail
@@ -461,18 +463,28 @@ export default function SouscriptionNouveauFlux({
             setEmailPaymentState("sent");
             setEmailPaymentSuccessMsg(`Lien de paiement déjà envoyé à ${paymentEmailFromDraft}.`);
           }
-          // Détecter si le paiement est déjà confirmé
-          const alreadyPaid = d.statut === 'completed' || Boolean(d.paiement_transaction_id);
+          // Détecter si le paiement est déjà CONFIRMÉ (bug phase 2 2026-12-30 :
+          // paiement_transaction_id est posé dès l'INITIATION — c'est le
+          // statut du dossier qui fait foi, sinon un simple paiement initié
+          // affichait un faux « Paiement déjà confirmé » et bloquait le
+          // re-paiement).
+          const alreadyPaid = ["completed", "paid_awaiting_signature", "paid"].includes(String(d.statut));
           if (alreadyPaid) {
             setPaymentConfirmed(true);
             setEmailPaymentState("sent");
-            setEmailPaymentSuccessMsg("Paiement déjà confirmé. Vous pouvez passer à la signature.");
+            setEmailPaymentSuccessMsg(
+              hasContract
+                ? "Paiement déjà confirmé. Vous pouvez passer à la signature."
+                : "Paiement déjà confirmé.",
+            );
             // Mandat phase 2 : au retour après paiement du lien e-mail (2.B),
             // la page 1 doit afficher le message de réussite + le bouton
             // « Procéder à la signature » — on restaure donc l'étape paiement
             // (2.A) plutôt que l'aperçu (qui relancerait le délai de 30 s).
-            // Dossier déjà signé (statut completed) : directement l'étape 3.
-            if (d.statut === 'completed') {
+            // Dossier déjà signé (statut completed, AVEC contrat) : étape 3.
+            // Sans contrat : toujours l'étape paiement (félicitations via
+            // paymentConfirmed) — jamais l'étape signature inexistante.
+            if (d.statut === 'completed' && hasContract) {
               setStep("sign");
             } else {
               setStep("payment");
@@ -885,59 +897,10 @@ export default function SouscriptionNouveauFlux({
     }
   };
 
-;
-
-  // 🔔 Polling Campay : vérifie le statut paiement toutes les 15s
-    // Après initiation du paiement, attend confirmation avant de passer à la signature
-    useEffect(() => {
-      let interval: ReturnType<typeof setInterval> | null = null;
-      const POLL_INTERVAL_MS = 15_000; // 15 secondes
-      const MAX_POLL_ATTEMPTS = 40; // 10 minutes max (40 × 15s = 600s)
-
-      if (paymentInitiated && !paymentConfirmed && draftId) {
-        let attempts = 0;
-        interval = setInterval(async () => {
-          attempts++;
-          try {
-            // GET authentifié : l'endpoint /souscription/{id} est protégé
-            // (Bearer), un fetch nu renvoie 401 et le polling ne verrait
-            // jamais la confirmation.
-            const data = await apiAuthGet<{
-              status: string;
-              statut: string;
-            }>(`/api/v1/souscription/${draftId}`);
-
-            // Paiement confirmé : flux nominal (paid_awaiting_signature)
-            // ou flux alternatif (completed). Dans les deux cas on passe
-            // à l'étape signature.
-            if (data.statut === 'paid_awaiting_signature' || data.statut === 'completed' || data.status === 'completed') {
-              clearInterval(interval!);
-              setPaymentConfirmed(true);
-              setStep('sign');
-              saveStep('sign');
-            } else if (attempts >= MAX_POLL_ATTEMPTS) {
-              clearInterval(interval!);
-              // M17 (audit 2026-12-27) : un délai dépassé N'EST PAS une
-              // confirmation — avant, le timeout marquait le paiement comme
-              // confirmé et permettait de signer un dossier jamais payé.
-              // On affiche une erreur explicite et on laisse le client
-              // réessayer (reprise de paiement) ou contacter le support.
-              setError(
-                "La confirmation du paiement n'a pas été reçue sous 10 minutes. " +
-                "Vérifiez que vous avez validé la demande sur votre téléphone, puis réessayez " +
-                "ou contactez le support avec votre référence de transaction."
-              );
-            }
-          } catch (err) {
-            console.error('Erreur polling Campay:', err);
-          }
-        }, POLL_INTERVAL_MS);
-      }
-
-      return () => {
-        if (interval) clearInterval(interval);
-      };
-    }, [paymentInitiated, paymentConfirmed, draftId]);
+  // (Bug phase 2 2026-12-30) L'ancien effet de polling Campay a été retiré :
+  // il dépendait de paymentInitiated, JAMAIS alimenté (code mort). La
+  // confirmation Mobile Money est désormais suivie dans PaiementEcran
+  // (écran « pending » + polling GET /souscription/{id}).
 
   // ============================================================================
   // Rendu JSX

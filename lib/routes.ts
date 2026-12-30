@@ -32,6 +32,8 @@ export interface RouteMap {
   nosServices: string;
   temoignages: string;
   faq: string;
+  tutoriels: string;
+  tutorielService: (service: string) => string;
 }
 
 /** Routes FR (racine). */
@@ -62,6 +64,8 @@ export const frRoutes: RouteMap = {
   nosServices: "/nos-services",
   temoignages: "/temoignages",
   faq: "/faq",
+  tutoriels: "/tutoriels",
+  tutorielService: (service: string) => `/tutoriels/${service}`,
 };
 
 /** Routes EN (miroir sous /en). */
@@ -93,6 +97,8 @@ export const enRoutes: RouteMap = {
   nosServices: "/en/nos-services",
   temoignages: "/en/temoignages",
   faq: "/en/faq",
+  tutoriels: "/en/tutoriels",
+  tutorielService: (service: string) => `/en/tutoriels/${service}`,
 };
 
 /** Routes pour une locale. */
@@ -146,6 +152,7 @@ const MIRROR_SEGMENTS = [
   "nos-services",
   "temoignages",
   "faq",
+  "tutoriels",
   // M22 (audit 2026-12-27) : pages miroir existantes sous /en mais
   // absentes de la table — la bascule de langue y renvoyait à l'accueil.
   "client",

@@ -14,6 +14,7 @@ export const ui = {
       faq: "FAQ",
       espaceClient: "Espace client",
       contact: "Contact",
+      tutoriels: "Tutoriels",
     },
     topBar: {
       location: "Douala, Logpom — Cameroun",
@@ -133,6 +134,7 @@ export const ui = {
       faq: "FAQ",
       espaceClient: "Client area",
       contact: "Contact",
+      tutoriels: "Tutorials",
     },
     topBar: {
       location: "Douala, Logpom — Cameroon",

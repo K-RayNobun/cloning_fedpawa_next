@@ -105,12 +105,26 @@ export const GRILLE_IGS: ClasseIgs[] = [
 export const TARIF_FISCALITE = {
   simplifie: {
     packCode: "fiscalite-simplifie",
+    label: "Forfait Starter — IGS Classes 1 à 7",
     prixFCFA: 35000,
     aPartirDe: true,
-    note: "Forfait Régime Simplifié (IGS classes 1 à 7) — 35 000 FCFA / mois. Classes 8-9 : 50 000 FCFA / mois ; classe 10 : 75 000 FCFA / mois. Le Tarif IGS annuel est un frais officiel payé à la DGI.",
+    note: "Forfait Starter (IGS classes 1 à 7) — 35 000 FCFA / mois. Le Tarif IGS annuel est un frais officiel payé à la DGI.",
+  },
+  cls89: {
+    packCode: "fiscalite-cls8-9",
+    label: "Forfait Pro — IGS Classes 8 et 9",
+    prixFCFA: 50000,
+    note: "Forfait Pro (IGS classes 8 et 9, CA annuel de 10 à 30 M FCFA) — 50 000 FCFA / mois. Le Tarif IGS annuel est un frais officiel payé à la DGI.",
+  },
+  cls10: {
+    packCode: "fiscalite-cls10",
+    label: "Forfait Premium — IGS Classe 10",
+    prixFCFA: 75000,
+    note: "Forfait Premium (IGS classe 10, CA annuel de 30 à 50 M FCFA) — 75 000 FCFA / mois. Le Tarif IGS annuel est un frais officiel payé à la DGI.",
   },
   reel: {
     packCode: "fiscalite-reel",
+    label: "Régime du Réel / Corporate",
     prixFCFA: 0,
     surDevis: true,
     note: "Régime du Réel (CA ≥ 50 000 000 FCFA : IS / TVA / Patente) — sur devis personnalisé.",
@@ -253,6 +267,8 @@ export const TARIFS_GRILLE: Record<string, number> = {
   ...PACKS_DOMICILIATION,
   [TARIF_CREATION.packCode]: TARIF_CREATION.prixFCFA,
   [TARIF_FISCALITE.simplifie.packCode]: TARIF_FISCALITE.simplifie.prixFCFA,
+  [TARIF_FISCALITE.cls89.packCode]: TARIF_FISCALITE.cls89.prixFCFA,
+  [TARIF_FISCALITE.cls10.packCode]: TARIF_FISCALITE.cls10.prixFCFA,
   [TARIF_FISCALITE.reel.packCode]: TARIF_FISCALITE.reel.prixFCFA,
   [TARIF_CONTRATS.standard.packCode]: TARIF_CONTRATS.standard.prixFCFA,
   [TARIF_CONTRATS.complexe.packCode]: TARIF_CONTRATS.complexe.prixFCFA,

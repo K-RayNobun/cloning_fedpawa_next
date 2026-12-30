@@ -7,11 +7,12 @@
  * quand inactives.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { type Locale, getPageDictionary } from "@/lib/i18n";
-import { DRAFT_OWNER_FIELD, readRawDraft, writeDraft, purgeKey, REDIRECT_DRAFT_OWNER_KEY } from "@/lib/draft-storage";
+import { consigneEtape, consigneGenerique } from "@/components/tutoriels/guide-etapes";
+import { DRAFT_OWNER_FIELD, readRawDraft, writeDraft, purgeKey, REDIRECT_DRAFT_ID_KEY, REDIRECT_DRAFT_OWNER_KEY } from "@/lib/draft-storage";
 import { apiAuthPost, apiAuthPostForm, apiAuthGet, fetchMe } from "@/lib/auth";
 import { isEmailNonVerifieError } from "@/lib/verification";
 import { useEmailVerification } from "@/components/verification/EmailVerificationProvider";
@@ -494,6 +495,43 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
   const [debugDialog, setDebugDialog] = useState<{ title: string; message: string }[]>([]);
   // Debug dialogs désactivés en production (2026-11-30)
   const DEBUG_ENABLED = false;
+
+  // ------------------------------------------------------------------
+  // TUTORIEL GUIDÉ (mandat 2026-12-30) — ?tuto=1 sur le formulaire :
+  // le client remplit le VRAI formulaire, accompagné pas à pas ; le
+  // tutoriel s'ARRÊTE à la fin de la phase 1 (aucune donnée envoyée,
+  // aucun paiement) et propose de reprendre la souscription pour de vrai.
+  // ------------------------------------------------------------------
+  const [tutoMode, setTutoMode] = useState(false);
+  const [tutoCoachOpen, setTutoCoachOpen] = useState(true);
+  const [tutoFinished, setTutoFinished] = useState(false);
+  useEffect(() => {
+    try {
+      setTutoMode(new URLSearchParams(window.location.search).get("tuto") === "1");
+    } catch {
+      /* ignoré */
+    }
+  }, []);
+  const quitterTuto = useCallback((versTutoriels: boolean) => {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("tuto");
+      window.history.replaceState(null, "", url.toString());
+    } catch {
+      /* ignoré */
+    }
+    setTutoMode(false);
+    setTutoFinished(false);
+    if (versTutoriels) {
+      window.location.href = routes.tutoriels;
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [routes.tutoriels]);
+  // La carte d'accompagnement se rouvre à chaque changement d'étape.
+  useEffect(() => {
+    if (tutoMode) setTutoCoachOpen(true);
+  }, [step, tutoMode]);
 
   const TOTAL_STEPS = spec.totalSteps;
   const DRAFT_KEY = spec.localStorageKey;
@@ -1108,6 +1146,14 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
         purgeKey('fedpawa_celebration');
         purgeKey('fedpawa_celebration_service');
         purgeKey(DRAFT_KEY);
+        // Bug phase 2 (2026-12-30) : purge AUSSI la référence de redirection
+        // d'un dossier précédent — sinon, si la création du nouveau dossier
+        // échoue, le tunnel rechargeait l'ANCIEN dossier depuis localStorage
+        // et le client risquait de payer le mauvais dossier.
+        try {
+          localStorage.removeItem(REDIRECT_DRAFT_ID_KEY);
+          localStorage.removeItem(REDIRECT_DRAFT_OWNER_KEY);
+        } catch { /* localStorage indisponible */ }
         // Callback post-soumission pour adapter (ex: SouscriptionCreationAdapter).
         // Appelée après validation + envoi API + purge du brouillon, avant la création du draft
         // et la redirection interne. L'adapter ne doit PAS rediriger ici : GeneriqueFormulaire
@@ -1183,7 +1229,12 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
           /* création du ContractDraft échouée : on garde le draftId de la réponse */
         }
 
-        const draftId = newDraftId ?? (res.draft_id ?? res.id ?? res.draftId ?? res.subscription_id);
+        // Bug phase 2 (2026-12-30) : le repli res.subscription_id est retiré —
+        // c'est un ID d'ABONNEMENT (table abonnements), pas un ID de dossier
+        // (contract_drafts) : la garde « PLUS DE REDIRECTION MUETTE » était
+        // rendue inopérante et un échec de création du draft redirigeait quand
+        // même vers la phase 2 (mauvais dossier ou spinner infini).
+        const draftId = newDraftId ?? (res.draft_id ?? res.id ?? res.draftId);
         // Audit 2026-12-24 : PLUS DE REDIRECTION MUETTE VERS UNE PAGE CASSEE.
         // Avant : si la création du dossier échouait (échec avalé), on
         // redirigeait quand même vers la phase 2, qui restait bloquée sur
@@ -1287,7 +1338,11 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
   const HAS_SIGNATURE = spec.serviceId === "domiciliation";
   // Grille officielle : la configuration relevé du devis personnalisé change
   // la finalité du formulaire — le CTA devient une demande de devis.
-  const CTA_FINAL_LABEL = SUR_DEVIS
+  const CTA_FINAL_LABEL = tutoMode
+    ? locale === "en"
+      ? "Finish the tutorial →"
+      : "Terminer le tutoriel →"
+    : SUR_DEVIS
     ? "Recevoir mon devis personnalisé →"
     : HAS_SIGNATURE
       ? "Procéder à la Signature →"
@@ -1381,8 +1436,72 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                   {spec.successLink}
                 </Link>
               </div>
+            ) : tutoMode && tutoFinished ? (
+              /* ==================================================================
+                 ÉCRAN DE FIN DU TUTORIEL (mandat 2026-12-30) — la phase 1 est
+                 terminée : on ne passe JAMAIS à la phase 2 (paiement)
+                 depuis le mode guidé. Deux choix : reprendre la souscription
+                 pour de vrai (les données saisies sont conservées) ou
+                 retourner à la page Tutoriels.
+                 ================================================================== */
+              <div className="tuto-end-card">
+                <div className="tuto-end-icon" aria-hidden="true">🎉</div>
+                <h2 className="tuto-end-title">
+                  {locale === "en" ? "Tutorial completed — well done!" : "Fin du tutoriel — bravo !"}
+                </h2>
+                <p className="tuto-end-text">
+                  {locale === "en"
+                    ? `You now know how to fill in the ${spec.formTitle} form, step by step. In a real subscription, this is where your file would be created and the payment step would open — nothing was sent and nothing has been paid.`
+                    : `Vous savez désormais remplir le formulaire « ${spec.formTitle} », étape par étape. Dans une vraie souscription, c'est ici que votre dossier serait créé puis que l'étape de paiement s'ouvrirait — aucune donnée n'a été envoyée et rien n'a été payé.`}
+                </p>
+                <p className="tuto-end-text">
+                  {locale === "en"
+                    ? "Your answers are kept: you can pick up right where you left off."
+                    : "Vos réponses sont conservées : vous pouvez reprendre exactement où vous vous êtes arrêté."}
+                </p>
+                <div className="tuto-end-actions">
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => quitterTuto(false)}
+                  >
+                    {locale === "en" ? "Resume my subscription for real →" : "Reprendre ma souscription pour de vrai →"}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => quitterTuto(true)}
+                  >
+                    {locale === "en" ? "Leave the tutorial" : "Quitter le tutoriel"}
+                  </button>
+                </div>
+              </div>
             ) : (
               <>
+                {/* Bandeau TUTORIEL GUIDÉ (?tuto=1) : rassure le client — le
+                    vrai formulaire, mais arrêt garanti avant tout paiement. */}
+                {tutoMode && (
+                  <div className="tuto-banner" role="status">
+                    <span className="tuto-banner-icon" aria-hidden="true">🎓</span>
+                    <div className="tuto-banner-body">
+                      <strong>
+                        {locale === "en" ? "Guided tutorial in progress" : "Tutoriel guidé en cours"}
+                      </strong>
+                      <span>
+                        {locale === "en"
+                          ? "You are filling in the REAL form, accompanied step by step. It stops at the end of this phase: nothing is sent and no payment will be requested."
+                          : "Vous remplissez le VRAI formulaire, accompagné pas à pas. Il s'arrête à la fin de cette phase : rien n'est envoyé et aucun paiement ne vous sera demandé."}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="tuto-banner-quit"
+                      onClick={() => quitterTuto(true)}
+                    >
+                      {locale === "en" ? "Leave" : "Quitter"}
+                    </button>
+                  </div>
+                )}
                 <div className="step-header" style={{ marginBottom: 28 }}>
                   {/* Interconnexion : retour à la page de présentation du service
                       (recette utilisateur — chaînage nos-services ↔ service ↔ souscription). */}
@@ -1408,7 +1527,52 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                   </p>
                 </div>
 
-                <form id="generiqueForm" onSubmit={handleSubmit}>
+                {/* CARTE D'ACCOMPAGNEMENT du tutoriel guidé : consigne de
+                    l'étape courante (spécifique au service si disponible,
+                    sinon construite depuis la spec). Se rouvre à chaque
+                    changement d'étape. */}
+                {tutoMode && !tutoFinished && (() => {
+                  const stepDef = spec.steps.find((s) => s.id === step) ?? spec.steps[step - 1];
+                  const consigne =
+                    consigneEtape(spec.serviceId, stepDef.id, locale) ??
+                    consigneGenerique(
+                      stepDef.description,
+                      (stepDef.fields ?? []).map((f: any) => f.label).filter(Boolean),
+                      locale,
+                    );
+                  return (
+                    <div className="tuto-coach-card">
+                      <div className="tuto-coach-head">
+                        <span className="tuto-coach-badge">
+                          {locale === "en" ? "Guide — step" : "Guide — étape"} {step}/{TOTAL_STEPS}
+                        </span>
+                        <button
+                          type="button"
+                          className="tuto-coach-toggle"
+                          onClick={() => setTutoCoachOpen((v) => !v)}
+                        >
+                          {tutoCoachOpen
+                            ? locale === "en" ? "Hide" : "Masquer"
+                            : locale === "en" ? "Show help" : "Réafficher l'aide"}
+                        </button>
+                      </div>
+                      {tutoCoachOpen && (
+                        <>
+                          <h3 className="tuto-coach-title">{stepDef.title}</h3>
+                          <p className="tuto-coach-text">{consigne.texte}</p>
+                          {consigne.astuce && (
+                            <p className="tuto-coach-tip">
+                              <strong>{locale === "en" ? "Tip: " : "Astuce : "}</strong>
+                              {consigne.astuce}
+                            </p>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                <form id="generiqueForm" onSubmit={tutoMode ? (e) => e.preventDefault() : handleSubmit}>
                   <style>{`
                     .tunnel-step-content:not(.active) { display: none !important; }
                     .tunnel-step-content.active { display: block !important; }
@@ -1952,10 +2116,12 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                       )}
                       {stepDef.id === step && step === TOTAL_STEPS && (
                         <div style={{ marginTop: 16 }}>
+                          {/* En mode tutoriel (?tuto=1) : S'ARRÊTE à la fin de la
+                              phase 1 — écran de fin à choix, rien n'est envoyé. */}
                           <button
                             type="button"
                             className="btn btn-primary btn-block"
-                            onClick={handleSubmit}
+                            onClick={tutoMode ? () => setTutoFinished(true) : handleSubmit}
                           >
                             {CTA_FINAL_LABEL}
                           </button>
@@ -2149,12 +2315,14 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                           </div>
                         )}
 
-                        {/* Bouton de validation finale — crée le dossier via l'API et redirige vers le flux Signature → Paiement */}
+                        {/* Bouton de validation finale — crée le dossier via l'API et redirige vers le flux Signature → Paiement.
+                            En mode tutoriel (?tuto=1) : S'ARRÊTE à la fin de la
+                            phase 1 — écran de fin à choix, rien n'est envoyé. */}
                         <button
                           type="button"
                           className={"btn btn-primary btn-block" + (submitting ? " is-loading" : "")}
                           style={{ marginTop: 16 }}
-                          onClick={handleSubmit}
+                          onClick={tutoMode ? () => setTutoFinished(true) : handleSubmit}
                           disabled={submitting}
                         >
                           {submitting && <span className="btn-spinner" />}

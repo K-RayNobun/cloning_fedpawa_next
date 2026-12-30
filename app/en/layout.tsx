@@ -39,6 +39,7 @@ import BackToTop from "@/components/site/BackToTop";
 import AnalyticsBeacon from "@/components/AnalyticsBeacon";
 import PwaProvider from "@/components/pwa/PwaProvider";
 import NotificationPopup from "@/components/pwa/NotificationPopup";
+import WelcomeTour from "@/components/tutoriels/WelcomeTour";
 import EmailVerificationProvider from "@/components/verification/EmailVerificationProvider";
 import { GlobalLoaderProvider } from "@/components/ui/GlobalLoaderContext";
 import PageLoader from "@/components/ui/PageLoader";
@@ -178,6 +179,8 @@ export default function EnRootLayout({ children }: { children: React.ReactNode }
               <BackToTop />
               <ContactModal />
               <NotificationPopup locale="en" />
+              {/* Tour de première visite (mandat tutoriels 2026-12-30) */}
+              <WelcomeTour locale="{loc}" />
             </PwaProvider>
           </EmailVerificationProvider>
           {/* GlobalLoader supprimé : plus de loader overlay rectangulaire pendant les requêtes API.

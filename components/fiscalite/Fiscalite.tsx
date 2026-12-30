@@ -188,6 +188,10 @@ export default function Fiscalite({ locale = "fr" }: FiscaliteProps) {
           </div>
 
           <div className="pricing-grid pricing-grid-fiscalite">
+            {/* Mandat 2026-12-30 : 4 packs IGS — Starter (classes 1-7),
+                Pro (classes 8-9), Premium (classe 10) et Corporate (Réel,
+                sur devis). Miroir exact du formulaire de souscription
+                conseil-fiscal et de la grille serveur (lib/tarifs.ts). */}
             <div className="pricing-card popular">
               <div className="popular-badge">{t.planPopularBadge}</div>
               <div className="card-header">
@@ -215,7 +219,10 @@ export default function Fiscalite({ locale = "fr" }: FiscaliteProps) {
             <div className="pricing-card">
               <div className="card-header">
                 <h3>{t.plan2Title}</h3>
-                <div className="price">{t.plan2Price}</div>
+                <div className="price">
+                  {t.plan2Price}
+                  <span>{t.plan2PriceSuffix}</span>
+                </div>
               </div>
               <ul className="features-list">
                 <li>{t.plan2Feature1}</li>
@@ -230,6 +237,49 @@ export default function Fiscalite({ locale = "fr" }: FiscaliteProps) {
                 href={souscriptionHref(locale, "fiscalite")}
               >
                 {t.plan2Cta}
+              </Link>
+            </div>
+            <div className="pricing-card">
+              <div className="card-header">
+                <h3>{t.plan3Title}</h3>
+                <div className="price">
+                  {t.plan3Price}
+                  <span>{t.plan3PriceSuffix}</span>
+                </div>
+              </div>
+              <ul className="features-list">
+                <li>{t.plan3Feature1}</li>
+                <li>{t.plan3Feature2}</li>
+                <li>{t.plan3Feature3}</li>
+              </ul>
+              <p style={{ fontSize: "0.9rem", color: "var(--color-text-muted)", marginTop: 10 }}>
+                {t.plan3Note}
+              </p>
+              <Link
+                className="btn btn-outline btn-block"
+                href={souscriptionHref(locale, "fiscalite")}
+              >
+                {t.plan3Cta}
+              </Link>
+            </div>
+            <div className="pricing-card">
+              <div className="card-header">
+                <h3>{t.plan4Title}</h3>
+                <div className="price">{t.plan4Price}</div>
+              </div>
+              <ul className="features-list">
+                <li>{t.plan4Feature1}</li>
+                <li>{t.plan4Feature2}</li>
+                <li>{t.plan4Feature3}</li>
+              </ul>
+              <p style={{ fontSize: "0.9rem", color: "var(--color-text-muted)", marginTop: 10 }}>
+                {t.plan4Note}
+              </p>
+              <Link
+                className="btn btn-outline btn-block"
+                href={souscriptionHref(locale, "fiscalite")}
+              >
+                {t.plan4Cta}
               </Link>
               <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginTop: 16 }}>
                 <em>{t.plan2Nb}</em>

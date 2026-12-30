@@ -123,9 +123,18 @@ export default function PaiementEcran({
   onPaid,
   contexte,
 }: PaiementEcranProps) {
-  const [state, setState] = useState<"facture" | "paying" | "success">("facture");
+  const [state, setState] = useState<"facture" | "paying" | "pending" | "success">("facture");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  // ---- Confirmation Mobile Money (bug phase 2 2026-12-30) ------------------
+  // Un paiement « initié » (200 payment_initiated du terminal /pay) n'est PAS
+  // un paiement « confirmé » : le client doit valider la demande de retrait
+  // sur son téléphone, puis Campay confirme via webhook. Avant ce correctif,
+  // TOUTE réponse 2xx était affichée comme un succès — d'où un faux « Paiement
+  // confirmé », un 403 « signature non autorisée » pour la domiciliation et
+  // aucune possibilité de relancer le paiement.
+  const [pendingMsg, setPendingMsg] = useState<string | null>(null);
 
   // ---- Mode de paiement : grand toggle (Mobile Money par défaut) -----------
   const [mode, setMode] = useState<"momo" | "virement">("momo");
@@ -236,6 +245,19 @@ export default function PaiementEcran({
         operator: operateur ?? undefined,
         operateur: operateur ?? undefined,
       });
+      const statut = String(res?.status ?? res?.statut ?? "");
+      if (statut === "payment_initiated" || statut === "pending" || statut === "") {
+        // Paiement INITIÉ seulement : demande de retrait envoyée au numéro.
+        // On bascule sur l'écran d'attente de confirmation (polling ci-dessous)
+        // au lieu d'un succès anticipé.
+        setPaying(false);
+        setPendingMsg(
+          res?.message ||
+            `Une demande de retrait a été envoyée au ${phone}. Validez-la sur votre téléphone : cette page passera automatiquement à la suite dès la confirmation du paiement.`,
+        );
+        setState("pending");
+        return;
+      }
       setSuccessMsg(
         res?.message ||
           (serviceSansContrat(pack)
@@ -248,6 +270,55 @@ export default function PaiementEcran({
       setPaying(false);
     }
   };
+
+  // Polling de confirmation Mobile Money : le terminal GET /souscription/{id}
+  // fait autorité (il déclenche aussi le filet de sécurité serveur). On ne
+  // montre le succès QUE lorsque le statut du dossier est un statut payé.
+  useEffect(() => {
+    if (state !== "pending" || !draftId) return;
+    let cancelled = false;
+    const POLL_MS = 3000;
+    const MAX_ATTEMPTS = 100; // ~5 minutes
+    let attempts = 0;
+    const check = async () => {
+      if (cancelled) return;
+      attempts += 1;
+      try {
+        const d = await apiAuthGet<{ status?: string; statut?: string }>(
+          `/api/v1/souscription/${draftId}`,
+        );
+        if (cancelled) return;
+        const s = String(d?.statut ?? d?.status ?? "");
+        if (["paid_awaiting_signature", "completed", "paid", "payment_completed"].includes(s)) {
+          setSuccessMsg(
+            serviceSansContrat(pack)
+              ? "Paiement confirmé. Votre service est activé."
+              : "Paiement confirmé. Votre dossier attend désormais votre signature.",
+          );
+          setState("success");
+          return;
+        }
+      } catch {
+        /* réseau : on retente au prochain tick */
+      }
+      if (attempts >= MAX_ATTEMPTS) {
+        setErrorMsg(
+          "La confirmation du paiement n'a pas été reçue sous 5 minutes. Vérifiez que vous avez " +
+            "bien validé la demande sur votre téléphone ; vous pouvez relancer le paiement ou " +
+            "contacter le support avec votre référence.",
+        );
+        setState("paying");
+      }
+    };
+    void check();
+    const interval = setInterval(() => {
+      void check();
+    }, POLL_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [state, draftId, pack]);
 
   // Succès → redirection automatique (contexte dynamique) OU callback du
   // tunnel (mode direct : la phase 2 affiche elle-même la suite).
@@ -902,6 +973,44 @@ export default function PaiementEcran({
             </div>
           </div>
         </>
+      )}
+
+      {/* ---- Paiement Mobile Money initié : attente de confirmation ------ */}
+      {state === "pending" && (
+        <div className="paiement-success-card" id="pending-container">
+          <div className="st-banner st-pending" role="status" style={{ width: "100%" }}>
+            <span className="btn-spinner" aria-hidden="true" style={{ marginRight: 10 }} />
+            <div>
+              <strong>Paiement initié — en attente de confirmation.</strong>
+              <p style={{ margin: "8px 0 0" }}>
+                {pendingMsg ||
+                  `Une demande de retrait a été envoyée au ${phone}. Validez-la sur votre téléphone.`}{" "}
+                Cette page passe automatiquement à la suite dès la confirmation du paiement
+                (vérification toutes les 3 secondes).
+              </p>
+              <p style={{ margin: "8px 0 0" }}>
+                Si vous ne validez pas la demande sur votre téléphone, le paiement restera en
+                attente et votre dossier n&apos;avancera pas.
+              </p>
+            </div>
+          </div>
+          <div className="paiement-transaction-id" style={{ marginTop: 12 }}>
+            <span className="label">Montant à régler</span>
+            <span className="value">{fmt(montant ?? 0)}</span>
+          </div>
+          <button
+            type="button"
+            className="paiement-btn-back"
+            style={{ marginTop: 16 }}
+            onClick={() => {
+              setPendingMsg(null);
+              setErrorMsg(null);
+              setState("paying");
+            }}
+          >
+            ◀ Revenir au paiement
+          </button>
+        </div>
       )}
 
       {/* ---- Paiement confirmé : écran final + redirection ---------------- */}

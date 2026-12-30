@@ -27,6 +27,7 @@ export default function Footer({ locale = "fr" }: FooterProps) {
 
   const navLinks = [
     { href: routes.home, label: t.nav.home },
+    { href: routes.tutoriels, label: t.nav.tutoriels },
     { href: routes.profils, label: t.nav.profils },
     { href: routes.nosServices, label: t.nav.services },
     { href: routes.temoignages, label: t.nav.temoignages },

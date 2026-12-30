@@ -3,7 +3,7 @@
   "serviceName": "Conseil Juridique et Fiscal",
   "endpoint": "/api/v1/souscription/conseil-fiscal",
   "priceFixedFCFA": 35000,
-  "priceLabel": "Forfait Régime Simplifié — à partir de 35 000 FCFA / mois",
+  "priceLabel": "Forfaits Starter / Pro / Premium — 35 000 à 75 000 FCFA / mois selon la classe IGS",
   "contract": true,
   "hideStepper": false,
   "totalSteps": 6,
@@ -334,7 +334,7 @@
       "packs": [
         {
           "id": "fiscalite-simplifie",
-          "label": "Forfait IGS — Classes 1 à 7",
+          "label": "Forfait Starter — IGS Classes 1 à 7 (CA < 10 M FCFA)",
           "priceFCFA": 35000,
           "badge": "À partir de",
           "features": {
@@ -356,7 +356,7 @@
         },
         {
           "id": "fiscalite-cls8-9",
-          "label": "Forfait IGS — Classes 8-9 (CA 10 à 30 M FCFA)",
+          "label": "Forfait Pro — IGS Classes 8 et 9 (CA 10 à 30 M FCFA)",
           "priceFCFA": 50000,
           "badge": "Barème IGS",
           "features": {
@@ -378,7 +378,7 @@
         },
         {
           "id": "fiscalite-cls10",
-          "label": "Forfait IGS — Classe 10 (CA 30 à 50 M FCFA)",
+          "label": "Forfait Premium — IGS Classe 10 (CA 30 à 50 M FCFA)",
           "priceFCFA": 75000,
           "badge": "Barème IGS",
           "features": {
@@ -409,7 +409,7 @@
       "packs": [
         {
           "id": "fiscalite-reel",
-          "label": "Forfait Régime du Réel / Corporate",
+          "label": "Régime du Réel / Corporate — Sur devis personnalisé",
           "priceFCFA": 0,
           "badge": "Sur devis",
           "features": {
@@ -435,13 +435,13 @@
   "packs": [
     {
       "id": "fiscalite-simplifie",
-      "label": "Forfait Régime Simplifié",
+      "label": "Forfait Starter — IGS Classes 1 à 7 (CA < 10 M FCFA)",
       "priceFCFA": 35000,
       "badge": "À partir de"
     },
     {
       "id": "fiscalite-reel",
-      "label": "Forfait Régime du Réel / Corporate",
+      "label": "Régime du Réel / Corporate — Sur devis personnalisé",
       "priceFCFA": 0,
       "badge": "Sur devis"
     }
