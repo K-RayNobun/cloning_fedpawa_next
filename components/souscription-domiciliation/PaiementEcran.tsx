@@ -274,11 +274,14 @@ export default function PaiementEcran({
   // Polling de confirmation Mobile Money : le terminal GET /souscription/{id}
   // fait autorité (il déclenche aussi le filet de sécurité serveur). On ne
   // montre le succès QUE lorsque le statut du dossier est un statut payé.
+  // Fenêtre d'attente : 20 MINUTES (mandat client) — à tout moment avant la
+  // fin de la fenêtre, le client peut relancer une nouvelle demande de
+  // paiement (bouton dédié de l'écran d'attente) sans perdre le suivi.
   useEffect(() => {
     if (state !== "pending" || !draftId) return;
     let cancelled = false;
     const POLL_MS = 3000;
-    const MAX_ATTEMPTS = 100; // ~5 minutes
+    const MAX_ATTEMPTS = 400; // 400 × 3 s = 20 minutes
     let attempts = 0;
     const check = async () => {
       if (cancelled) return;
@@ -303,9 +306,9 @@ export default function PaiementEcran({
       }
       if (attempts >= MAX_ATTEMPTS) {
         setErrorMsg(
-          "La confirmation du paiement n'a pas été reçue sous 5 minutes. Vérifiez que vous avez " +
-            "bien validé la demande sur votre téléphone ; vous pouvez relancer le paiement ou " +
-            "contacter le support avec votre référence.",
+          "La confirmation du paiement n'a pas été reçue sous 20 minutes. Vérifiez que vous avez " +
+            "bien validé la demande sur votre téléphone ; vous pouvez relancer une nouvelle demande " +
+            "de paiement ou contacter le support avec votre référence.",
         );
         setState("paying");
       }
@@ -990,7 +993,11 @@ export default function PaiementEcran({
               </p>
               <p style={{ margin: "8px 0 0" }}>
                 Si vous ne validez pas la demande sur votre téléphone, le paiement restera en
-                attente et votre dossier n&apos;avancera pas.
+                attente et votre dossier n&apos;avancera pas. Délai d&apos;attente : 20 minutes.
+              </p>
+              <p style={{ margin: "8px 0 0" }}>
+                Vous n&apos;avez rien reçu ou la demande a expiré ? Vous pouvez relancer une
+                nouvelle demande de paiement à tout moment, même avant la fin du délai.
               </p>
             </div>
           </div>
@@ -1000,8 +1007,16 @@ export default function PaiementEcran({
           </div>
           <button
             type="button"
-            className="paiement-btn-back"
+            className="paiement-btn-pay"
             style={{ marginTop: 16 }}
+            onClick={() => { void payer(); }}
+          >
+            Relancer la demande de paiement
+          </button>
+          <button
+            type="button"
+            className="paiement-btn-back"
+            style={{ marginTop: 8 }}
             onClick={() => {
               setPendingMsg(null);
               setErrorMsg(null);
