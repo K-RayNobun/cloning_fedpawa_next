@@ -51,6 +51,7 @@ import {
   type MailsEnvoyesPage,
   type MailSummary,
   type AdminSendMailPayload,
+  type MailCompte,
   type MailSegment,
   type UserCategory,
   type ImapMessage,
@@ -255,12 +256,21 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
   const [resp, setResp] = useState<MailsPage<MailSummary> | null>(null);
   const [count, setCount] = useState<MailsCount | null>(null);
 
-  const loadEnvoyes = useCallback(() => {
+  // Mandat 2026-12-31 : les envoyés suivent le compte actif.
+  // Retourne la promesse de chargement (l'envoi attend le rechargement
+  // avant d'afficher la boîte « Envoyés »).
+  const loadEnvoyes = useCallback(async () => {
     setEnvoyesLoading(true);
-    adminFetchEnvoyes({ page: 1, par_page: MAILS_PAR_PAGE, compte: mailCompteRef.current })
-      .then(setEnvoyes)
-      .catch(() => setEnvoyes(null))
-      .finally(() => setEnvoyesLoading(false));
+    try {
+      const data = await adminFetchEnvoyes({ page: 1, par_page: MAILS_PAR_PAGE, compte: mailCompteRef.current });
+      setEnvoyes(data);
+      return data;
+    } catch {
+      setEnvoyes(null);
+      return null;
+    } finally {
+      setEnvoyesLoading(false);
+    }
   }, []);
 
   // Mandat 2026-12-31 : les envoyés suivent le compte actif.
@@ -565,6 +575,15 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
   }, [resp, folder, filtre, rechercheAppliquee, sortBy, sortDir, envoyes, imapMails, imapToMailSummary, envoyeToMailSummary]);
 
   // ---------- Actions ----------
+  // UX (mandat client) : le clic sur « Envoyer » affiche « ENVOI... » au
+  // moins ~1,4 s (phase de retour visible), puis la boîte « Envoyés » est
+  // rechargée et affichée — le mail envoyé y est immédiatement visible.
+  const DUREE_ENVOI_MIN_MS = 1400;
+  const attendrePhaseEnvoi = async (t0: number) => {
+    const reste = DUREE_ENVOI_MIN_MS - (Date.now() - t0);
+    if (reste > 0) await new Promise((res) => setTimeout(res, reste));
+  };
+
   const ouvrirNouveau = () => {
     setView("nouveau");
     setSendError("");
@@ -586,6 +605,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
     setBusy(true);
     setSendError("");
     setSendSuccess("");
+    const t0 = Date.now();
     try {
       // 1. Téléverser les pièces jointes (l'API d'envoi n'accepte que des
       //    URL hébergées) : elles étaient auparavant collectées puis jamais
@@ -622,11 +642,17 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
               compte: imapAccount,
             };
       const r = await adminSendMail(payload);
+      // Phase « ENVOI... » minimale pour une UX lisible (1-2 s).
+      await attendrePhaseEnvoi(t0);
       setSendSuccess(r.message);
       clearDraft();
+      // Le mail envoyé doit être visible dans la boîte des envois :
+      // on attend le rechargement puis on AFFICHE le dossier « Envoyés ».
+      await loadEnvoyes();
+      setFolder("envoyes");
       setView("liste");
-      loadEnvoyes();
     } catch (e) {
+      await attendrePhaseEnvoi(t0);
       setSendError(e instanceof Error ? e.message : "Échec de l'envoi de l'e-mail.");
     } finally {
       setBusy(false);
@@ -650,6 +676,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
     setBusy(true);
     setSendError("");
     setSendSuccess("");
+    const t0 = Date.now();
     try {
       const r = await adminReplyMail(replyingTo, {
         sujet: replyDraft.sujet || undefined,
@@ -658,11 +685,13 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
         // Compte d'expédition : le compte de boîte actif (mandat 2026-12-31).
         compte: imapAccount,
       });
+      await attendrePhaseEnvoi(t0);
       setSendSuccess(r.message);
       setView("detail");
       if (detail) ouvrir(detail.id);
       loadEnvoyes();
     } catch (e) {
+      await attendrePhaseEnvoi(t0);
       setSendError(e instanceof Error ? e.message : "Échec de l'envoi de la réponse.");
     } finally {
       setBusy(false);
@@ -689,6 +718,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
     setBusy(true);
     setSendError("");
     setSendSuccess("");
+    const t0 = Date.now();
     try {
       const r = await adminSendMail({
         destinataire: transfertDest,
@@ -697,10 +727,12 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
         corps_texte: transfertCorps,
         compte: imapAccount,
       });
+      await attendrePhaseEnvoi(t0);
       setSendSuccess(r.message);
       setView("detail");
       loadEnvoyes();
     } catch (e) {
+      await attendrePhaseEnvoi(t0);
       setSendError(e instanceof Error ? e.message : "Échec du transfert.");
     } finally {
       setBusy(false);
@@ -1928,7 +1960,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                   className="btn btn-primary mail-btn-send"
                   disabled={busy || !formSujet || !formTexte || (destMode === "manuel" ? !formDest : !segmentChoisi)}
                 >
-                  {busy ? "Envoi en cours…" : "Envoyer"}
+                  {busy ? "ENVOI..." : "Envoyer"}
                 </button>
               </div>
             </form>
