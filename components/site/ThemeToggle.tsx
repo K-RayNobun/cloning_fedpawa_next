@@ -2,11 +2,13 @@
 
 // ==========================================================
 // FEDPAWA — ThemeToggle : bouton icône soleil / lune.
-// Bascule html[data-mode] entre « dark » (navy, défaut du site) et
-// « light », avec persistance localStorage « fedpawa-theme-mode »,
-// synchronisation multi-onglets (event storage) et état initial
-// appliqué avant peinture par le script inline des layouts
-// (anti-flash). Les tokens clairs sont définis dans le bloc
+// Bascule html[data-mode] entre « light » (thème clair, DÉFAUT du site
+// — mandat client) et « dark » (navy), avec persistance localStorage
+// « fedpawa-theme-mode-v2 » (clé v2 : les anciens choix « dark »
+// persistés sous l'ancienne clé sont ignorés pour que tout le monde
+// reparte en clair), synchronisation multi-onglets (event storage) et
+// état initial appliqué avant peinture par le script inline des
+// layouts (anti-flash). Les tokens clairs sont définis dans le bloc
 // html[data-mode="light"] de reference-theme.css.
 // ==========================================================
 
@@ -15,7 +17,10 @@ import { Icon } from "./icons";
 
 type Mode = "dark" | "light";
 
-export const THEME_STORAGE_KEY = "fedpawa-theme-mode";
+// v2 — reset volontaire : l'ancienne clé « fedpawa-theme-mode »
+// contenait souvent « dark » (choix hérité de l'époque où le sombre
+// était le défaut) ; la v2 repart sur le défaut clair.
+export const THEME_STORAGE_KEY = "fedpawa-theme-mode-v2";
 
 export function applyThemeMode(mode: Mode): void {
   document.documentElement.dataset.mode = mode;
@@ -37,7 +42,7 @@ export default function ThemeToggle({
   size?: number;
   label?: string;
 }) {
-  const [mode, setMode] = useState<Mode>("dark");
+  const [mode, setMode] = useState<Mode>("light");
 
   // État réel lu après montage (le script inline a déjà posé
   // l'attribut avant la première peinture).

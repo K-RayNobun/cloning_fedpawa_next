@@ -49,10 +49,11 @@ export default function RootNotFound() {
       className={`${playfair.variable} ${openSans.variable}`}>
       <head>
         {/* Thème jour/nuit : restaure le mode choisi AVANT la première
-            peinture (anti-flash). Défaut = sombre (data-mode du <html>). */}
+            peinture (anti-flash). Défaut = clair (data-mode du <html>). La clé v2
+            ignore les anciens choix « dark » persistés sous l'ancienne clé. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: "(function(){try{var m=localStorage.getItem('fedpawa-theme-mode');if(m==='light'||m==='dark'){document.documentElement.setAttribute('data-mode',m);}}catch(e){}})();",
+            __html: "(function(){try{localStorage.removeItem('fedpawa-theme-mode');var m=localStorage.getItem('fedpawa-theme-mode-v2');if(m==='light'||m==='dark'){document.documentElement.setAttribute('data-mode',m);}}catch(e){}})();",
           }}
         />
       </head>

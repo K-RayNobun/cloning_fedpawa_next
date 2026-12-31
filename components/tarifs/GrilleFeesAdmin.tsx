@@ -3,11 +3,13 @@
 /**
  * FEDPAWA — Tableaux des frais administratifs (affichage piloté par l'admin).
  *
- * Ces tableaux reprennent la grille tarifaire officielle. Ils sont masqués
- * par défaut : l'administrateur les active ou les désactive à tout moment
- * depuis le dashboard admin → Statistiques & Paramètres (toggle
+ * Ces tableaux reprennent la grille tarifaire officielle. Ils sont AFFICHÉS
+ * PAR DÉFAUT (mandat client) : l'administrateur peut les masquer à tout
+ * moment depuis le dashboard admin → Statistiques & Paramètres (toggle
  * « Afficher les tableaux des frais administratifs »), persisté côté API
- * (GET /api/v1/public/settings → show_fees_tables).
+ * (GET /api/v1/settings → show_fees_tables). Le réglage n'est suivi que
+ * s'il est explicitement à false (ou si l'API répond false) ; API
+ * indisponible / réglage absent → tableaux affichés.
  */
 
 import { useEffect, useState } from "react";
@@ -22,28 +24,26 @@ interface PublicSettings {
 }
 
 export default function GrilleFeesAdmin({ service }: { service: GrilleService }) {
-  const [visible, setVisible] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+  // Défaut : AFFICHÉ (mandat client). On ne masque que sur un false
+  // explicite renvoyé par l'API — jamais sur une absence de réponse.
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
     apiFetch<PublicSettings>("/api/v1/settings")
       .then((s) => {
         if (cancelled) return;
-        setVisible(Boolean(s?.show_fees_tables));
+        setVisible(s?.show_fees_tables !== false);
       })
       .catch(() => {
-        /* API indisponible ou paramètre absent : tableaux masqués */
-      })
-      .finally(() => {
-        if (!cancelled) setLoaded(true);
+        /* API indisponible : tableaux maintenus (défaut = affichés) */
       });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  if (!loaded || !visible) return null;
+  if (!visible) return null;
 
   const grille = GRILLE_OFFICIELLE[service];
 

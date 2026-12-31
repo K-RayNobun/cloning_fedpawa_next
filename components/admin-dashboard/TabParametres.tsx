@@ -172,7 +172,7 @@ export default function TabParametres() {
               <SettingToggle
                 title="Afficher les tableaux des frais administratifs"
                 descriptionOn="Activé : la grille tarifaire officielle (frais administratifs, timbres, barème IGS, taxes OAPI, honoraires) est affichée sur les pages services — création d'entreprise, fiscalité, OAPI et rédaction de contrats."
-                descriptionOff="Désactivé (défaut) : les tableaux de frais administratifs sont masqués — le client découvre ces frais uniquement lors de la facturation."
+                descriptionOff="Désactivé : les tableaux de frais administratifs sont masqués — le client découvre ces frais uniquement lors de la facturation. (Défaut : activé — les tableaux sont affichés tant que ce réglage n'a pas été désactivé.)"
                 enabled={showFeesTables}
                 saving={saving}
                 onToggle={(next) => save({ show_fees_tables: next })}

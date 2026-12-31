@@ -4,9 +4,9 @@
 // 03-file-conventions/01-metadata/manifest.md — fichier spécial
 // app/manifest.ts rendu sur /manifest.webmanifest et lié
 // automatiquement dans <head> par Next.
-// Couleurs : thème navy de globals.css — --color-primary #15294D
-// (utilisé aussi par viewport.themeColor dans les layouts FR/EN),
-// fond --color-surface-darker #05080F (écran de démarrage).
+// Couleurs : thème clair par défaut (mandat client) — navbar bleu nuit
+// #15294D (viewport.themeColor des layouts FR/EN), splash clair
+// #FAF9F6 (= --color-bg-alt du thème clair, écran de démarrage).
 // Icônes générées par ImageMagick depuis
 // public/assets/images/logo.jpg ; maskable = padding 10 %
 // safe-zone sur fond #15294D (manifeste maskable exigé pour
@@ -27,7 +27,7 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "portrait-primary",
     lang: "fr",
     dir: "auto",
-    background_color: "#05080F",
+    background_color: "#FAF9F6",
     theme_color: "#15294D",
     categories: ["business", "productivity", "finance"],
     icons: [
