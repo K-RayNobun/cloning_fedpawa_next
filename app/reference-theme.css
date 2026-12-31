@@ -742,8 +742,8 @@ textarea.form-control { min-height: 120px; resize: vertical; }
 .ba-side { position: absolute; inset: 0; padding: 40px 44px; display: flex; flex-direction: column; gap: 14px; }
 /* Vague 3 : panneaux OPAQUES (plus de transparence qui laissait voir le
    mode avant à travers le mode après), couleurs plus assumées + verre. */
-.ba-side-sans { background: linear-gradient(140deg, #2A1B3D 0%, #171126 55%, #0E0A18 100%); box-shadow: inset 0 0 0 1px rgba(148, 130, 234, 0.22); }
-.ba-side-avec { background: linear-gradient(140deg, #1D3461 0%, #13234A 48%, #0C1830 100%); box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.32); }
+.ba-side-sans { background: linear-gradient(140deg, #3A1D26 0%, #2A141C 55%, #1F0D14 100%); box-shadow: inset 0 0 0 1px rgba(240, 145, 127, 0.26); }
+.ba-side-avec { background: linear-gradient(140deg, #14321F 0%, #0E2417 48%, #091A11 100%); box-shadow: inset 0 0 0 1px rgba(110, 231, 168, 0.28); }
 .ba-side-avec { clip-path: inset(0 0 0 50%); }
 .ba-tag { position: absolute; top: 18px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; padding: 6px 14px; border-radius: 999px; }
 .ba-side-sans .ba-tag { left: 18px; background: rgba(224, 101, 85, 0.16); border: 1px solid rgba(224,101,85,0.4); color: #F0917F; }
@@ -753,7 +753,7 @@ textarea.form-control { min-height: 120px; resize: vertical; }
 .ba-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 0.9rem; color: var(--color-text-muted); }
 .ba-list li svg { flex-shrink: 0; margin-top: 4px; }
 .ba-side-sans .ba-list svg { color: #F0917F; }
-.ba-side-avec .ba-list svg { color: var(--color-gold); }
+.ba-side-avec .ba-list svg { color: #6EE7A8; }
 .ba-handle { position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; background: linear-gradient(180deg, #F0C75E, #B8952B); z-index: 5; box-shadow: 0 0 14px rgba(212,175,55,0.6); }
 .ba-handle::after { content: "⟷"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; display: grid; place-items: center; background: linear-gradient(135deg, #E3BE4C, #B8952B); color: var(--color-on-primary); border-radius: 50%; font-size: 1.1rem; font-weight: 700; box-shadow: 0 6px 20px rgba(2,6,16,0.55); }
 .ba-hint { text-align: center; margin-top: 16px; font-size: 0.82rem; color: var(--color-text-light); font-style: italic; }
@@ -1185,8 +1185,11 @@ html[data-mode="light"] .proof-stat {
 html[data-mode="light"] .case-results { background: linear-gradient(150deg, rgba(212, 175, 55, 0.10), rgba(255, 255, 255, 0.6)); }
 html[data-mode="light"] .calc-summary { background: rgba(21, 41, 77, 0.05); border-color: var(--color-border); }
 html[data-mode="light"] .faq-form-card { background: linear-gradient(150deg, rgba(212, 175, 55, 0.08), rgba(255, 255, 255, 0.75)); }
-html[data-mode="light"] .ba-side-sans { background: linear-gradient(140deg, #F3F1EC, #FAF9F6 70%); }
-html[data-mode="light"] .ba-side-avec { background: linear-gradient(140deg, rgba(212, 175, 55, 0.18), #FFFFFF 65%); }
+/* Avant/après : papiers teintés OPAQUES (rouge / vert) — aucune couche alpha,
+   sinon le texte du côté dessous transparaît au milieu du slider. */
+html[data-mode="light"] .ba-side-sans { background: linear-gradient(140deg, #F9E8E5, #F1D8D3 70%); box-shadow: inset 0 0 0 1px rgba(192, 57, 43, 0.22); }
+html[data-mode="light"] .ba-side-avec { background: linear-gradient(140deg, #E4F3EA, #CDEBDB 70%); box-shadow: inset 0 0 0 1px rgba(30, 125, 79, 0.25); }
+html[data-mode="light"] .ba-side-avec .ba-list svg { color: #1E7D4F; }
 
 /* --- Tiroir contact : passe en clair (son contenu utilise les
        tokens, sinon texte sombre sur fond navy). --- */
