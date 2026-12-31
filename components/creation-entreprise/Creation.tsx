@@ -237,7 +237,12 @@ export default function Creation({ locale = "fr" }: CreationProps) {
 
           <div
             className="pricing-grid"
-            style={{ gridTemplateColumns: "1fr", maxWidth: 600, margin: "0 auto" }}
+            style={{
+              gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+              maxWidth: 900,
+              margin: "0 auto",
+              alignItems: "stretch",
+            }}
           >
             <div className="pricing-card popular">
               <div className="popular-badge">{t.pricingBadge}</div>
@@ -260,6 +265,26 @@ export default function Creation({ locale = "fr" }: CreationProps) {
               >
                 {t.pricingCta}
               </Link>
+            </div>
+            <div className="pricing-card">
+              <div className="card-header">
+                <h3>{t.pricingPack2Title}</h3>
+                <div className="price">{t.pricingPack2Price}</div>
+              </div>
+              <ul className="features-list">
+                <li>{t.pricingPack2Feature1}</li>
+                <li>{t.pricingPack2Feature2}</li>
+                <li>{t.pricingPack2Feature3}</li>
+              </ul>
+              <p style={{ fontSize: "0.9rem", color: "var(--color-text-muted)", marginTop: 10 }}>
+                {t.pricingPack2Note}
+              </p>
+              <a
+                className="btn btn-outline btn-block"
+                href={routes.contact}
+              >
+                {t.pricingPack2Cta}
+              </a>
             </div>
           </div>
           <div

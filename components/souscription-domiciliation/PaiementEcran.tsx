@@ -640,7 +640,7 @@ export default function PaiementEcran({
                       inputMode="tel"
                       autoComplete="tel-national"
                       pattern={CAMEROON_PHONE_PATTERN}
-                      title="Format attendu : +237 6 XX XX XX XX (ex : +237 6 72 03 98 43)"
+                      title="Format attendu : +237 6 XX XX XX XX (ex : +237 6 99 00 11 22)"
                       className="paiement-form-control"
                       placeholder="+237 6 XX XX XX XX"
                       value={phone}

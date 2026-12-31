@@ -109,6 +109,17 @@ export const creationFr: PageDict = {
   pricingFeature3: "Suivi du circuit notarial, Greffe, CFCE & DGI",
   pricingFeature4: "Livraison du Kit Corporate complet (RCCM, NIU, Statuts)",
   pricingCta: "Je crée mon entreprise",
+  pricingPack2Title: "Opérations sur Devis Personnalisé",
+  pricingPack2Price: "Sur Devis Personnalisé",
+  pricingPack2Feature1:
+    "SARL pluripersonnelle dont le capital social est strictement supérieur à 1 000 000 FCFA (acte notarié obligatoire — passage direct chez le notaire)",
+  pricingPack2Feature2:
+    "SA, SAS ou création volontaire chez le notaire (acte notarié obligatoire ou sur choix du client)",
+  pricingPack2Feature3:
+    "Restructuration et transformations : changement de forme, changement de capital, fusion, scission",
+  pricingPack2Note:
+    "Conformément à la grille tarifaire officielle : honoraires selon barème notarial et enregistrement — tarification sur devis personnalisé.",
+  pricingPack2Cta: "Demander un devis",
   pricingNote:
     "<strong>Tarification :</strong> Les tarifs affichés couvrent exclusivement les frais de service FEDPAWA. Les frais administratifs (notaire, enregistrement, taxes et débours officiels) ne sont pas inclus et sont facturés au coût réel.",
 };
@@ -218,6 +229,17 @@ export const creationEn: PageDict = {
   pricingFeature4:
     "Livraison du Kit Corporate complet (RCCM, NIU, Statuts)",
   pricingCta: "Create my company",
+  pricingPack2Title: "Custom-Quote Operations",
+  pricingPack2Price: "Custom Quote",
+  pricingPack2Feature1:
+    "Multi-member SARL (limited liability company) with share capital strictly above FCFA 1,000,000 (mandatory notarised deed — direct handling by the notary)",
+  pricingPack2Feature2:
+    "SA, SAS or voluntary formation before the notary (notarised deed mandatory or at the client's choice)",
+  pricingPack2Feature3:
+    "Restructuring and transformations: change of legal form, change of capital, merger, demerger",
+  pricingPack2Note:
+    "In accordance with the official pricing grid: fees per the notarial scale and registration — custom quotation pricing.",
+  pricingPack2Cta: "Request a quote",
   pricingNote:
     "<strong>Pricing:</strong> The rates displayed cover FEDPAWA service fees exclusively. Administrative costs (notary, registration, taxes and official disbursements) are not included and are charged at actual cost.",
 };

@@ -281,9 +281,6 @@ export default function Fiscalite({ locale = "fr" }: FiscaliteProps) {
               >
                 {t.plan4Cta}
               </Link>
-              <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginTop: 16 }}>
-                <em>{t.plan2Nb}</em>
-              </p>
             </div>
           </div>
           <div

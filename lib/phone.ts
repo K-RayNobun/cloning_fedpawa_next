@@ -5,7 +5,7 @@
 // PaiementDynamiqueClient) saisissent un numéro Mobile Money camerounais.
 // Campay attend le format international +2376XXXXXXXX ; côté interface, on
 // accepte volontairement les variantes courantes saisies par les clients :
-//   +237 6 72 03 98 43 · 0672039843 · 672039843 · 00237672039843 · 237672039843
+//   +237 6 99 00 11 22 · 0699001122 · 699001122 · 00237699001122 · 237699001122
 // (espaces, tirets et points tolérés). La validation et l'envoi sont centralisés
 // ici ; l'API normalise aussi (CampayService::normalizePhone) — défense en
 // profondeur, le frontend reste la première barrière.
@@ -14,15 +14,17 @@
 /** Pattern HTML (attribut pattern) — indicatif facultatif, 9 chiffres commençant par 6. */
 export const CAMEROON_PHONE_PATTERN = "^(\\+237|237|00237|0)?6[0-9]{8}$";
 
-/** Texte d'aide affiché sous le champ de saisie (label frontend). */
+/** Texte d'aide affiché sous le champ de saisie (label frontend).
+ * Numéro d'exemple STRICTEMENT fictif (6 99 00 11 22) — ne jamais afficher
+ * un numéro réel du cabinet dans l'interface. */
 export const PHONE_FORMAT_HINT =
-  "Format attendu : +237 6 XX XX XX XX (ex : +237 6 72 03 98 43). " +
-  "Accepte aussi : 0672039843, 672039843, +237 6 72 03 98 43, 00237672039843, etc.";
+  "Format attendu : +237 6 XX XX XX XX (ex : +237 6 99 00 11 22). " +
+  "Accepte aussi : 0699001122, 699001122, +237 6 99 00 11 22, 00237699001122, etc.";
 
 /** Message d'erreur quand le numéro ne correspond à aucun format accepté. */
 export const PHONE_INVALID_MESSAGE =
-  "Numéro invalide. Format attendu : +237 6 XX XX XX XX (ex : +237 6 72 03 98 43). " +
-  "Accepte aussi : 0672039843, 672039843, 00237672039843, etc.";
+  "Numéro invalide. Format attendu : +237 6 XX XX XX XX (ex : +237 6 99 00 11 22). " +
+  "Accepte aussi : 0699001122, 699001122, 00237699001122, etc.";
 
 /**
  * Numéro camerounais Mobile Money valide ?
@@ -37,8 +39,8 @@ export function isValidCameroonPhone(value: string): boolean {
 
 /**
  * Normalise vers le format attendu par Campay : +2376XXXXXXXX.
- * « 672039843 » → « +237672039843 », « 0672039843 » → « +237672039843 »,
- * « 00237672039843 » → « +237672039843 », « +237 6 72 03 98 43 » → inchangé
+ * « 699001122 » → « +237699001122 », « 0699001122 » → « +237699001122 »,
+ * « 00237699001122 » → « +237699001122 », « +237 6 99 00 11 22 » → inchangé
  * (espaces retirés).
  */
 export function normalizeCameroonPhone(value: string): string {

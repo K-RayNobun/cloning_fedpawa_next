@@ -117,8 +117,6 @@ export const fiscaliteFr: PageDict = {
   plan4Note:
     "Chiffre d'affaires annuel à partir de 50 000 000 FCFA (IS / TVA / Patente) — tarification sur devis personnalisé.",
   plan4Cta: "Demander un devis",
-  plan2Nb:
-    "NB : Nos forfaits mensuels incluent la veille réglementaire et juridique permanente. L'établissement de la Déclaration Statistique et Fiscale (DSF) annuelle fait l'objet d'un forfait d'arrêté des comptes distinct selon la taille de la structure.",
   pricingNote:
     "<strong>Tarification :</strong> Les tarifs affichés couvrent exclusivement les frais de service FEDPAWA. Les frais administratifs (notaire, enregistrement, taxes et débours officiels) ne sont pas inclus et sont facturés au coût réel.<br /><br /><strong>Note sur la veille et la liasse fiscale :</strong> Nos forfaits mensuels incluent la veille réglementaire et juridique permanente. L'établissement de la Déclaration Statistique et Fiscale (DSF) annuelle fait l'objet d'un forfait d'arrêté des comptes distinct selon la taille de la structure.",
 };
@@ -236,8 +234,6 @@ export const fiscaliteEn: PageDict = {
   plan4Note:
     "Annual turnover from 50,000,000 FCFA (IS / VAT / business licence) — custom quote pricing.",
   plan4Cta: "Request a quote",
-  plan2Nb:
-    "NB: Our monthly plans include permanent regulatory and legal monitoring. The preparation of the annual Statistical and Tax Declaration (DSF) is billed as a separate year-end closing package depending on the size of the company.",
   pricingNote:
     "<strong>Pricing:</strong> The rates displayed cover FEDPAWA service fees exclusively. Administrative costs (notary, registration, taxes and official disbursements) are not included and are charged at actual cost.<br /><br /><strong>Note on monitoring and the tax return:</strong> Our monthly plans include permanent regulatory and legal monitoring. The preparation of the annual Statistical and Tax Declaration (DSF) is billed as a separate year-end closing package depending on the size of the company.",
 };
