@@ -84,15 +84,6 @@
           "hint": "Numéro d'Identification Unique"
         },
         {
-          "name": "noImmat",
-          "label": "Je n'ai pas encore de RCCM / NIU",
-          "type": "checkbox",
-          "placeholder": "",
-          "required": false,
-          "errorRequired": "",
-          "hint": "Cochez si votre entreprise n'est pas encore immatriculée"
-        },
-        {
           "name": "secteur",
           "label": "Secteur d'activité principal",
           "type": "select",
