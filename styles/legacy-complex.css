@@ -2656,7 +2656,9 @@ pre, code, .lien-pdf, .url-longue { overflow-wrap: anywhere; word-break: break-w
   transition: var(--transition-fast);
 }
 .nav-mega-item:hover {
-  background: var(--color-primary-soft);
+  /* Teinte dorée translucide — valable sur le fond navy dans les deux modes
+     (--color-primary-soft passe au blanc cassé en mode clair). */
+  background: rgba(212, 175, 55, 0.10);
   border-color: rgba(212, 175, 55, 0.35);
 }
 .nav-mega-item-icon {
@@ -2667,21 +2669,25 @@ pre, code, .lien-pdf, .url-longue { overflow-wrap: anywhere; word-break: break-w
   height: 42px;
   flex-shrink: 0;
   border-radius: 10px;
-  background: var(--color-primary-soft);
+  background: rgba(212, 175, 55, 0.12);
   border: 1px solid rgba(212, 175, 55, 0.22);
   color: var(--color-gold, #D4AF37);
 }
 .nav-mega-item strong {
   display: block;
   font-size: 0.9rem;
-  color: var(--color-heading);
+  /* Couleur CLAIRE forcée : le panneau reste bleu nuit (#060C19) dans les
+     deux modes, mais --color-heading devient presque noir en mode clair —
+     les titres de secteurs étaient illisibles sur le fond navy. */
+  color: #F2EFE6;
   font-weight: 700;
   line-height: 1.3;
 }
 .nav-mega-item small {
   display: block;
   font-size: 0.76rem;
-  color: var(--color-text-muted);
+  /* Gris-bleu clair forcé : lisible sur le fond navy permanent du panneau. */
+  color: #A9B7CE;
   line-height: 1.45;
   margin-top: 4px;
 }
@@ -2690,7 +2696,7 @@ pre, code, .lien-pdf, .url-longue { overflow-wrap: anywhere; word-break: break-w
   margin-top: 22px;
   font-size: 0.8rem;
   font-weight: 700;
-  color: var(--color-text-muted);
+  color: #A9B7CE;
   text-decoration: none;
   padding: 6px 10px;
 }
