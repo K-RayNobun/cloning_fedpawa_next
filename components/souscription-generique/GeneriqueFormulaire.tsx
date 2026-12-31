@@ -110,6 +110,27 @@ type PeriodiciteSpec = {
   months: number;
 };
 
+/** Attribution automatique régime/gamme/pack depuis le chiffre d'affaires
+ *  (mandat 2026-12-31, fiscalité) : le CA saisi à l'étape 1 détermine le
+ *  régime fiscal ET le forfait ; changement réservé au support. */
+type CaAutoAssignRule = {
+  /** Bornes CA en FCFA — min inclusif, max exclusif (null = ouvert). */
+  min?: number;
+  max?: number;
+  gamme: string;
+  pack: string;
+  regime: string;
+  classe: string;
+  forfait: string;
+  prixMoisFCFA: number;
+};
+
+type CaAutoAssignSpec = {
+  caField: string;
+  regimeField: string;
+  rules: CaAutoAssignRule[];
+};
+
 type InvoiceDetailSpec = {
   label: string;
   serviceLine: string;
@@ -178,6 +199,8 @@ export type FormSpec = {
   urlPackParam?: boolean;
   lockScroll?: boolean;
   successWithClient?: boolean;
+  /** CA → régime + forfait automatiques (fiscalité). */
+  caAutoAssign?: CaAutoAssignSpec;
 };
 
 type StepSpec = {
@@ -544,6 +567,54 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
   const set = (key: string, value: any) => {
     hasUserEdited.current = true;
     setForm((f) => ({ ...f, [key]: value }));
+  };
+
+  // ---------- CA → régime + forfait automatiques (fiscalité) ----------
+  // Mandat 2026-12-31 : le chiffre d'affaires saisi à l'étape 1 attribue
+  // automatiquement le régime fiscal, la gamme et le pack. L'utilisateur ne
+  // peut pas les changer lui-même (une information claire s'affiche s'il
+  // essaie) ; pour changer de régime ou de CA, il doit contacter FEDPAWA.
+  const caAssign = spec.caAutoAssign;
+  const [caRule, setCaRule] = useState<CaAutoAssignRule | null>(null);
+  const [caLockNotice, setCaLockNotice] = useState<null | "regime" | "gamme" | "pack">(null);
+  useEffect(() => {
+    if (!caAssign) return;
+    const raw = form[caAssign.caField];
+    if (raw === "" || raw == null) {
+      setCaRule(null);
+      setCaLockNotice(null);
+      return;
+    }
+    const ca = Number(String(raw).replace(/[^\d]/g, ""));
+    if (!Number.isFinite(ca) || ca <= 0) return;
+    const rule = (caAssign.rules || []).find(
+      (r) => (r.min == null || ca >= r.min) && (r.max == null || ca < r.max),
+    );
+    if (!rule) return;
+    setCaRule(rule);
+    setCaLockNotice(null);
+    // Régime + gamme + pack posés en une seule opération d'état.
+    setForm((prev) => ({
+      ...prev,
+      [caAssign.regimeField]: rule.regime,
+      gamme: rule.gamme,
+      pack: rule.pack,
+    }));
+  }, [caAssign, form[caAssign?.caField ?? ""]]);
+
+  /** Garde-fou : toute tentative de changer régime/gamme/pack contredit
+   *  l'attribution automatique → information claire + valeur conservée. */
+  const caGuard = (kind: "regime" | "gamme" | "pack", target: string): boolean => {
+    if (!caAssign || !caRule) return false;
+    const ok =
+      kind === "regime" ? target === caRule.regime
+      : kind === "gamme" ? target === caRule.gamme
+      : target === caRule.pack;
+    if (!ok) {
+      setCaLockNotice(kind);
+      return true; // bloqué
+    }
+    return false;
   };
 
   // ---------- Facture : numéro et date ----------
@@ -957,6 +1028,9 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
 
   // ---------- Sélecteur gamme (cartes cliquables) ----------
   const handleGammeChange = (id: string) => {
+    // CA → gamme automatique : tentative de changer de gamme → information,
+    // la gamme attribuée selon le chiffre d'affaires est conservée.
+    if (caGuard("gamme", id)) return;
     const gamme = spec.gammes?.find((g) => g.id === id);
     const packId = gamme?.packs?.[0]?.id ?? "";
     // Définir gamme et pack en une seule opération d'état pour éviter
@@ -1638,7 +1712,16 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                                   className={`form-control ${fieldErrors[field.name] ? "error" : ""}`}
                                   required={fieldRequired}
                                   value={form[field.name] || ""}
-                                  onChange={(e) => set(field.name, e.target.value)}
+                                  onChange={(e) => {
+                                    // CA → régime automatique : la tentative de
+                                    // changer le régime déclenche l'information
+                                    // (le régime et le forfait correspondent au
+                                    // chiffre d'affaires), la valeur est conservée.
+                                    if (caAssign && field.name === caAssign.regimeField && e.target.value) {
+                                      if (caGuard("regime", e.target.value)) return;
+                                    }
+                                    set(field.name, e.target.value);
+                                  }}
                                 >
                                   <option value="">{field.placeholder || "Sélectionner"}</option>
                                   {field.options?.map((opt) => (
@@ -1698,6 +1781,39 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                               )}
                               {fieldErrors[field.name] && (
                                 <span className="error-text">{fieldErrors[field.name][0]}</span>
+                              )}
+                              {/* CA → régime/forfait automatiques : encadré de
+                                  confirmation sous le champ régime. */}
+                              {caAssign && field.name === caAssign.regimeField && (
+                                <div className="ca-assign-box" role="status">
+                                  {caRule ? (
+                                    <>
+                                      <strong>
+                                        D'après votre chiffre d'affaires ({Number(String(form[caAssign.caField]).replace(/[^\d]/g, "")).toLocaleString("fr-FR")} FCFA) :
+                                      </strong>{" "}
+                                      {caRule.regime} — {caRule.forfait} ({caRule.classe})
+                                      {caRule.prixMoisFCFA > 0
+                                        ? ` — ${caRule.prixMoisFCFA.toLocaleString("fr-FR")} FCFA / mois`
+                                        : " — sur devis personnalisé"}.
+                                      <span className="ca-assign-note">
+                                        Le régime et le forfait correspondent à votre chiffre d'affaires. Pour en changer,{" "}
+                                        <a href="/contact">contactez-nous</a>.
+                                      </span>
+                                    </>
+                                  ) : (
+                                    <span className="ca-assign-note">
+                                      Saisissez votre chiffre d'affaires : le régime fiscal et le forfait seront attribués automatiquement.
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+                              {caLockNotice && caAssign && field.name === caAssign.regimeField && (
+                                <div className="ca-lock-notice" role="alert">
+                                  <strong>Régime et forfait liés à votre chiffre d'affaires.</strong>{" "}
+                                  Le régime ({caRule?.regime}) et le forfait ({caRule?.forfait}) correspondent à votre chiffre
+                                  d'affaires saisi. Pour changer de régime, de forfait ou de chiffre d'affaires,{" "}
+                                  <a href="/contact">contactez-nous</a>.
+                                </div>
                               )}
                             </div>
                           );
@@ -1779,6 +1895,25 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                         {/* #7 Sélecteur gamme (cartes cliquables) — uniquement sur l'étape qui a des champs gamme/pack */}
                         {spec.gammes && spec.gammes.length > 0 && stepDef.fields?.some((f) => f.name === "gamme" || f.name === "pack") && (
                           <>
+                            {/* CA → gamme/pack automatiques : rappel du verrouillage
+                                par le chiffre d'affaires au-dessus des cartes. */}
+                            {caAssign && caRule && (
+                              <div className="ca-assign-box ca-assign-box-gamme" role="status">
+                                <strong>Gamme et forfait attribués d'après votre chiffre d'affaires.</strong>{" "}
+                                Votre chiffre d'affaires correspond à : {caRule.regime} — {caRule.forfait} ({caRule.classe})
+                                {caRule.prixMoisFCFA > 0
+                                  ? ` — ${caRule.prixMoisFCFA.toLocaleString("fr-FR")} FCFA / mois`
+                                  : " — sur devis personnalisé"}
+                                . Pour changer de gamme, de forfait ou de chiffre d'affaires, <a href="/contact">contactez-nous</a>.
+                              </div>
+                            )}
+                            {caLockNotice && caAssign && (caLockNotice === "gamme" || caLockNotice === "pack") && (
+                              <div className="ca-lock-notice" role="alert">
+                                <strong>Gamme et forfait liés à votre chiffre d'affaires.</strong>{" "}
+                                La gamme et le forfait ({caRule?.forfait}) correspondent à votre chiffre d'affaires saisi à
+                                l'étape 1. Pour changer de régime, de forfait ou de chiffre d'affaires, <a href="/contact">contactez-nous</a>.
+                              </div>
+                            )}
                             <div className="form-group">
                               <label>Gamme <em className="req">*</em></label>
                               <div className="gamme-grid">
@@ -1819,7 +1954,12 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                                 className="form-control"
                                 required
                                 value={form.pack || ""}
-                                onChange={(e) => set("pack", e.target.value)}
+                                onChange={(e) => {
+                                  // CA → pack automatique : tentative de changer
+                                  // de forfait → information, pack conservé.
+                                  if (e.target.value && caGuard("pack", e.target.value)) return;
+                                  set("pack", e.target.value);
+                                }}
                               >
                                 <option value="" disabled>Sélectionner le pack</option>
                                 {(spec.gammes?.find((g) => g.id === form.gamme)?.packs || [])

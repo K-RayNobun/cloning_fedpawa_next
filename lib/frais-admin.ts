@@ -167,9 +167,13 @@ function evalueCreation(form: Record<string, any>): ResultatFraisAdmin {
 /* ------------------------------------------------------------------ */
 function evalueFiscalite(form: Record<string, any>): ResultatFraisAdmin {
   const regime = String(form.regimeFiscal ?? form.gamme ?? "").toLowerCase();
+  const packChoisi = String(form.pack ?? "").trim();
   const ca = nombre(form.caEstime);
 
-  const estReel = regime.includes("réel") || regime.includes("reel");
+  // Régime du Réel : signalé par le régime fiscal, par la gamme choisie ou
+  // par le pack (auto-attribué depuis le CA — mandat 2026-12-31).
+  const estReel =
+    regime.includes("réel") || regime.includes("reel") || packChoisi === "fiscalite-reel";
   if (estReel || (ca != null && ca >= 50_000_000)) {
     const criteres: string[] = [];
     if (estReel) criteres.push("Régime du Réel (IS / TVA / Patente)");
@@ -214,9 +218,11 @@ function evalueFiscalite(form: Record<string, any>): ResultatFraisAdmin {
     ],
     honoraireFCFA: classe.honorairesMoisFCFA,
     honoraireLibelle: `Honoraires FEDPAWA / mois — ${classe.classe}`,
-    packCode: classe.honorairesMoisFCFA === 50000
+    // Pack d'après les bornes de la classe (plus robuste que la comparaison
+    // de prix : les bornes sont la définition, les prix une conséquence).
+    packCode: classe.caMin === 10_000_000
       ? "fiscalite-cls8-9"
-      : classe.honorairesMoisFCFA === 75000
+      : classe.caMin === 30_000_000
         ? "fiscalite-cls10"
         : TARIF_FISCALITE.simplifie.packCode,
   };

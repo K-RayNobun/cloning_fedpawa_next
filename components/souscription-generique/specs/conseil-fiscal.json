@@ -13,13 +13,13 @@
     {
       "id": 1,
       "title": "Situation de l'entreprise",
-      "description": "Définissez le régime fiscal et l'activité de votre entreprise.",
+      "description": "Indiquez votre chiffre d'affaires : le régime fiscal et le forfait sont attribués automatiquement.",
       "fields": [
         {
           "name": "regimeFiscal",
-          "label": "Régime fiscal",
+          "label": "Régime fiscal (attribué automatiquement)",
           "type": "select",
-          "placeholder": "Sélectionner le régime fiscal",
+          "placeholder": "Saisissez d'abord votre chiffre d'affaires",
           "required": true,
           "errorRequired": "Le régime fiscal est requis",
           "options": [
@@ -34,7 +34,7 @@
           "placeholder": "Exemple : 15 000 000",
           "required": true,
           "errorRequired": "Le chiffre d'affaires estimé est requis",
-          "helpText": "Barème IGS (art. C40 LPF) : le tarif IGS annuel officiel et les honoraires FEDPAWA dépendent de votre classe de chiffre d'affaires (10 classes). À partir de 50 000 000 FCFA : Régime du Réel — devis personnalisé."
+          "helpText": "Barème IGS (art. C40 LPF) : votre chiffre d'affaires détermine automatiquement votre régime fiscal et votre forfait (10 classes). À partir de 50 000 000 FCFA : Régime du Réel — devis personnalisé. Pour changer de chiffre d'affaires après saisie, contactez-nous."
         },
         {
           "name": "secteur",
@@ -521,5 +521,15 @@
       "months": 12
     }
   ],
-  "packCode": "fiscalite-simplifie"
+  "packCode": "fiscalite-simplifie",
+  "caAutoAssign": {
+    "caField": "caEstime",
+    "regimeField": "regimeFiscal",
+    "rules": [
+      { "max": 10000000, "gamme": "simplifie", "pack": "fiscalite-simplifie", "regime": "Régime Simplifié", "classe": "IGS Classes 1 à 7", "forfait": "Forfait Starter", "prixMoisFCFA": 35000 },
+      { "min": 10000000, "max": 30000000, "gamme": "simplifie", "pack": "fiscalite-cls8-9", "regime": "Régime Simplifié", "classe": "IGS Classes 8 et 9", "forfait": "Forfait Pro", "prixMoisFCFA": 50000 },
+      { "min": 30000000, "max": 50000000, "gamme": "simplifie", "pack": "fiscalite-cls10", "regime": "Régime Simplifié", "classe": "IGS Classe 10", "forfait": "Forfait Premium", "prixMoisFCFA": 75000 },
+      { "min": 50000000, "gamme": "reel", "pack": "fiscalite-reel", "regime": "Régime du Réel / Corporate", "classe": "Régime du Réel", "forfait": "Sur devis personnalisé", "prixMoisFCFA": 0 }
+    ]
+  }
 }

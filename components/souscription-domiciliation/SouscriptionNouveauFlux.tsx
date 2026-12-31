@@ -25,6 +25,7 @@ import { resolveFormError, ErrorContext } from "@/lib/form-errors";
 import { emailNonVerifieMessage, isEmailNonVerifieError } from "@/lib/verification";
 import { useEmailVerification } from "@/components/verification/EmailVerificationProvider";
 import { routesFor } from "@/lib/routes";
+import { FORFAITS_CONTRATS, TARIF_CREATION, TARIF_FISCALITE, TARIFS_OAPI_TYPES } from "@/lib/tarifs";
 import { type Locale, getPageDictionary } from "@/lib/i18n";
 import {
   PACKS,
@@ -292,7 +293,27 @@ export default function SouscriptionNouveauFlux({
   // On retombe sur le prix du dossier côté serveur (GET /souscription/{id}),
   // qui fait autorité sur le montant réellement à payer.
   const total = currentPack ? currentPack.price * months : (prix || 0);
-  const packLabel = currentPack ? currentPack.label : form.pack;
+  // Mandat 2026-12-31 : libellé lisible des packs hors domiciliation —
+  // le tunnel affichait le code brut (« fiscalite-simplifie ») car PACKS
+  // (plans.ts) ne couvre que la domiciliation.
+  const packLabel = useMemo(() => {
+    if (currentPack) return currentPack.label;
+    if (form.pack.startsWith("fiscalite-")) {
+      const f = [
+        TARIF_FISCALITE.simplifie, TARIF_FISCALITE.cls89,
+        TARIF_FISCALITE.cls10, TARIF_FISCALITE.reel,
+      ].find((x) => x.packCode === form.pack);
+      if (f) return `Fiscalité — ${f.label}`;
+    }
+    if (form.pack === TARIF_CREATION.packCode) return "Création d'entreprise (forfait)";
+    if (form.pack === "creation-devis") return "Création d'entreprise (sur devis)";
+    const c = FORFAITS_CONTRATS.find((f) => f.packCode === form.pack);
+    if (c) return `Contrats — ${c.acte}`;
+    if (form.pack.startsWith("contrats-audit")) return "Audit juridique de tiers (sur devis)";
+    const o = TARIFS_OAPI_TYPES.find((tt) => tt.packCode === form.pack);
+    if (o) return `OAPI — ${o.typeActif}`;
+    return form.pack;
+  }, [currentPack, form.pack]);
   const periodLabel = PERIODICITES[form.periodicite]
     ? (t as unknown as Record<string, string>)[PERIODICITES[form.periodicite].key]
     : t.perMonth;

@@ -1132,6 +1132,40 @@ html[data-theme="navy"] .otp-input:focus { border-color: var(--color-gold); }
 
 .field-hint { display: block; font-size: 0.8rem; color: var(--color-text-muted); margin-top: 6px; }
 
+/* ---------- CA → régime + forfait automatiques (fiscalité) ----------
+   Encadré de confirmation sous le champ régime, et information affichée
+   quand l'utilisateur tente de changer régime/gamme/pack. */
+.ca-assign-box {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-bg-main));
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--color-text-main);
+}
+.ca-assign-box .ca-assign-note {
+  display: block;
+  margin-top: 6px;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+.ca-assign-box a { color: var(--color-primary); font-weight: 600; text-decoration: underline; }
+.ca-assign-box-gamme { margin-bottom: 18px; }
+.ca-lock-notice {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #e74c3c;
+  background: #fdecea;
+  color: #c0392b;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+.ca-lock-notice a { color: #c0392b; font-weight: 700; text-decoration: underline; }
+
+
 .section-intro { font-size: 0.9rem; color: var(--color-text-muted); margin-bottom: 18px; }
 
 .radio-pill { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border: 1px solid var(--color-border); border-radius: 999px; cursor: pointer; font-size: 0.9rem; font-weight: 500; text-transform: none; letter-spacing: 0; transition: border-color .2s, background .2s; }
