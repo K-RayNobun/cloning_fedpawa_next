@@ -65,6 +65,67 @@ export interface TutorielServiceDoc {
 
 const img = (name: string) => `/assets/tutoriels/${name}.jpg`;
 
+/* Positions mesurées des éléments clés de chaque capture de paiement
+   (scripts/capture_paiement_services.py → annotations_paiement.json,
+   viewport 1280×1600). Format : [x%, y%] du centre de l'élément — les
+   badges numérotés de CaptureAnnotee sont posés à ces coordonnées.
+   Par service : la facture et les écrans diffèrent (hauteur de facture,
+   position du bouton « Procéder au paiement »). */
+const POS_PAIEMENT: Record<string, Array<[number, number]>> = {
+  "paiement-facture--creation-entreprise": [[50.0, 64.7], [50.0, 94.5]],
+  "paiement-facture--domiciliation": [[50.0, 63.2], [50.0, 87.1]],
+  "paiement-facture--contrats": [[50.0, 58.9], [50.0, 82.9]],
+  "paiement-facture--oapi": [[50.0, 64.7], [50.0, 94.5]],
+  "paiement-facture--conseil-fiscal": [[50.0, 64.6], [50.0, 94.3]],
+
+  "paiement-momo-rempli--creation-entreprise": [[50.0, 41.1], [50.0, 54.6]],
+  "paiement-momo-rempli--domiciliation": [[50.0, 45.4], [50.0, 58.9]],
+  "paiement-momo-rempli--contrats": [[50.0, 41.1], [50.0, 54.6]],
+  "paiement-momo-rempli--oapi": [[50.0, 39.5], [50.0, 53.0]],
+  "paiement-momo-rempli--conseil-fiscal": [[50.0, 41.1], [50.0, 54.6]],
+  "paiement-momo-attente--creation-entreprise": [[50.0, 47.3]],
+  "paiement-momo-attente--domiciliation": [[50.0, 51.6]],
+  "paiement-momo-attente--contrats": [[50.0, 47.3]],
+  "paiement-momo-attente--oapi": [[50.0, 47.3]],
+  "paiement-momo-attente--conseil-fiscal": [[50.0, 47.3]],
+  "paiement-momo-succes--creation-entreprise": [[50.0, 39.7]],
+  "paiement-momo-succes--domiciliation": [[50.0, 44.0]],
+  "paiement-momo-succes--contrats": [[50.0, 39.7]],
+  "paiement-momo-succes--oapi": [[50.0, 39.7]],
+  "paiement-momo-succes--conseil-fiscal": [[50.0, 39.7]],
+
+  "paiement-virement-infos--creation-entreprise": [[62.9, 34.5]],
+  "paiement-virement-infos--domiciliation": [[62.9, 38.7]],
+  "paiement-virement-infos--contrats": [[62.9, 34.5]],
+  "paiement-virement-infos--oapi": [[62.9, 32.9]],
+  "paiement-virement-infos--conseil-fiscal": [[62.9, 34.5]],
+  "paiement-virement-coordonnees--creation-entreprise": [[50.0, 48.0], [50.0, 70.0]],
+  "paiement-virement-coordonnees--domiciliation": [[50.0, 52.3], [50.0, 74.3]],
+  "paiement-virement-coordonnees--contrats": [[50.0, 48.0], [50.0, 70.0]],
+  "paiement-virement-coordonnees--oapi": [[50.0, 46.4], [50.0, 68.4]],
+  "paiement-virement-coordonnees--conseil-fiscal": [[50.0, 48.0], [50.0, 70.0]],
+  "paiement-virement-attente--creation-entreprise": [[50.0, 60.1]],
+  "paiement-virement-attente--domiciliation": [[50.0, 64.4]],
+  "paiement-virement-attente--contrats": [[50.0, 60.1]],
+  "paiement-virement-attente--oapi": [[50.0, 58.5]],
+  "paiement-virement-attente--conseil-fiscal": [[50.0, 60.1]],
+
+  "paiement-tranzak--creation-entreprise": [[50.0, 48.2]],
+  "paiement-tranzak--domiciliation": [[50.0, 52.4]],
+  "paiement-tranzak--contrats": [[50.0, 48.2]],
+  "paiement-tranzak--oapi": [[50.0, 46.6]],
+  "paiement-tranzak--conseil-fiscal": [[50.0, 48.2]],
+};
+
+/** Marqueurs d'une capture de paiement : positions mesurées si disponibles,
+ * sinon repli sur les positions historiques passées en argument. */
+function posPaiement(cle: string, defaut: Marqueur[]): Marqueur[] {
+  const pts = POS_PAIEMENT[cle];
+  if (!pts || pts.length === 0) return defaut;
+  return pts.map(([x, y], i) => ({ num: i + 1, x, y }));
+}
+
+
 /* ------------------------------------------------------------------ */
 /* Micro-tutos PAIEMENT (partagés par les 5 services)                 */
 /* ------------------------------------------------------------------ */
@@ -82,12 +143,9 @@ function microTutosPaiementFR(serviceId: string, avecSignature: boolean): MicroT
           texte:
             "Après la validation du formulaire, l'écran de paiement s'ouvre : vérifiez d'abord la facture (montant, pack, détail tarifaire honoraires / frais administratifs), puis cliquez sur « Procéder au paiement ».",
           capture: {
-            src: img("paiement-facture"),
+            src: img(`paiement-facture--${serviceId}`),
             alt: "Facture détaillée avant paiement",
-            marqueurs: [
-              { num: 1, x: 50, y: 42 },
-              { num: 2, x: 50, y: 88 },
-            ],
+            marqueurs: posPaiement(`paiement-facture--${serviceId}`, [{ num: 1, x: 50, y: 42 }, { num: 2, x: 50, y: 88 }, ]),
             legendes: [
               { num: 1, texte: "La facture détaille le montant, le pack et la répartition honoraires FEDPAWA / frais administratifs officiels." },
               { num: 2, texte: "« Procéder au paiement » ouvre le choix du mode de règlement." },
@@ -99,12 +157,9 @@ function microTutosPaiementFR(serviceId: string, avecSignature: boolean): MicroT
           texte:
             "Mobile Money est le mode par défaut. Saisissez le numéro qui servira à payer (MTN MoMo ou Orange Money — l'opérateur est détecté automatiquement), puis cliquez sur « Payer ».",
           capture: {
-            src: img("paiement-momo-rempli"),
+            src: img(`paiement-momo-rempli--${serviceId}`),
             alt: "Saisie du numéro Mobile Money",
-            marqueurs: [
-              { num: 1, x: 50, y: 45 },
-              { num: 2, x: 50, y: 78 },
-            ],
+            marqueurs: posPaiement(`paiement-momo-rempli--${serviceId}`, [{ num: 1, x: 50, y: 45 }, { num: 2, x: 50, y: 78 }, ]),
             legendes: [
               { num: 1, texte: "Le numéro Mobile Money (formats acceptés : +237 6 XX XX XX XX, 6 XX XX XX XX, 06 XX XX XX XX…). L'opérateur MTN ou Orange est détecté automatiquement." },
               { num: 2, texte: "Le bouton « Payer » envoie la demande de retrait au numéro saisi." },
@@ -116,9 +171,9 @@ function microTutosPaiementFR(serviceId: string, avecSignature: boolean): MicroT
           texte:
             "Une demande de retrait arrive sur votre téléphone : validez-la avec votre code secret. La page suit automatiquement la confirmation (vérification toutes les 3 secondes) — c'est seulement APRÈS votre validation que le paiement est confirmé.",
           capture: {
-            src: img("paiement-momo-attente"),
+            src: img(`paiement-momo-attente--${serviceId}`),
             alt: "Écran d'attente de confirmation Mobile Money",
-            marqueurs: [{ num: 1, x: 50, y: 45 }],
+            marqueurs: posPaiement(`paiement-momo-attente--${serviceId}`, [{ num: 1, x: 50, y: 45 }]),
             legendes: [
               { num: 1, texte: "Écran d'attente : « Paiement initié — en attente de confirmation ». Validez la demande sur votre téléphone ; si vous ne validez pas, le paiement reste en attente et vous pouvez revenir en arrière pour relancer." },
             ],
@@ -132,9 +187,9 @@ function microTutosPaiementFR(serviceId: string, avecSignature: boolean): MicroT
               ? ", puis l'étape de signature électronique s'ouvre pour la domiciliation."
               : ", puis votre service est activé : facture, contrat et suivi vous attendent dans votre Espace Client.") ,
           capture: {
-            src: img("paiement-momo-succes"),
+            src: img(`paiement-momo-succes--${serviceId}`),
             alt: "Écran de paiement confirmé",
-            marqueurs: [{ num: 1, x: 50, y: 50 }],
+            marqueurs: posPaiement(`paiement-momo-succes--${serviceId}`, [{ num: 1, x: 50, y: 50 }]),
             legendes: [
               { num: 1, texte: "« Paiement effectué et vérifié » : le montant réglé est rappelé et la suite s'ouvre automatiquement." },
             ],
@@ -153,9 +208,9 @@ function microTutosPaiementFR(serviceId: string, avecSignature: boolean): MicroT
           texte:
             "Sur l'écran de paiement, activez l'onglet « Virement bancaire », puis cliquez sur « Afficher les coordonnées bancaires ».",
           capture: {
-            src: img("paiement-virement-infos"),
+            src: img(`paiement-virement-infos--${serviceId}`),
             alt: "Onglet virement bancaire",
-            marqueurs: [{ num: 1, x: 58, y: 42 }],
+            marqueurs: posPaiement(`paiement-virement-infos--${serviceId}`, [{ num: 1, x: 58, y: 42 }]),
             legendes: [
               { num: 1, texte: "Onglet « Virement bancaire », à droite de « Mobile Money »." },
             ],
@@ -166,12 +221,9 @@ function microTutosPaiementFR(serviceId: string, avecSignature: boolean): MicroT
           texte:
             "Effectuez le virement du montant exact indiqué, en conservant la référence. Les coordonnées bancaires complètes (banque, titulaire, IBAN) s'affichent à l'étape suivante.",
           capture: {
-            src: img("paiement-virement-coordonnees"),
+            src: img(`paiement-virement-coordonnees--${serviceId}`),
             alt: "Coordonnées bancaires et formulaire de preuve",
-            marqueurs: [
-              { num: 1, x: 50, y: 40 },
-              { num: 2, x: 50, y: 70 },
-            ],
+            marqueurs: posPaiement(`paiement-virement-coordonnees--${serviceId}`, [{ num: 1, x: 50, y: 40 }, { num: 2, x: 50, y: 70 }, ]),
             legendes: [
               { num: 1, texte: "Coordonnées bancaires du bénéficiaire (copiez-les exactement lors du virement)." },
               { num: 2, texte: "Formulaire de preuve : titulaire du compte émetteur, banque d'origine, 4 derniers chiffres et référence du virement." },
@@ -183,9 +235,9 @@ function microTutosPaiementFR(serviceId: string, avecSignature: boolean): MicroT
           texte:
             "Joignez le reçu du virement (capture, avis de virement ou PDF) et envoyez. La page se met à jour automatiquement toutes les 10 secondes pendant la vérification.",
           capture: {
-            src: img("paiement-virement-attente"),
+            src: img(`paiement-virement-attente--${serviceId}`),
             alt: "Preuve reçue, vérification en cours",
-            marqueurs: [{ num: 1, x: 50, y: 50 }],
+            marqueurs: posPaiement(`paiement-virement-attente--${serviceId}`, [{ num: 1, x: 50, y: 50 }]),
             legendes: [
               { num: 1, texte: "« Preuve reçue — vérification en cours » : le service est activé dès la validation par notre équipe (suivi automatique sur cette même page)." },
             ],
@@ -205,11 +257,11 @@ function microTutosPaiementFR(serviceId: string, avecSignature: boolean): MicroT
           texte:
             "Quand l'administrateur a activé le paiement bancaire en ligne, l'onglet « Virement bancaire » présente un bouton de règlement direct.",
           capture: {
-            src: img("paiement-tranzak"),
+            src: img(`paiement-tranzak--${serviceId}`),
             alt: "Bloc de paiement bancaire en ligne Tranzak",
-            marqueurs: [{ num: 1, x: 50, y: 55 }],
+            marqueurs: posPaiement(`paiement-tranzak--${serviceId}`, [{ num: 1, x: 50, y: 55 }]),
             legendes: [
-              { num: 1, texte: "« Régler [montant] par virement bancaire » : vous êtes redirigé vers la page de paiement sécurisée Tranzak (carte bancaire ou virement), puis ramené automatiquement sur votre dossier." },
+              { num: 1, texte: "« Régler [montant] par virement bancaire ment bancaire » : vous êtes redirigé vers la page de paiement sécurisée Tranzak (carte bancaire ou virement), puis ramené automatiquement sur votre dossier." },
             ],
           },
           noteDoree:
@@ -221,7 +273,7 @@ function microTutosPaiementFR(serviceId: string, avecSignature: boolean): MicroT
   return base;
 }
 
-function microTutosPaiementEN(): MicroTuto[] {
+function microTutosPaiementEN(serviceId: string): MicroTuto[] {
   return [
     {
       id: "paiement-mobile-money",
@@ -234,12 +286,9 @@ function microTutosPaiementEN(): MicroTuto[] {
           texte:
             "After validating the form, the payment screen opens: first check the invoice (amount, pack, breakdown of FEDPAWA fees / official administrative costs), then click “Proceed to payment”.",
           capture: {
-            src: img("paiement-facture"),
+            src: img(`paiement-facture--${serviceId}`),
             alt: "Detailed invoice before payment",
-            marqueurs: [
-              { num: 1, x: 50, y: 42 },
-              { num: 2, x: 50, y: 88 },
-            ],
+            marqueurs: posPaiement(`paiement-facture--${serviceId}`, [{ num: 1, x: 50, y: 42 }, { num: 2, x: 50, y: 88 }, ]),
             legendes: [
               { num: 1, texte: "The invoice details the amount, the pack and the FEDPAWA fees / official administrative costs breakdown." },
               { num: 2, texte: "“Proceed to payment” opens the payment method selection." },
@@ -251,12 +300,9 @@ function microTutosPaiementEN(): MicroTuto[] {
           texte:
             "Mobile Money is the default method. Enter the number that will pay (MTN MoMo or Orange Money — the operator is detected automatically), then click “Pay”.",
           capture: {
-            src: img("paiement-momo-rempli"),
+            src: img(`paiement-momo-rempli--${serviceId}`),
             alt: "Entering the Mobile Money number",
-            marqueurs: [
-              { num: 1, x: 50, y: 45 },
-              { num: 2, x: 50, y: 78 },
-            ],
+            marqueurs: posPaiement(`paiement-momo-rempli--${serviceId}`, [{ num: 1, x: 50, y: 45 }, { num: 2, x: 50, y: 78 }, ]),
             legendes: [
               { num: 1, texte: "The Mobile Money number (accepted formats: +237 6 XX XX XX XX, 6 XX XX XX XX…). MTN or Orange is detected automatically." },
               { num: 2, texte: "The “Pay” button sends the withdrawal request to the entered number." },
@@ -268,9 +314,9 @@ function microTutosPaiementEN(): MicroTuto[] {
           texte:
             "A withdrawal request arrives on your phone: approve it with your secret code. The page follows the confirmation automatically (checked every 3 seconds) — the payment is confirmed only AFTER your approval.",
           capture: {
-            src: img("paiement-momo-attente"),
+            src: img(`paiement-momo-attente--${serviceId}`),
             alt: "Mobile Money confirmation pending screen",
-            marqueurs: [{ num: 1, x: 50, y: 45 }],
+            marqueurs: posPaiement(`paiement-momo-attente--${serviceId}`, [{ num: 1, x: 50, y: 45 }]),
             legendes: [
               { num: 1, texte: "Pending screen: “Payment initiated — awaiting confirmation”. Approve the request on your phone; until then you can go back and retry." },
             ],
@@ -281,9 +327,9 @@ function microTutosPaiementEN(): MicroTuto[] {
           texte:
             "Upon confirmation, the success screen appears, then your service is activated: invoice, contract and follow-up await you in your Client Area.",
           capture: {
-            src: img("paiement-momo-succes"),
+            src: img(`paiement-momo-succes--${serviceId}`),
             alt: "Payment confirmed screen",
-            marqueurs: [{ num: 1, x: 50, y: 50 }],
+            marqueurs: posPaiement(`paiement-momo-succes--${serviceId}`, [{ num: 1, x: 50, y: 50 }]),
             legendes: [
               { num: 1, texte: "“Payment made and verified”: the paid amount is recalled and the next step opens automatically." },
             ],
@@ -302,9 +348,9 @@ function microTutosPaiementEN(): MicroTuto[] {
           texte:
             "On the payment screen, switch to the “Bank transfer” tab, then click “Show bank details”.",
           capture: {
-            src: img("paiement-virement-infos"),
+            src: img(`paiement-virement-infos--${serviceId}`),
             alt: "Bank transfer tab",
-            marqueurs: [{ num: 1, x: 58, y: 42 }],
+            marqueurs: posPaiement(`paiement-virement-infos--${serviceId}`, [{ num: 1, x: 58, y: 42 }]),
             legendes: [
               { num: 1, texte: "The “Bank transfer” tab, to the right of “Mobile Money”." },
             ],
@@ -315,12 +361,9 @@ function microTutosPaiementEN(): MicroTuto[] {
           texte:
             "Send the exact displayed amount, keeping the reference. The full bank details (bank, account holder, IBAN) are shown on the next step.",
           capture: {
-            src: img("paiement-virement-coordonnees"),
+            src: img(`paiement-virement-coordonnees--${serviceId}`),
             alt: "Bank details and proof form",
-            marqueurs: [
-              { num: 1, x: 50, y: 40 },
-              { num: 2, x: 50, y: 70 },
-            ],
+            marqueurs: posPaiement(`paiement-virement-coordonnees--${serviceId}`, [{ num: 1, x: 50, y: 40 }, { num: 2, x: 50, y: 70 }, ]),
             legendes: [
               { num: 1, texte: "Beneficiary bank details (copy them exactly for the transfer)." },
               { num: 2, texte: "Proof form: sender account holder, originating bank, last 4 digits and transfer reference." },
@@ -332,9 +375,9 @@ function microTutosPaiementEN(): MicroTuto[] {
           texte:
             "Attach the transfer receipt (screenshot, transfer advice or PDF) and send. The page refreshes automatically every 10 seconds during verification.",
           capture: {
-            src: img("paiement-virement-attente"),
+            src: img(`paiement-virement-attente--${serviceId}`),
             alt: "Proof received, verification in progress",
-            marqueurs: [{ num: 1, x: 50, y: 50 }],
+            marqueurs: posPaiement(`paiement-virement-attente--${serviceId}`, [{ num: 1, x: 50, y: 50 }]),
             legendes: [
               { num: 1, texte: "“Proof received — verification in progress”: the service is activated as soon as our team validates it." },
             ],
@@ -354,9 +397,9 @@ function microTutosPaiementEN(): MicroTuto[] {
           texte:
             "When the administrator has enabled online bank payment, the “Bank transfer” tab offers a direct payment button.",
           capture: {
-            src: img("paiement-tranzak"),
+            src: img(`paiement-tranzak--${serviceId}`),
             alt: "Tranzak online bank payment block",
-            marqueurs: [{ num: 1, x: 50, y: 55 }],
+            marqueurs: posPaiement(`paiement-tranzak--${serviceId}`, [{ num: 1, x: 50, y: 55 }]),
             legendes: [
               { num: 1, texte: "“Pay [amount] by bank transfer”: you are redirected to the secure Tranzak payment page (bank card or transfer), then brought back automatically to your file." },
             ],
@@ -1099,7 +1142,7 @@ function serviceDocEN(meta: ServiceMeta): TutorielServiceDoc {
   if (meta.hasSignature) {
     microTutos.push(microTutoApercuEN());
   }
-  microTutos.push(...microTutosPaiementEN());
+  microTutos.push(...microTutosPaiementEN(meta.slug));
   if (meta.hasSignature) {
     microTutos.push(microTutoSignatureEN());
   } else {
