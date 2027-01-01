@@ -12,7 +12,7 @@
 "use client";
 
 import CloseTag from "./CloseTag";
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import {
   apiAuthGet,
   apiAuthGetBlob,
@@ -110,11 +110,74 @@ interface AdminDashboardProps {
   documentViewerPath?: string;
 }
 
+// ==========================================================
+// Mandat partenaire 2027-01-01 (SPEC-COMPTE-PARTENAIRE §4) :
+// mapping onglet → permission partenaire. La barre latérale du
+// partenaire n'affiche QUE les onglets autorisés (et dans l'ordre
+// du parcours partenaire : Support Client en premier) ; les 7
+// autres (vue d'ensemble, abonnements, paiements, contrats,
+// virements, paramètres, statistiques) sont ABSENTS.
+// ==========================================================
+const ONGLET_PERMISSION: Partial<Record<TabId, string>> = {
+  tickets: "tab_support",
+  messages: "tab_messagerie",
+  mails: "tab_boite_mail",
+  courriers: "tab_courriers",
+  kyc: "tab_kyc",
+  clients: "tab_clients",
+  publications: "tab_publications",
+};
+
+/** Ordre partenaire (SPEC §4.1) : Support Client en tête. */
+const ORDRE_PARTENAIRE: TabId[] = ["tickets", "messages", "mails", "courriers", "kyc", "clients", "publications"];
+
 export default function AdminDashboard({
   documentViewerPath = "/admin-document",
 }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState<TabId>("dashboard");
-  const { loading: globalLoading } = useAdminData();
+  const { loading: globalLoading, role, partenairePermissions } = useAdminData();
+  const estPartenaire = role === "partenaire";
+
+  // Navigation filtrée : admin → tout ; partenaire → 7 onglets autorisés
+  // (selon les toggles du dashboard admin), dans l'ordre du parcours.
+  const navItems = useMemo(() => {
+    if (!estPartenaire) return NAV_ITEMS;
+    return ORDRE_PARTENAIRE.map((id) => NAV_ITEMS.find((i) => i.tab === id))
+      .filter((i): i is NavItem => Boolean(i))
+      .filter((i) => {
+        const cle = ONGLET_PERMISSION[i.tab];
+        if (!cle) return false;
+        return partenairePermissions ? partenairePermissions[cle] !== false : true;
+      });
+  }, [estPartenaire, partenairePermissions]);
+
+  // Onglet forcé interdit pour un partenaire ? (URL en dur, lien
+  // d'historique) → écran « Accès réservé » (SPEC §6.1), pas de données.
+  const accesInterdit =
+    estPartenaire &&
+    (!ONGLET_PERMISSION[activeTab] ||
+      partenairePermissions?.[ONGLET_PERMISSION[activeTab]] === false);
+
+  useEffect(() => {
+    // Deep link ?tab= (ex. /admin-dashboard?tab=tickets depuis une
+    // notification ou la redirection partenaire). Une seule prise en
+    // compte au montage ; l'URL n'est pas réécrite.
+    const urlTab = new URLSearchParams(window.location.search).get("tab") as TabId | null;
+    if (urlTab && NAV_ITEMS.some((i) => i.tab === urlTab)) {
+      setActiveTab(urlTab);
+    }
+  }, []);
+
+  useEffect(() => {
+    // Arrivée partenaire (SPEC §3) : jamais d'écran de vue d'ensemble —
+    // l'onglet d'accueil est « Support Client ». Uniquement SANS ?tab=
+    // dans l'URL : un onglet forcé interdit reste affiché et déclenche
+    // l'écran « Accès réservé » (SPEC §6.1), pas une redirection.
+    if (estPartenaire && !window.location.search.includes("tab=") && activeTab === "dashboard") {
+      setActiveTab("tickets");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [estPartenaire]);
 
   return (
     <DashboardUIProvider>
@@ -154,7 +217,7 @@ export default function AdminDashboard({
         )}
         <aside className="db-sidebar">
           <nav className="db-nav">
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <div
                 key={item.tab}
                 className={`db-nav-item${item.href ? " db-nav-item-external" : ""}${activeTab === item.tab && !item.href ? " active" : ""}`}
@@ -185,7 +248,7 @@ export default function AdminDashboard({
         </aside>
         {/* W-14 : barre d'onglets mobile (chips scrollables) — visible <991px */}
         <nav className="db-tabs-mobile" aria-label="Navigation du tableau de bord admin">
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <button
               key={item.tab}
               type="button"
@@ -206,35 +269,71 @@ export default function AdminDashboard({
         </nav>
 
         <main className="db-main">
-          {activeTab === "dashboard" && <TabOverview onSwitch={setActiveTab} />}
-          {activeTab === "clients" && <TabClients />}
-          {activeTab === "abonnements" && <TabAbonnements />}
-          {activeTab === "paiements" && <TabPaiements />}
-          {activeTab === "courriers" && <TabCourriers />}
-          {activeTab === "contrats" && <TabContrats />}
-          {activeTab === "kyc" && <TabKyc />}
-          {activeTab === "tickets" && <TabTickets />}
-          {activeTab === "messages" && <TabMessages />}
-          {activeTab === "virements" && (
-            <div className="db-tab-content active" id="tab-virements">
-              <div className="db-welcome">
-                <div>
-                  <h1>Virements Bancaires</h1>
-                  <p>Gestion des preuves de virement soumises par les clients.</p>
+          {accesInterdit ? (
+            <EcranAccesRefuse onRetour={() => setActiveTab("tickets")} />
+          ) : (
+            <>
+              {activeTab === "dashboard" && <TabOverview onSwitch={setActiveTab} />}
+              {activeTab === "clients" &&
+                (estPartenaire ? <TabClientsPartenaire /> : <TabClients />)}
+              {activeTab === "abonnements" && <TabAbonnements />}
+              {activeTab === "paiements" && <TabPaiements />}
+              {activeTab === "courriers" && <TabCourriers />}
+              {activeTab === "contrats" && <TabContrats />}
+              {activeTab === "kyc" &&
+                (estPartenaire ? <TabKycPartenaire /> : <TabKyc documentViewerPath={documentViewerPath} />)}
+              {activeTab === "tickets" && <TabTickets />}
+              {activeTab === "messages" && <TabMessages />}
+              {activeTab === "virements" && (
+                <div className="db-tab-content active" id="tab-virements">
+                  <div className="db-welcome">
+                    <div>
+                      <h1>Virements Bancaires</h1>
+                      <p>Gestion des preuves de virement soumises par les clients.</p>
+                    </div>
+                  </div>
+                  <div className="db-section">
+                    <div className="text-center py-20 text-gray-600">
+                      Onglet Virements en cours de déploiement.
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div className="db-section">
-                <div className="text-center py-20 text-gray-600">
-                  Onglet Virements en cours de déploiement.
-                </div>
-              </div>
-            </div>
+              )}
+              {activeTab === "stats" && <TabStats />}
+              {activeTab === "parametres" && <TabParametres />}
+            </>
           )}
-          {activeTab === "stats" && <TabStats />}
-          {activeTab === "parametres" && <TabParametres />}
         </main>
       </div>
     </DashboardUIProvider>
+  );
+}
+
+/**
+ * Écran « Accès réservé » (SPEC §6.1) : un partenaire qui force l'URL
+ * d'un onglet interdit voit ce message — AUCUNE donnée n'est chargée.
+ */
+function EcranAccesRefuse({ onRetour }: { onRetour: () => void }) {
+  return (
+    <div className="db-tab-content active">
+      <div className="db-welcome">
+        <div>
+          <h1>Accès réservé</h1>
+          <p>Cet onglet n'est pas accessible avec un compte partenaire.</p>
+        </div>
+      </div>
+      <div className="db-section" style={{ textAlign: "center", padding: 40 }}>
+        <div style={{ fontSize: "0.95rem", color: "var(--color-heading)", marginBottom: 8, fontWeight: 600 }}>
+          Votre rôle ne permet pas de consulter cette section.
+        </div>
+        <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: 20 }}>
+          Si vous pensez devoir y avoir accès, contactez l&apos;administrateur du site.
+        </p>
+        <button type="button" className="btn btn-gold" onClick={onRetour}>
+          Retour au Support Client
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -251,6 +350,7 @@ function NavKycCount() {
 // ==========================================================
 
 import { createContext, useContext } from "react";
+import { fetchMe, type UserRole } from "@/lib/auth";
 
 interface AdminDataState {
   lists: AdminLists | null;
@@ -259,6 +359,13 @@ interface AdminDataState {
   error: string | null;
   kycPending: number;
   reload: () => void;
+  /** Rôle du compte connecté (null = non résolu). */
+  role: UserRole | null;
+  /**
+   * Permissions du partenaire ({cle: actif}) — null si non applicable
+   * (admin/client ou non encore chargé).
+   */
+  partenairePermissions: Record<string, boolean> | null;
 }
 
 const AdminDataContext = createContext<AdminDataState>({
@@ -268,6 +375,8 @@ const AdminDataContext = createContext<AdminDataState>({
   error: null,
   kycPending: 0,
   reload: () => {},
+  role: null,
+  partenairePermissions: null,
 });
 
 function useAdminData(): AdminDataState {
@@ -279,25 +388,70 @@ function AdminDataProvider({ children }: { children: React.ReactNode }) {
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [role, setRole] = useState<UserRole | null>(null);
+  const [partenairePermissions, setPartenairePermissions] = useState<Record<string, boolean> | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
-    Promise.all([
-      apiAuthGet<AdminLists>("/api/v1/admin/lists").catch(() => null),
-      apiAuthGet<AdminOverview>("/api/v1/admin/overview").catch(() => null),
-    ]).then(([l, o]) => {
-      if (cancelled) return;
-      if (!l && !o) {
-        setError(getFriendlyErrorMessage(null as unknown as { status: number }, "dashboard-admin") ?? "Les données n'ont pas pu être chargées pour le moment. Réessayez dans quelques instants.");
-      } else {
-        setLists(l);
-        setOverview(o);
-      }
-      setLoading(false);
-    });
+
+    // Mandat partenaire 2027-01-01 : le rôle décide de la SOURCE de
+    // données — un partenaire ne doit JAMAIS recevoir les endpoints
+    // complets (/admin/lists, /admin/overview → 403 côté API de toute
+    // façon) : il interroge les variantes trimées /lists/support et
+    // /overview/support (tickets + messages, aucune statistique).
+    fetchMe()
+      .then((me) => {
+        if (cancelled) return;
+        const r: UserRole | null = me.authenticated ? me.role ?? "client" : null;
+        setRole(r);
+
+        if (r === "partenaire") {
+          apiAuthGet<{ permissions: { cle: string; actif: boolean }[] }>(
+            "/api/v1/admin/partenaire/permissions",
+          )
+            .then((res) => {
+              if (cancelled) return;
+              setPartenairePermissions(
+                Object.fromEntries((res?.permissions ?? []).map((p) => [p.cle, p.actif])),
+              );
+            })
+            .catch(() => {
+              if (!cancelled) setPartenairePermissions({});
+            });
+        }
+
+        const dataCalls =
+          r === "partenaire"
+            ? [
+                apiAuthGet<AdminLists>("/api/v1/admin/lists/support").catch(() => null),
+                apiAuthGet<AdminOverview>("/api/v1/admin/overview/support").catch(() => null),
+              ]
+            : [
+                apiAuthGet<AdminLists>("/api/v1/admin/lists").catch(() => null),
+                apiAuthGet<AdminOverview>("/api/v1/admin/overview").catch(() => null),
+              ];
+
+        return Promise.all(dataCalls);
+      })
+      .then((result) => {
+        if (cancelled || !result) return;
+        const [l, o] = result as [AdminLists | null, AdminOverview | null];
+        if (!l && !o) {
+          setError(getFriendlyErrorMessage(null as unknown as { status: number }, "dashboard-admin") ?? "Les données n'ont pas pu être chargées pour le moment. Réessayez dans quelques instants.");
+        } else {
+          setLists(l);
+          setOverview(o);
+        }
+        setLoading(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setError("Les données n'ont pas pu être chargées pour le moment. Réessayez dans quelques instants.");
+        setLoading(false);
+      });
     return () => {
       cancelled = true;
     };
@@ -318,6 +472,8 @@ function AdminDataProvider({ children }: { children: React.ReactNode }) {
         error,
         kycPending,
         reload: () => setReloadKey((k) => k + 1),
+        role,
+        partenairePermissions,
       }}
     >
       {children}
@@ -605,6 +761,167 @@ function TabClients() {
 // ==========================================================
 // Abonnements
 // ==========================================================
+
+// ==========================================================
+// Mandat partenaire 2027-01-01 (SPEC §5.6) : annuaire client RÉDUIT —
+// nom, e-mail, entreprise uniquement, consultation seule, aucune
+// fiche détaillée au clic. Le partenaire n'a accès à aucune donnée
+// sensibles (RC, NIU, téléphone, statut d'abonnement).
+// ==========================================================
+function TabClientsPartenaire() {
+  const { lists, loading, error, reload } = useAdminData();
+  const [search, setSearch] = useState("");
+  const clients = lists?.clients?.data ?? [];
+  const filtered = search
+    ? clients.filter(
+        (c) =>
+          (c.nom ?? "").toLowerCase().includes(search.toLowerCase()) ||
+          (c.email ?? "").toLowerCase().includes(search.toLowerCase()) ||
+          (c.entreprise ?? "").toLowerCase().includes(search.toLowerCase()),
+      )
+    : clients;
+
+  return (
+    <div className="db-tab-content active" id="tab-clients">
+      <div className="db-welcome">
+        <div>
+          <h1>Gestion des Clients</h1>
+          <p>Annuaire de contact des clients (vue partenaire — informations limitées).</p>
+        </div>
+      </div>
+      <div className="db-section">
+        {loading ? <LoadingLine /> : null}
+        {error ? <ErrorLine message={error} /> : null}
+        {!loading && !error && (
+          <>
+            <div className="db-section-header">
+              <h2>Annuaire des Clients</h2>
+              <p className="db-hint">{filtered.length} client(s) affiché(s)</p>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                style={{ marginLeft: 12, fontSize: "0.85rem" }}
+                onClick={reload}
+              >
+                Rafraîchir
+              </button>
+            </div>
+            <div className="admin-filters" style={{ marginBottom: 16 }}>
+              <input
+                type="search"
+                className="input"
+                placeholder="Rechercher par nom, e-mail ou entreprise…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                style={{ maxWidth: 360 }}
+              />
+            </div>
+            <div className="table-wrap">
+              <table className="db-table">
+                <thead>
+                  <tr>
+                    <th>Nom</th>
+                    <th>E-mail</th>
+                    <th>Entreprise</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.length === 0 ? (
+                    <EmptyRow cols={3} msg="Aucun client." />
+                  ) : (
+                    filtered.map((c) => (
+                      <tr key={c.id}>
+                        <td>{c.nom ?? "—"}</td>
+                        <td>{c.email ?? "—"}</td>
+                        <td>{c.entreprise || "—"}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+            <p className="db-hint" style={{ marginTop: 12 }}>
+              Vue partenaire : seuls le nom, l&apos;e-mail et l&apos;entreprise sont visibles.
+            </p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ==========================================================
+// Mandat partenaire 2027-01-01 (SPEC §5.5) : KYC en liste MASQUÉE —
+// référence du dossier, date de soumission, statut. Aucune pièce
+// d&apos;identité, aucune décision (valider/rejeter) : le partenaire suit
+// le volume de demandes en attente sans traiter les identités.
+// ==========================================================
+function TabKycPartenaire() {
+  const { lists, loading, error, reload, kycPending } = useAdminData();
+  const kyc = lists?.kyc?.data ?? [];
+
+  return (
+    <div className="db-tab-content active" id="tab-kyc">
+      <div className="db-welcome">
+        <div>
+          <h1>Validation KYC</h1>
+          <p>Suivi du volume de dossiers en attente (vue partenaire — détails masqués).</p>
+        </div>
+      </div>
+      <div className="db-section">
+        {loading ? <LoadingLine /> : null}
+        {error ? <ErrorLine message={error} /> : null}
+        {!loading && !error && (
+          <>
+            <div className="db-section-header">
+              <h2>Dossiers en attente ({kycPending})</h2>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                style={{ marginLeft: 12, fontSize: "0.85rem" }}
+                onClick={reload}
+              >
+                Rafraîchir
+              </button>
+            </div>
+            <div className="table-wrap">
+              <table className="db-table">
+                <thead>
+                  <tr>
+                    <th>Référence</th>
+                    <th>Date de soumission</th>
+                    <th>Statut</th>
+                    <th>Pièce d&apos;identité</th>
+                    <th>Justificatif de domicile</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {kyc.length === 0 ? (
+                    <EmptyRow cols={5} msg="Aucun dossier KYC en attente." />
+                  ) : (
+                    kyc.map((k) => (
+                      <tr key={k.id}>
+                        <td>#{k.id}</td>
+                        <td>{fmtDate(k.date_soumission)}</td>
+                        <td><StatutBadge statut={k.statuts} /></td>
+                        <td><StatutBadge statut={k.piece_identite_statut} /></td>
+                        <td><StatutBadge statut={k.justificatif_domicile_statut} /></td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+            <p className="db-hint" style={{ marginTop: 12 }}>
+              Vue partenaire : les pièces d&apos;identité et les décisions de validation sont
+              réservées à l&apos;administrateur.
+            </p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
 
 function TabAbonnements() {
   const { lists, loading, error } = useAdminData();

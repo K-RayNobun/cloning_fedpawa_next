@@ -13,7 +13,7 @@ import { purgeAllSubscriptionData } from "@/lib/draft-storage";
 /** Clé localStorage du token Sanctum (posée par la page login, vague C). */
 export const TOKEN_STORAGE_KEY = "fedpawa_token";
 
-export type UserRole = "client" | "admin";
+export type UserRole = "client" | "admin" | "partenaire";
 
 /** Réponse GET /api/v1/auth/me (toujours 200). */
 export interface MeResponse {

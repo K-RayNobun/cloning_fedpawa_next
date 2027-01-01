@@ -31,6 +31,7 @@ import { apiAuthGet, apiAuthPost } from "@/lib/auth";
 import { getFriendlyErrorMessage } from "@/lib/errors";
 import { useToast } from "@/components/dashboard/UI";
 import ButtonLoader from "@/components/ui/ButtonLoader";
+import { fmtDate } from "@/lib/dashboard-format";
 
 interface ApiSettings {
   email_verification_enabled: boolean;
@@ -39,6 +40,27 @@ interface ApiSettings {
   show_fees_tables: boolean;
   /** Mode de collecte du virement bancaire : API Tranzak ou virement manuel + preuve. */
   bank_transfer_mode: "manual" | "tranzak";
+  /** Permissions du compte partenaire (mandat 2027-01-01). */
+  partenaire?: PartenairePermissionItem[];
+}
+
+/** Permission partenaire telle que servie par /admin/settings. */
+interface PartenairePermissionItem {
+  cle: string;
+  label: string;
+  description: string;
+  groupe: string;
+  defaut: boolean;
+  actif: boolean;
+}
+
+/** Compte partenaire (GET /admin/partenaires). */
+interface PartenaireCompte {
+  id: number;
+  nom: string;
+  email: string;
+  statut?: string | null;
+  date_inscription?: string | null;
 }
 
 function SettingToggle({
@@ -90,6 +112,28 @@ export default function TabParametres() {
   const [bankTransferMode, setBankTransferMode] = useState<"manual" | "tranzak">("manual");
   const [loaded, setLoaded] = useState(false);
 
+  // ---- Mandat partenaire 2027-01-01 : permissions + comptes ----
+  const [permissions, setPermissions] = useState<PartenairePermissionItem[]>([]);
+  const [savingPermission, setSavingPermission] = useState<string | null>(null);
+  const [partenaires, setPartenaires] = useState<PartenaireCompte[]>([]);
+  const [partenairesLoading, setPartenairesLoading] = useState(true);
+  const [nouveauNom, setNouveauNom] = useState("");
+  const [nouveauEmail, setNouveauEmail] = useState("");
+  const [nouveauMdp, setNouveauMdp] = useState("");
+  const [creationEnCours, setCreationEnCours] = useState(false);
+
+  const loadPartenaires = useCallback(async () => {
+    setPartenairesLoading(true);
+    try {
+      const data = await apiAuthGet<{ partenaires: PartenaireCompte[] }>("/api/v1/admin/partenaires");
+      setPartenaires(data.partenaires ?? []);
+    } catch {
+      setPartenaires([]);
+    } finally {
+      setPartenairesLoading(false);
+    }
+  }, []);
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -98,6 +142,7 @@ export default function TabParametres() {
       setPaymentLinkEmail(!!data.payment_link_email_enabled);
       setShowFeesTables(!!data.show_fees_tables);
       setBankTransferMode(data.bank_transfer_mode === "tranzak" ? "tranzak" : "manual");
+      setPermissions(data.partenaire ?? []);
       setLoaded(true);
     } catch (e) {
       toast(getFriendlyErrorMessage(e), "error");
@@ -108,7 +153,8 @@ export default function TabParametres() {
 
   useEffect(() => {
     load();
-  }, [load]);
+    loadPartenaires();
+  }, [load, loadPartenaires]);
 
   const save = useCallback(
     async (patch: Partial<ApiSettings>) => {
@@ -132,6 +178,79 @@ export default function TabParametres() {
         toast(getFriendlyErrorMessage(e), "error");
       } finally {
         setSaving(false);
+      }
+    },
+    [toast],
+  );
+
+  // Enregistre UNE permission partenaire (POST /admin/settings {partenaire:{cle}}).
+  const savePermission = useCallback(
+    async (cle: string, actif: boolean) => {
+      setSavingPermission(cle);
+      try {
+        await apiAuthPost("/api/v1/admin/settings", { partenaire: { [cle]: actif } });
+        setPermissions((prev) => prev.map((p) => (p.cle === cle ? { ...p, actif } : p)));
+        toast("Accès partenaire mis à jour.", "success");
+      } catch (e) {
+        toast(getFriendlyErrorMessage(e), "error");
+      } finally {
+        setSavingPermission(null);
+      }
+    },
+    [toast],
+  );
+
+  // Crée un compte partenaire (SPEC §2 : l'admin définit e-mail + mot de
+  // passe, puis transmet les identifiants de façon externe au site).
+  const creerPartenaire = useCallback(async () => {
+    if (!nouveauNom.trim() || !nouveauEmail.trim() || nouveauMdp.length < 8) {
+      toast("Nom, e-mail et mot de passe (8 caractères min.) sont requis.", "error");
+      return;
+    }
+    setCreationEnCours(true);
+    try {
+      await apiAuthPost("/api/v1/admin/partenaires", {
+        nom: nouveauNom.trim(),
+        email: nouveauEmail.trim(),
+        mot_de_passe: nouveauMdp,
+      });
+      toast("Compte partenaire créé. Transmettez les identifiants au partenaire de façon externe (hors site).", "success");
+      setNouveauNom("");
+      setNouveauEmail("");
+      setNouveauMdp("");
+      loadPartenaires();
+    } catch (e) {
+      toast(getFriendlyErrorMessage(e), "error");
+    } finally {
+      setCreationEnCours(false);
+    }
+  }, [nouveauNom, nouveauEmail, nouveauMdp, toast, loadPartenaires]);
+
+  const togglePartenaire = useCallback(
+    async (p: PartenaireCompte) => {
+      try {
+        await apiAuthPost(`/api/v1/admin/partenaires/${p.id}/toggle`);
+        loadPartenaires();
+      } catch (e) {
+        toast(getFriendlyErrorMessage(e), "error");
+      }
+    },
+    [toast, loadPartenaires],
+  );
+
+  const resetMdpPartenaire = useCallback(
+    async (p: PartenaireCompte) => {
+      const mdp = window.prompt(`Nouveau mot de passe pour ${p.email} (8 caractères min.) :`);
+      if (!mdp) return;
+      if (mdp.length < 8) {
+        toast("Mot de passe trop court (8 caractères min.).", "error");
+        return;
+      }
+      try {
+        await apiAuthPost(`/api/v1/admin/partenaires/${p.id}/password`, { mot_de_passe: mdp });
+        toast("Mot de passe réinitialisé. Transmettez-le de façon externe au site.", "success");
+      } catch (e) {
+        toast(getFriendlyErrorMessage(e), "error");
       }
     },
     [toast],
@@ -229,6 +348,169 @@ export default function TabParametres() {
               </div>
             </>
           )}
+        </div>
+      </div>
+
+      {/* =====================================================
+        Mandat partenaire 2027-01-01 (SPEC §4.2 + demande client) :
+        l'admin active/désactive individuellement chaque capacité du
+        compte partenaire — chaque toggle masque l'onglet ET verrouille
+        la route API correspondante (403 côté serveur).
+        ===================================================== */}
+      <div className="db-section">
+        <div className="db-section-header">
+          <h2>Accès des partenaires</h2>
+          <p className="db-hint">
+            Définissez ce que le compte partenaire peut voir et faire. Les changements s&apos;appliquent immédiatement (connexion suivante du partenaire).
+          </p>
+        </div>
+        <div className="settings-list">
+          {loading ? (
+            <div className="text-center py-20 text-gray-600">Chargement des accès partenaire…</div>
+          ) : permissions.length === 0 ? (
+            <div className="text-center py-12 text-gray-600">
+              Aucune permission partenaire disponible (API non déployée).
+            </div>
+          ) : (
+            ["Onglets", "Boîte Mail", "Publications"].map((groupe) => {
+              const items = permissions.filter((p) => p.groupe === groupe);
+              if (items.length === 0) return null;
+              return (
+                <div key={groupe} style={{ marginBottom: 8 }}>
+                  <h3 style={{ fontSize: "0.95rem", margin: "14px 0 4px", color: "var(--color-heading)" }}>
+                    {groupe}
+                  </h3>
+                  {items.map((p) => (
+                    <SettingToggle
+                      key={p.cle}
+                      title={p.label}
+                      descriptionOn={`${p.description} (Actif)`}
+                      descriptionOff={`${p.description} (Désactivé)`}
+                      enabled={p.actif}
+                      saving={savingPermission === p.cle}
+                      onToggle={(next) => savePermission(p.cle, next)}
+                    />
+                  ))}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+
+      {/* =====================================================
+        Comptes partenaires (SPEC §2) : création par l'admin
+        (e-mail + mot de passe), activation/désactivation,
+        réinitialisation du mot de passe.
+        ===================================================== */}
+      <div className="db-section">
+        <div className="db-section-header">
+          <h2>Comptes partenaires</h2>
+          <p className="db-hint">
+            Créez les comptes et transmettez les identifiants de façon externe au site. Un compte désactivé ne peut plus se connecter.
+          </p>
+        </div>
+        <div className="setting-item" style={{ display: "block" }}>
+          <div className="setting-info" style={{ marginBottom: 10 }}>
+            <h4>Créer un compte partenaire</h4>
+            <p>L&apos;adresse e-mail ne doit pas déjà être utilisée (client, admin ou partenaire).</p>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+            <input
+              type="text"
+              className="input"
+              placeholder="Nom du partenaire"
+              value={nouveauNom}
+              onChange={(e) => setNouveauNom(e.target.value)}
+              style={{ minWidth: 180 }}
+            />
+            <input
+              type="email"
+              className="input"
+              placeholder="Adresse e-mail"
+              value={nouveauEmail}
+              onChange={(e) => setNouveauEmail(e.target.value)}
+              style={{ minWidth: 200 }}
+            />
+            <input
+              type="text"
+              className="input"
+              placeholder="Mot de passe (8 car. min.)"
+              value={nouveauMdp}
+              onChange={(e) => setNouveauMdp(e.target.value)}
+              style={{ minWidth: 180 }}
+            />
+            <button
+              type="button"
+              className="btn btn-gold btn-sm"
+              disabled={creationEnCours}
+              onClick={creerPartenaire}
+            >
+              <ButtonLoader isLoading={creationEnCours}>
+                {creationEnCours ? "Création…" : "Créer le partenaire"}
+              </ButtonLoader>
+            </button>
+          </div>
+        </div>
+        <div className="table-wrap" style={{ marginTop: 14 }}>
+          <table className="db-table">
+            <thead>
+              <tr>
+                <th>Nom</th>
+                <th>E-mail</th>
+                <th>Créé le</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {partenairesLoading ? (
+                <tr>
+                  <td colSpan={5} style={{ textAlign: "center", padding: 24, color: "var(--color-text-muted)" }}>
+                    Chargement…
+                  </td>
+                </tr>
+              ) : partenaires.length === 0 ? (
+                <tr>
+                  <td colSpan={5} style={{ textAlign: "center", padding: 24, color: "var(--color-text-muted)" }}>
+                    Aucun compte partenaire. Créez-en un ci-dessus.
+                  </td>
+                </tr>
+              ) : (
+                partenaires.map((p) => (
+                  <tr key={p.id}>
+                    <td>{p.nom}</td>
+                    <td>{p.email}</td>
+                    <td>{p.date_inscription ? fmtDate(p.date_inscription) : "—"}</td>
+                    <td>
+                      <span className={`badge badge-${p.statut === "inactif" ? "danger" : "success"}`}>
+                        {p.statut === "inactif" ? "désactivé" : "actif"}
+                      </span>
+                    </td>
+                    <td>
+                      <div style={{ display: "flex", gap: 8 }}>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          disabled={savingPermission !== null}
+                          onClick={() => togglePartenaire(p)}
+                        >
+                          {p.statut === "inactif" ? "Activer" : "Désactiver"}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          onClick={() => resetMdpPartenaire(p)}
+                        >
+                          Mot de passe
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

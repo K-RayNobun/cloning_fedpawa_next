@@ -1,20 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Icon } from "./icons";
 import { routesFor, dedicatedServiceRoute, souscriptionHref } from "../lib/routes";
+import { fetchMe, type UserRole } from "@/lib/auth";
 
 // B2 + B3 + B5 de /nos-services : grille de services cliquables, onglets de la
 // carte active (transition 200 ms, sans rechargement), parcours « comment ça
 // marche » variable selon le service choisi. Chaque fiche offre un appel à
 // l'action vers la page dédiée du service (présentation complète + tarifs).
+//
+// Mandat partenaire 2027-01-01 (SPEC §6.3) : le bouton « Souscrire » est
+// masqué pour un compte partenaire (il ne peut pas souscrire — les pages
+// de souscription lui répondent par ailleurs un message d'erreur explicite).
 export default function ServicesExplorer({ services, labels, locale = "fr" }) {
   const routes = routesFor(locale);
   const [active, setActive] = useState(services[0].slug);
   const [tab, setTab] = useState("presentation");
+  const [role, setRole] = useState<UserRole | null>(null);
   const service = services.find((s) => s.slug === active);
   const t = labels.tabs;
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchMe()
+      .then((me) => {
+        if (!cancelled) setRole(me.authenticated ? me.role ?? "client" : null);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const select = (slug) => {
     setActive(slug);
@@ -102,8 +120,10 @@ export default function ServicesExplorer({ services, labels, locale = "fr" }) {
                 {locale === "en" ? "Open the dedicated page" : "Voir la page dédiée"} <span aria-hidden="true">→</span>
               </Link>
               {/* Interconnexion directe : souscription depuis /nos-services
-                  sans devoir passer par la page dédiée (recette utilisateur). */}
-              {dedicatedServiceRoute(routes, service.slug) &&
+                  sans devoir passer par la page dédiée (recette utilisateur).
+                  Mandat partenaire 2027-01-01 : CTA masqué pour un partenaire. */}
+              {role !== "partenaire" &&
+                dedicatedServiceRoute(routes, service.slug) &&
                 ["domiciliation", "creation", "fiscalite", "oapi", "contrats"].includes(service.slug) && (
                 <Link
                   className="btn btn-primary"

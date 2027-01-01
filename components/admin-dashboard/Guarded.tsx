@@ -21,7 +21,7 @@ export default function AdminDashboardGuarded({
   locale: Locale;
   documentViewerPath?: string;
 }) {
-  const guard = useAuthGuard("admin", locale);
+  const guard = useAuthGuard("staff", locale);
 
   if (guard.status === "checking") return <GuardChecking locale={locale} />;
   if (guard.status === "error") return <GuardError locale={locale} />;

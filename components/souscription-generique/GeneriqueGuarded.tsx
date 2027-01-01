@@ -8,6 +8,10 @@
 // n'est pas connecté, puis ramené sur la souscription après
 // connexion (préservation du momentum, ?next=).
 //
+// Mandat partenaire 2027-01-01 : SEUL LE CLIENT peut souscrire —
+// un compte admin ou partenaire reçoit un message d'erreur
+// explicite (statut « blocked_staff ») au lieu du formulaire.
+//
 // Client-side uniquement (JS redirect), parité avec
 // TunnelGuarded : le prérendu statique reste intact.
 // ==========================================================
@@ -16,7 +20,7 @@
 
 import { Suspense } from "react";
 import type { ReactNode } from "react";
-import { useUserPageGuard } from "@/components/dashboard/useUserPageGuard";
+import { useUserPageGuard, SouscriptionInterditeEcran } from "@/components/dashboard/useUserPageGuard";
 import VerificationGateModal from "@/components/verification/VerificationGateModal";
 import type { Locale } from "@/lib/i18n";
 
@@ -27,7 +31,7 @@ export default function GeneriqueGuarded({
   locale: Locale;
   children: ReactNode;
 }) {
-  const status = useUserPageGuard(locale);
+  const { status } = useUserPageGuard(locale);
 
   if (status === "checking") {
     return (
@@ -49,6 +53,12 @@ export default function GeneriqueGuarded({
         </div>
       </div>
     );
+  }
+
+  // Mandat 2027-01-01 : admin et partenaire ne peuvent PAS souscrire —
+  // message d'erreur explicite (l'API refuse aussi en 403).
+  if (status === "blocked_staff") {
+    return <SouscriptionInterditeEcran />;
   }
 
   if (status !== "allowed") {

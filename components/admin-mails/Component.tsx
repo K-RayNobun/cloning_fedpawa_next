@@ -162,9 +162,13 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
   });
   // Descriptifs des deux comptes (libellés + adresses) — provider API,
   // repli local si l'API ne répond pas.
+  // Correction prod 2026-12-31 (#7-D-A) : adresses de repli alignées sur
+  // config/mail.php (compte_admin/compte_support → RESEND_ADMIN_MAIL /
+  // RESEND_SUPPORT_MAIL) — avant : admin = contact@ (l'adresse du support !)
+  // et support = support@fedpawa.com (inexistant).
   const [mailComptes, setMailComptes] = useState<MailCompte[]>([
-    { id: 1, role: "admin", label: "Administrateur", adresse: "contact@fedpawa.com" },
-    { id: 2, role: "support", label: "Support", adresse: "support@fedpawa.com" },
+    { id: 1, role: "admin", label: "Administrateur", adresse: "mme.law@fedpawa.com" },
+    { id: 2, role: "support", label: "Support", adresse: "contact@fedpawa.com" },
   ]);
   const mailCompteRef = useRef(imapAccount);
   mailCompteRef.current = imapAccount;

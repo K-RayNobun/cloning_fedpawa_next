@@ -28,9 +28,18 @@ export interface GuardResult {
  * - "checking" tant que la vérification court (rendu vide, parité
  *   auth-guard.js qui redirige avant tout affichage).
  * - API injoignable : page visible (dégradation gracieuse).
+ *
+ * Mandat partenaire 2027-01-01 (hiérarchie admin > partenaire > client) :
+ * - required "client" : clients uniquement — l'admin part au dashboard
+ *   admin, le PARTENAIRE est renvoyé sur /admin-dashboard?tab=tickets
+ *   (son espace de travail, SPEC §3) ;
+ * - required "admin" : admins uniquement — le partenaire part aussi
+ *   sur ?tab=tickets (pages financières/contrats/paramètres) ;
+ * - required "staff" : admin OU partenaire (dashboard admin, boîte
+ *   mail, publications) — le client reste renvoyé vers son espace.
  */
 export function useAuthGuard(
-  required: "client" | "admin",
+  required: "client" | "admin" | "staff",
   locale: Locale = "fr",
 ): GuardResult {
   const router = useRouter();
@@ -56,6 +65,13 @@ export function useAuthGuard(
           router.replace(routes.adminDashboard);
           return;
         }
+        if (role === "partenaire") {
+          // SPEC §6.2 : l'espace client est fermé au partenaire —
+          // redirection vers son onglet d'accueil « Support Client ».
+          setResult({ status: "denied", role });
+          router.replace(`${routes.adminDashboard}?tab=tickets`);
+          return;
+        }
       } else if (required === "admin") {
         if (!role) {
           setResult({ status: "denied", role: null });
@@ -63,6 +79,23 @@ export function useAuthGuard(
           return;
         }
         if (role !== "admin") {
+          setResult({ status: "denied", role });
+          if (role === "partenaire") {
+            // Pages réservées à l'admin (financier, juridique, système) :
+            // le partenaire retourne à son espace de travail.
+            router.replace(`${routes.adminDashboard}?tab=tickets`);
+          } else {
+            router.replace(routes.espaceClient);
+          }
+          return;
+        }
+      } else if (required === "staff") {
+        if (!role) {
+          setResult({ status: "denied", role: null });
+          router.replace(routes.auth);
+          return;
+        }
+        if (role === "client") {
           setResult({ status: "denied", role });
           router.replace(routes.espaceClient);
           return;

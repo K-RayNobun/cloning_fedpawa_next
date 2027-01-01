@@ -247,13 +247,29 @@ export default function Header({ locale: localeProp }: HeaderProps) {
                       <li>
                         <Link
                           role="menuitem"
-                          href={profileType === "admin" ? routes.adminDashboard : routes.espaceClient}
+                          // Mandat partenaire 2027-01-01 (SPEC §6.2) : le
+                          // partenaire n'a PAS d'espace client — son espace
+                          // est le dashboard support (?tab=tickets).
+                          href={
+                            profileType === "admin"
+                              ? routes.adminDashboard
+                              : profileType === "partenaire"
+                                ? `${routes.adminDashboard}?tab=tickets`
+                                : routes.espaceClient
+                          }
                           onClick={() => setDesktopProfileOpen(false)}
                         >
                           <Icon name="user" size={17} />
-                          <span>{profileType === "admin" ? t.account.dashboardAdmin : t.account.espaceClient}</span>
+                          <span>
+                            {profileType === "admin"
+                              ? t.account.dashboardAdmin
+                              : profileType === "partenaire"
+                                ? t.account.espacePartenaire
+                                : t.account.espaceClient}
+                          </span>
                         </Link>
                       </li>
+                      {profileType !== "partenaire" && (
                       <li>
                         <Link
                           role="menuitem"
@@ -267,6 +283,7 @@ export default function Header({ locale: localeProp }: HeaderProps) {
                           <span>{t.account.parametres}</span>
                         </Link>
                       </li>
+                      )}
                       <li>
                         <Link
                           role="menuitem"
@@ -443,17 +460,31 @@ export default function Header({ locale: localeProp }: HeaderProps) {
                 <ul>
                   <li>
                     <Link
-                      href={profileType === "admin" ? routes.adminDashboard : routes.espaceClient}
+                      // Mandat partenaire 2027-01-01 : le partenaire est
+                      // renvoyé vers son espace de travail (?tab=tickets).
+                      href={
+                        profileType === "admin"
+                          ? routes.adminDashboard
+                          : profileType === "partenaire"
+                            ? `${routes.adminDashboard}?tab=tickets`
+                            : routes.espaceClient
+                      }
                       onClick={() => setMobileOpen(false)}
                     >
-                      {profileType === "admin" ? t.account.dashboardAdmin : t.account.espaceClient}
+                      {profileType === "admin"
+                        ? t.account.dashboardAdmin
+                        : profileType === "partenaire"
+                          ? t.account.espacePartenaire
+                          : t.account.espaceClient}
                     </Link>
                   </li>
+                  {profileType !== "partenaire" && (
                   <li>
                     <Link href={`${routes.espaceClient}/parametres`} onClick={() => setMobileOpen(false)}>
                       {t.account.parametres}
                     </Link>
                   </li>
+                  )}
                   <li>
                     <button type="button" onClick={handleLogout}>
                       {t.account.deconnexion}

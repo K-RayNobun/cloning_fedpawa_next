@@ -10,16 +10,19 @@
 import Souscription from "@/components/souscription-domiciliation/Souscription";
 import PageLoader from "@/components/ui/PageLoader";
 import VerificationGateModal from "@/components/verification/VerificationGateModal";
-import { useUserPageGuard } from "@/components/dashboard/useUserPageGuard";
+import { useUserPageGuard, SouscriptionInterditeEcran } from "@/components/dashboard/useUserPageGuard";
 import type { Locale } from "@/lib/i18n";
 
 export default function SouscriptionGuarded({ locale }: { locale: Locale }) {
-  const status = useUserPageGuard(locale);
+  const { status } = useUserPageGuard(locale);
 
   // F21 (audit défaillance 21) : plus d'écran blanc — état d'attente
   // pendant checking, message « indisponible » si l'API est injoignable,
   // null sur denied (redirection vers /authentification?next= en cours).
   if (status === "checking") return <PageLoader />;
+  // Mandat 2027-01-01 : admin et partenaire ne peuvent PAS souscrire —
+  // message d'erreur explicite (l'API refuse aussi en 403).
+  if (status === "blocked_staff") return <SouscriptionInterditeEcran />;
   if (status === "error") {
     return (
       <div className="container px-4 py-20 text-center">

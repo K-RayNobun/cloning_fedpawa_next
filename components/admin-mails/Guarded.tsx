@@ -20,7 +20,7 @@ export default function AdminMailsGuarded({
 }: {
   locale: Locale;
 }) {
-  const guard = useAuthGuard("admin", locale);
+  const guard = useAuthGuard("staff", locale);
 
   if (guard.status === "checking") return <GuardChecking locale={locale} />;
   if (guard.status === "error") return <GuardError locale={locale} />;

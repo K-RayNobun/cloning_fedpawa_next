@@ -124,7 +124,8 @@ export interface AdminSendMailPayload {
   /** URLs des pièces jointes préalablement téléversées (upload-piece-jointe). */
   pieces_jointes?: string[];
   /** Compte d'expédition (mandat 2026-12-31) : 1 = administrateur
-   *  (contact@fedpawa.com), 2 = support (support@fedpawa.com). Défaut 1. */
+   *  (mme.law@fedpawa.com — RESEND_ADMIN_MAIL), 2 = support
+   *  (contact@fedpawa.com — RESEND_SUPPORT_MAIL). Défaut 1. */
   compte?: 1 | 2;
 }
 

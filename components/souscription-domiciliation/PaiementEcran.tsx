@@ -238,6 +238,11 @@ export default function PaiementEcran({
         statut?: string;
         transaction_id?: string | null;
         message?: string;
+        // Correction prod 2026-12-31 (#5-C4) : repli USSD — CamPay renvoie
+        // ussd_code + operator ; si l'invite push n'arrive pas, le client
+        // peut composer le code manuellement.
+        ussd_code?: string | null;
+        operateur?: string | null;
       }>(`/api/v1/souscription/${draftId}/pay`, {
         // Normalisé en +2376XXXXXXXX avant envoi (Campay exige l'indicatif).
         phone: normalizeCameroonPhone(phone),
@@ -251,9 +256,14 @@ export default function PaiementEcran({
         // On bascule sur l'écran d'attente de confirmation (polling ci-dessous)
         // au lieu d'un succès anticipé.
         setPaying(false);
+        const ussd = (res?.ussd_code ?? "").trim();
+        const operateurDetecte = (res?.operateur ?? "").trim();
+        const suffixeUssd = ussd
+          ? ` Invite non reçue ? Composez ${ussd}${operateurDetecte ? ` (${operateurDetecte})` : ""} depuis le ${phone} pour valider le paiement.`
+          : "";
         setPendingMsg(
-          res?.message ||
-            `Une demande de retrait a été envoyée au ${phone}. Validez-la sur votre téléphone : cette page passera automatiquement à la suite dès la confirmation du paiement.`,
+          (res?.message ||
+            `Une demande de retrait a été envoyée au ${phone}. Validez-la sur votre téléphone : cette page passera automatiquement à la suite dès la confirmation du paiement.`) + suffixeUssd,
         );
         setState("pending");
         return;

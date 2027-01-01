@@ -59,6 +59,9 @@ export interface ApiKyc {
   statuts_entreprise?: string | null;
   justificatif_domicile?: string | null;
   date_soumission?: string | null;
+  /** Statuts par document (nouveau flux + liste KYC partenaire). */
+  piece_identite_statut?: string | null;
+  justificatif_domicile_statut?: string | null;
 }
 
 export interface DashboardData {
