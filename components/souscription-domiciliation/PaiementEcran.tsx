@@ -186,6 +186,8 @@ export default function PaiementEcran({
     lignes: LigneFraisAdmin[];
     honoraireLibelle: string;
     note: string;
+    honoraireFCFA: number | null;
+    totalFCFA: number | null;
   } | null>(null);
 
   useEffect(() => {
@@ -201,6 +203,8 @@ export default function PaiementEcran({
             lignes: fa.lignes as LigneFraisAdmin[],
             honoraireLibelle: String(fa.honoraireLibelle || "Honoraires FEDPAWA"),
             note: String(fa.note || NOTE_FRAIS_ADMIN_OFFICIELS),
+            honoraireFCFA: fa.honoraireFCFA != null ? Number(fa.honoraireFCFA) : null,
+            totalFCFA: fa.totalFCFA != null ? Number(fa.totalFCFA) : null,
           });
         } else {
           const r = evalueFraisAdmin(serviceDepuisPack(String(d.pack ?? pack)), cd);
@@ -209,6 +213,10 @@ export default function PaiementEcran({
               lignes: r.lignesAdmin,
               honoraireLibelle: r.honoraireLibelle,
               note: NOTE_FRAIS_ADMIN_OFFICIELS,
+              // Repli sans détail embarqué : pas de preuve d'inclusion —
+              // la facture garde l'affichage historique (dossier antérieur).
+              honoraireFCFA: null,
+              totalFCFA: null,
             });
           }
         }
@@ -578,6 +586,8 @@ export default function PaiementEcran({
               lignesAdmin={detailTarifaire?.lignes}
               honoraireLibelle={detailTarifaire?.honoraireLibelle}
               noteAdmin={detailTarifaire?.note}
+              honoraireFCFA={detailTarifaire?.honoraireFCFA ?? null}
+              totalFCFA={detailTarifaire?.totalFCFA ?? null}
             />
             <div className="paiement-invoice-cta">
               <button

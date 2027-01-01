@@ -57,7 +57,7 @@ export interface ResultatFraisAdmin {
 }
 
 export const NOTE_FRAIS_ADMIN_OFFICIELS =
-  "Les frais administratifs sont des frais officiels (CFCE, enregistrement, timbres, DGI, OAPI) facturés au coût réel, sur présentation des justificatifs. Ils sont distincts des honoraires FEDPAWA.";
+  "Les frais administratifs sont des frais officiels (CFCE, enregistrement, timbres, DGI, OAPI) facturés au coût réel : ils figurent en ligne séparément des honoraires FEDPAWA, mais sont encaissés ensemble avec eux via CamPay. Aucun règlement complémentaire à faire ailleurs.";
 
 const Vide: ResultatFraisAdmin = {
   surDevis: false,

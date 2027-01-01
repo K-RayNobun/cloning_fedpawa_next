@@ -22,6 +22,10 @@ export interface FactureDisplayProps {
   honoraireLibelle?: string;
   /** Note officielle sur les frais administratifs. */
   noteAdmin?: string;
+  /** Part honoraires du montant du dossier (null = dossier antérieur). */
+  honoraireFCFA?: number | null;
+  /** Montant total du dossier = honoraires + frais admin (null = antérieur). */
+  totalFCFA?: number | null;
 }
 
 export function FactureDisplay(props: FactureDisplayProps) {
@@ -42,9 +46,24 @@ export function FactureDisplay(props: FactureDisplayProps) {
     lignesAdmin = [],
     honoraireLibelle = "Honoraires FEDPAWA",
     noteAdmin,
+    honoraireFCFA = null,
+    totalFCFA = null,
   } = props;
 
   const fmtFCFA = (n: number) => n.toLocaleString("fr-FR") + " FCFA";
+
+  // Mandat 2027-01 : le montant du dossier = GRAND TOTAL (honoraires +
+  // frais administratifs officiels), encaissé en une fois via CamPay.
+  // Décomposition affichée seulement quand l'inclusion est avérée
+  // (totalFCFA = montant ET honoraire + admin = montant) — les dossiers
+  // antérieurs (honoraires seuls) gardent l'affichage historique.
+  const adminSomme = lignesAdmin.reduce((s, l) => s + (l.montantFCFA ?? 0), 0);
+  const inclusionOk =
+    totalFCFA != null &&
+    Math.abs(montant - totalFCFA) < 1 &&
+    honoraireFCFA != null &&
+    Math.abs(honoraireFCFA + adminSomme - montant) < 1;
+  const honorairesAffiches = inclusionOk ? (honoraireFCFA as number) : montant;
 
   const css = `
     .fd-invoice-card {
@@ -248,7 +267,7 @@ export function FactureDisplay(props: FactureDisplayProps) {
                 <span className="fd-line-title">{honoraireLibelle} — {service}</span>
                 <span className="fd-line-sub">Frais de service FEDPAWA · À payer en ligne</span>
               </div>
-              <span className="fd-line-amt">{fmtFCFA(montant)}</span>
+              <span className="fd-line-amt">{fmtFCFA(honorairesAffiches)}</span>
             </div>
             {lignesAdmin.map((l) => (
               <div className="fd-line-item" key={l.label}>
@@ -268,13 +287,13 @@ export function FactureDisplay(props: FactureDisplayProps) {
           <div className="fd-totals">
             <div className="fd-total-row">
               <span className="fd-t-label">Honoraires FEDPAWA (à payer)</span>
-              <span className="fd-t-value">{fmtFCFA(montant)}</span>
+              <span className="fd-t-value">{fmtFCFA(honorairesAffiches)}</span>
             </div>
             {lignesAdmin.length > 0 && (
               <div className="fd-total-row">
                 <span className="fd-t-label">Frais administratifs officiels (au coût réel)</span>
                 <span className="fd-t-value">
-                  {fmtFCFA(lignesAdmin.reduce((s, l) => s + (l.montantFCFA ?? 0), 0))}
+                  {fmtFCFA(adminSomme)}
                   {lignesAdmin.some((l) => l.montantFCFA == null) ? " + coût réel" : ""}
                 </span>
               </div>
@@ -284,9 +303,22 @@ export function FactureDisplay(props: FactureDisplayProps) {
               <span className="fd-t-value">0 FCFA</span>
             </div>
             <div className="fd-total-row fd-grand">
-              <span className="fd-t-label">Total à payer (honoraires)</span>
+              <span className="fd-t-label">Total à payer</span>
               <span className="fd-t-value">{fmtFCFA(montant)}</span>
             </div>
+            {inclusionOk ? (
+              <p className="fd-small" style={{ margin: "6px 0 0" }}>
+                Total = honoraires FEDPAWA + frais administratifs officiels, encaissés ensemble
+                via CamPay. Aucun règlement complémentaire à faire ailleurs.
+              </p>
+            ) : (
+              lignesAdmin.length > 0 && (
+                <p className="fd-small" style={{ margin: "6px 0 0" }}>
+                  Dossier antérieur : ce total couvre les seuls honoraires FEDPAWA — les frais
+                  administratifs ci-dessus restent à régler auprès des administrations.
+                </p>
+              )
+            )}
           </div>
 
           <div className="fd-footer">

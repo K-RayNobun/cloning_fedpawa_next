@@ -920,6 +920,15 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
     (SUR_DEVIS ? 0 : basePrice) * months,
   [basePrice, months, SUR_DEVIS]);
 
+  // Mandat 2027-01 (GRILLE FEDPAWA) : tout est encaissé via CamPay — le
+  // montant à payer = honoraires FEDPAWA + frais administratifs officiels.
+  // Aucun règlement à faire ailleurs ; la facture affiche le grand total.
+  const adminSomme = useMemo(
+    () => (SUR_DEVIS ? 0 : fraisAdmin.lignesAdmin.reduce((s, l) => s + (l.montantFCFA ?? 0), 0)),
+    [fraisAdmin, SUR_DEVIS],
+  );
+  const totalAPayer = useMemo(() => totalPrice + adminSomme, [totalPrice, adminSomme]);
+
   // ---------- Validation ----------
   function validateStep(n: number): string[] {
     const errs: string[] = [];
@@ -1190,7 +1199,9 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
         payload.pack = (spec as any).packCode;
       }
       if (currentPack) payload.planLabel = currentPack.label;
-      payload.prix = totalPrice;
+      // Mandat 2027-01 : le prix envoyé (ignoré par le serveur qui recalcul)
+      // reflète le GRAND TOTAL = honoraires + frais administratifs.
+      payload.prix = totalAPayer;
       // Détail tarifaire officiel embarqué dans le dossier (repris par la
       // facture de la phase 2) : honoraires vs frais administratifs.
       payload.sur_devis = SUR_DEVIS;
@@ -1199,6 +1210,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
         lignes: fraisAdmin.lignesAdmin,
         honoraireLibelle: fraisAdmin.honoraireLibelle,
         honoraireFCFA: SUR_DEVIS ? null : basePrice,
+        totalFCFA: SUR_DEVIS ? null : totalAPayer,
         note: NOTE_FRAIS_ADMIN_OFFICIELS,
       };
       // BUG-003 : purger les clés héritées d'un draft backend puis reconstruire
@@ -1220,6 +1232,7 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
       const envoiMsg = "DEBUG ENVOI SOUSCRIPTION :\n" +
         "prix: " + payload.prix + "\n" +
         "totalPrice: " + totalPrice + "\n" +
+        "totalAPayer (honoraires + frais admin): " + totalAPayer + "\n" +
         "currentPack: " + (currentPack ? currentPack.label + " (" + currentPack.priceFCFA + ")" : "null") + "\n" +
         "form.pack: " + form.pack + "\n" +
         "form.periodicite: " + form.periodicite + "\n" +
@@ -2232,16 +2245,26 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                                   {fmtPrix(totalPrice)}
                                 </td>
                               </tr>
+                              {!SUR_DEVIS && adminSomme > 0 && (
+                                <tr>
+                                  <td style={{ padding: 10, borderBottom: "1px solid var(--color-border)", fontSize: "0.86rem" }}>
+                                    Frais administratifs officiels (encaissés avec les honoraires)
+                                  </td>
+                                  <td style={{ textAlign: "right", padding: 10, borderBottom: "1px solid var(--color-border)", fontSize: "0.86rem" }}>
+                                    {fmtPrix(adminSomme)}
+                                  </td>
+                                </tr>
+                              )}
                               <tr style={{ background: "var(--color-bg-alt)", fontWeight: 700 }}>
                                 <td style={{ padding: "12px 10px" }}>{spec.invoiceDetail.totalLabel || "Total"}</td>
                                 <td style={{ textAlign: "right", padding: "12px 10px" }}>
-                                  {fmtPrix(totalPrice)}
+                                  {fmtPrix(totalAPayer)}
                                 </td>
                               </tr>
                             </tbody>
                           </table>
                           <p style={{ fontSize: "0.78rem", color: "var(--color-text-muted)", marginTop: 10 }}>
-                            {spec.invoiceDetail.footer || ""} {totalPrice.toLocaleString("fr-FR")} {spec.invoiceDetail.footerEnd || ""}
+                            {spec.invoiceDetail.footer || ""} {totalAPayer.toLocaleString("fr-FR")} {spec.invoiceDetail.footerEnd || ""}
                           </p>
                         </div>
                       )}
@@ -2460,16 +2483,26 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                                     {fmtPrix(totalPrice)}
                                   </td>
                                 </tr>
+                                {!SUR_DEVIS && adminSomme > 0 && (
+                                  <tr>
+                                    <td style={{ padding: 10, borderBottom: "1px solid var(--color-border)", fontSize: "0.86rem" }}>
+                                      Frais administratifs officiels (encaissés avec les honoraires)
+                                    </td>
+                                    <td style={{ textAlign: "right", padding: 10, borderBottom: "1px solid var(--color-border)", fontSize: "0.86rem" }}>
+                                      {fmtPrix(adminSomme)}
+                                    </td>
+                                  </tr>
+                                )}
                                 <tr style={{ background: "var(--color-bg-alt)", fontWeight: 700 }}>
                                   <td style={{ padding: "12px 10px" }}>{spec.invoiceDetail.totalLabel || "Total"}</td>
                                   <td style={{ textAlign: "right", padding: "12px 10px" }}>
-                                    {fmtPrix(totalPrice)}
+                                    {fmtPrix(totalAPayer)}
                                   </td>
                                 </tr>
                               </tbody>
                             </table>
                             <p style={{ fontSize: "0.78rem", color: "var(--color-text-muted)", marginTop: 10 }}>
-                              {spec.invoiceDetail.footer || ""} {totalPrice.toLocaleString("fr-FR")} {spec.invoiceDetail.footerEnd || ""}
+                              {spec.invoiceDetail.footer || ""} {totalAPayer.toLocaleString("fr-FR")} {spec.invoiceDetail.footerEnd || ""}
                             </p>
                           </div>
                         )}
@@ -2594,11 +2627,11 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
               <div className="summary-divider" />
               <div style={{ padding: "6px 0", fontWeight: 700 }}>
                 <span>{SUR_DEVIS ? "Sur devis personnalisé" : "Total à payer"}</span>
-                <span style={{ float: "right" }}>{fmtPrix(totalPrice)}</span>
+                <span style={{ float: "right" }}>{fmtPrix(totalAPayer)}</span>
               </div>
               {!SUR_DEVIS && fraisAdmin.lignesAdmin.length > 0 && (
                 <p style={{ margin: "4px 0 0", fontSize: "0.72rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>
-                  Hors frais administratifs officiels, facturés au coût réel (voir le détail tarifaire à l'étape finale).
+                  Frais administratifs officiels inclus dans ce total — encaissés ensemble avec les honoraires via CamPay (aucun règlement à faire ailleurs).
                 </p>
               )}
               <div className="summary-secure-badge" style={{ marginTop: 10 }}>
