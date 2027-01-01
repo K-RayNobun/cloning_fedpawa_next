@@ -61,6 +61,20 @@ export const CONTRATS_CATEGORIES: ContratCategory[] = [
 /** Liste plate des 20 types (ordre exact du document). */
 export const CONTRATS_TYPES: ContratType[] = CONTRATS_CATEGORIES.flatMap((c) => c.types);
 
+/** Option « Autre » (mandat 2027-01) : en fin de liste — sélection → modale
+ *  d'orientation vers le support (mode « Type de contrat ») + devis
+ *  personnalisé (code pack « contrats-autre », prix 0 côté API). */
+export const CONTRATS_AUTRE_ID = "contrats-autre";
+
+/** Catégorie terminale de la combobox : l'option « Autre ». */
+export const CONTRATS_AUTRE_GROUPE: ContratCategory = {
+  id: "autre",
+  label: "Hors catalogue",
+  types: [
+    { id: CONTRATS_AUTRE_ID, label: "Autre — mon type de contrat n'est pas listé", price: 0 },
+  ],
+};
+
 /** Retrouve un type par son code pack. */
 export function contratTypeById(id: string): ContratType | undefined {
   return CONTRATS_TYPES.find((t) => t.id === id);

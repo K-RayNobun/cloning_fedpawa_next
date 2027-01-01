@@ -1560,13 +1560,18 @@ const SERVICES_DEVIS: { id: string; label: string }[] = [
   { id: "domiciliation", label: "Domiciliation d'Entreprise" },
 ];
 
-/** Types de demande support — catégorisent les tickets pour le suivi admin. */
+/** Types de demande support — catégorisent les tickets pour le suivi admin.
+ *  Mandat 2027-01 : « type-de-contrat » = 3e mode dédié aux clients qui ne
+ *  trouvent pas leur type de contrat dans le catalogue (modale « Autre » du
+ *  formulaire de souscription) — le support sait d'emblée qu'il s'agit d'un
+ *  problème de type de contrat. */
 const SUPPORT_TICKET_TYPES = [
   { id: "renseignement", label: "Renseignement" },
   { id: "assistance", label: "Assistance technique" },
   { id: "facturation", label: "Facturation & paiement" },
   { id: "devis", label: "Demande de devis personnalisé" },
   { id: "reclamation", label: "Réclamation" },
+  { id: "type-de-contrat", label: "Type de contrat" },
   { id: "autre", label: "Autre" },
 ] as const;
 
@@ -1744,17 +1749,25 @@ function TabSupport() {
   const [replyAdminText, setReplyAdminText] = useState("");
 
   // ---- Mode « Devis personnalisé » (mandat grille officielle) ----
-  const [mode, setMode] = useState<"message" | "devis">("message");
+  // ---- Mode « Type de contrat » (mandat 2027-01, 3e mode) : depuis la
+  //      modale « Autre » du formulaire de souscription — le client décrit
+  //      son problème de type de contrat, l'entreprise est facultative.
+  const [mode, setMode] = useState<"message" | "devis" | "contrat">("message");
   const [devisService, setDevisService] = useState("creation-entreprise");
   const [devisCriteres, setDevisCriteres] = useState<string[]>([]);
   const [devisMessage, setDevisMessage] = useState("");
   const [devisTouched, setDevisTouched] = useState(false);
+  const [contratEntreprise, setContratEntreprise] = useState("");
+  const [contratDescription, setContratDescription] = useState("");
 
   // ?mode=devis&service=… (CTA de la page /souscription/devis-personnalise)
   // + contexte mémorisé en phase 1 (service + critères → devis personnalisé).
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("mode") === "devis") setMode("devis");
+    // Mandat 2027-01 : modale « Autre » du formulaire de souscription →
+    // ouverture directe du 3e mode « Type de contrat ».
+    if (params.get("mode") === "contrat") setMode("contrat");
     // Pré-remplissage « requête de clarification » (lien depuis les
     // formulaires de souscription) : type « Renseignement » + sujet proposé.
     const typParam = params.get("type");
@@ -1884,6 +1897,46 @@ function TabSupport() {
     }
   };
 
+  // ---- Mode « Type de contrat » : envoi d'un ticket catégorisé ----
+  const onSubmitContrat = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!contratDescription.trim()) return;
+    setSending(true);
+    let tempTicket: ApiTicket | null = null;
+    try {
+      const entreprise = contratEntreprise.trim();
+      const sujet = entreprise
+        ? `Type de contrat adapté — ${entreprise}`.slice(0, 150)
+        : "Type de contrat adapté à ma situation";
+      const corps = entreprise
+        ? `Entreprise : ${entreprise}\n\n${contratDescription.trim()}`
+        : contratDescription.trim();
+      const tt: ApiTicket = {
+        id: nextTicketId,
+        sujet,
+        message: corps,
+        type: "type-de-contrat",
+        statut: "en_cours",
+        created_at: new Date().toISOString(),
+        reponse: null,
+        reponse_at: null,
+      };
+      tempTicket = tt;
+      setTickets((prev) => (prev ? [tt, ...prev] : [tt]));
+      setNextTicketId((id) => id - 1);
+      await apiAuthPost("/api/v1/support", { type: "type-de-contrat", sujet, message: corps });
+      toast("Votre demande « Type de contrat » a été transmise. Un conseiller vous répond sous 24h.", "success");
+      setContratEntreprise("");
+      setContratDescription("");
+      reloadTickets();
+    } catch (err) {
+      setTickets((prev) => (prev ? prev.filter((t) => t.id !== tempTicket?.id) : prev));
+      toast(err instanceof Error ? err.message : "Erreur d'envoi.", "error");
+    } finally {
+      setSending(false);
+    }
+  };
+
   const ticketBadge = (st: string | null | undefined) => {
     if (st === "resolved" || st === "closed") return <span className="badge badge-success">Résolu</span>;
     if (st === "répondu" || st === "repondu") return <span className="badge badge-success">Répondu</span>;
@@ -1976,6 +2029,24 @@ function TabSupport() {
             }}
           >
             Devis personnalisé
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "contrat"}
+            onClick={() => setMode("contrat")}
+            style={{
+              padding: "9px 18px",
+              border: 0,
+              borderLeft: "1px solid var(--color-border)",
+              cursor: "pointer",
+              fontSize: "0.85rem",
+              fontWeight: 700,
+              background: mode === "contrat" ? "var(--color-primary, #15294D)" : "transparent",
+              color: mode === "contrat" ? "#fff" : "var(--color-text-main)",
+            }}
+          >
+            Type de contrat
           </button>
         </div>
 
@@ -2086,6 +2157,50 @@ function TabSupport() {
             <button type="submit" className={"btn btn-primary" + (sending ? " is-loading" : "")} disabled={sending}>
               {sending && <span className="btn-spinner" />}
               {sending ? "Envoi..." : "Solliciter mon devis personnalisé"}</button>
+          </form>
+        )}
+
+        {mode === "contrat" && (
+          <form id="contratForm" onSubmit={onSubmitContrat}>
+            <p style={{ fontSize: "0.9rem", color: "var(--color-text-muted)", lineHeight: 1.6, marginTop: 0 }}>
+              Vous ne trouvez pas votre type de contrat dans le formulaire de souscription ?
+              Décrivez votre situation ici : notre équipe identifie le contrat adapté
+              et vous oriente. Votre demande est automatiquement catégorisée
+              « Type de contrat » pour un traitement plus rapide.
+            </p>
+            <div className="form-group">
+              <label htmlFor="contrat-entreprise">Entreprise (facultatif)</label>
+              <input
+                type="text"
+                id="contrat-entreprise"
+                name="entreprise"
+                className="form-control"
+                placeholder="Exemple : FEDPAWA SARL — laissez vide si vous n'en avez pas encore"
+                maxLength={255}
+                value={contratEntreprise}
+                onChange={(e) => setContratEntreprise(e.target.value)}
+              />
+              <small style={{ color: "var(--color-text-muted)", fontSize: "0.78rem" }}>
+                Facultatif : vous pouvez souscrire sans avoir d'entreprise.
+              </small>
+            </div>
+            <div className="form-group">
+              <label htmlFor="contrat-description">Description du problème</label>
+              <textarea
+                id="contrat-description"
+                name="description"
+                className="form-control"
+                rows={6}
+                maxLength={5000}
+                required
+                placeholder="Décrivez votre situation et le type de contrat que vous recherchez..."
+                value={contratDescription}
+                onChange={(e) => setContratDescription(e.target.value)}
+              />
+            </div>
+            <button type="submit" className={"btn btn-primary" + (sending ? " is-loading" : "")} disabled={sending}>
+              {sending && <span className="btn-spinner" />}
+              {sending ? "Envoi..." : "Envoyer au support"}</button>
           </form>
         )}
 

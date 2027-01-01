@@ -198,12 +198,16 @@ export default function ComboboxField({
             left: 0,
             right: 0,
             top: "100%",
-            marginTop: 4,
+            // Mandat 2027-01 : la liste est DIRECTEMENT COLLÉE au champ
+            // d'input, comme un véritable drop-down (aucun espace entre
+            // le champ et les options ; bord supérieur droit).
+            marginTop: 0,
             maxHeight: 280,
             overflowY: "auto",
             background: "var(--color-bg-main, #fff)",
             border: "1px solid var(--color-border, #ddd)",
-            borderRadius: 8,
+            borderTop: "1px solid var(--color-border, #ddd)",
+            borderRadius: "0 0 8px 8px",
             boxShadow: "0 12px 32px rgba(8,12,24,0.18)",
           }}
         >

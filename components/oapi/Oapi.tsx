@@ -247,7 +247,7 @@ export default function Oapi({ locale = "fr" }: OapiProps) {
             className="oapi-pricing-note"
             dangerouslySetInnerHTML={{ __html: t.pricingNote }}
           />
-          <GrilleFeesAdmin service="oapi" />
+          <GrilleFeesAdmin service="oapi" locale={locale} />
         </div>
       </section>
     </>

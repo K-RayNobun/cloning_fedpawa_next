@@ -75,6 +75,22 @@ export default function Creation({ locale = "fr" }: CreationProps) {
   const t = getPageDictionary(locale, "creation_entreprise");
   const routes = routesFor(locale);
 
+  /** Bloc prix affiché sous la description de chaque forme juridique
+   *  (mandat 2027-01 : prix détaillés, SANS total pour la SARL — les
+   *  timbres n'ont pas de prix fixe). */
+  const prixStyle = {
+    marginTop: 14,
+    paddingTop: 12,
+    borderTop: "1px dashed var(--color-border, #e2e8f0)",
+    display: "grid",
+    gap: 5,
+  } as const;
+  const prixLigne = {
+    fontSize: "0.83rem",
+    color: "var(--color-text-main, #1f2937)",
+    fontWeight: 500,
+  } as const;
+
   return (
     <>
       {/* ============== HERO ============== */}
@@ -209,18 +225,41 @@ export default function Creation({ locale = "fr" }: CreationProps) {
             <div className="form-card">
               <h4>{t.form1Title}</h4>
               <p>{t.form1Text}</p>
+              <div className="form-card-prix" style={prixStyle}>
+                <strong style={{ fontSize: "1.02rem", color: "var(--color-heading, #15294D)" }}>
+                  {t.form1PrixMain}
+                </strong>
+                <span style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
+                  {t.form1PrixNote}
+                </span>
+              </div>
             </div>
             <div className="form-card">
               <h4>{t.form2Title}</h4>
               <p>{t.form2Text}</p>
+              <div className="form-card-prix" style={prixStyle}>
+                <span style={prixLigne}>{t.form2PrixAdmin}</span>
+                <span style={prixLigne}>{t.form2PrixTimbres}</span>
+                <span style={prixLigne}>{t.form2PrixFed}</span>
+              </div>
             </div>
             <div className="form-card">
               <h4>{t.form3Title}</h4>
               <p>{t.form3Text}</p>
+              <div className="form-card-prix" style={prixStyle}>
+                <strong style={{ fontSize: "0.95rem", color: "#8a6d1a" }}>
+                  {t.form3PrixDevis}
+                </strong>
+              </div>
             </div>
             <div className="form-card">
               <h4>{t.form4Title}</h4>
               <p>{t.form4Text}</p>
+              <div className="form-card-prix" style={prixStyle}>
+                <strong style={{ fontSize: "0.95rem", color: "#8a6d1a" }}>
+                  {t.form4PrixDevis}
+                </strong>
+              </div>
             </div>
           </div>
         </div>
@@ -291,7 +330,7 @@ export default function Creation({ locale = "fr" }: CreationProps) {
             className="oapi-pricing-note"
             dangerouslySetInnerHTML={{ __html: t.pricingNote }}
           />
-          <GrilleFeesAdmin service="creation" />
+          <GrilleFeesAdmin service="creation" locale={locale} />
         </div>
       </section>
     </>

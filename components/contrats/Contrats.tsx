@@ -265,7 +265,7 @@ export default function Contrats({ locale = "fr" }: ContratsProps) {
             className="oapi-pricing-note"
             dangerouslySetInnerHTML={{ __html: t.pricingNote }}
           />
-          <GrilleFeesAdmin service="contrats" />
+          <GrilleFeesAdmin service="contrats" locale={locale} />
         </div>
       </section>
     </>

@@ -18,7 +18,7 @@ import { isEmailNonVerifieError } from "@/lib/verification";
 import { useEmailVerification } from "@/components/verification/EmailVerificationProvider";
 import { routesFor } from "@/lib/routes";
 import ComboboxField, { type ComboboxGroup } from "@/components/souscription-generique/ComboboxField";
-import { CONTRATS_CATEGORIES } from "@/lib/contrats-types";
+import { CONTRATS_CATEGORIES, CONTRATS_AUTRE_GROUPE, CONTRATS_AUTRE_ID } from "@/lib/contrats-types";
 import {
   evalueFraisAdmin,
   NOTE_FRAIS_ADMIN_OFFICIELS,
@@ -293,10 +293,13 @@ function meKeyFor(fieldName: string): string {
   return map[fieldName] ?? fieldName;
 }
 
-/** Groupes d'options d'une combobox (source unique : lib/contrats-types.ts). */
+/** Groupes d'options d'une combobox (source unique : lib/contrats-types.ts).
+ *  Mandat 2027-01 : un groupe terminal « Hors catalogue » avec l'option
+ *  « Autre » est ajouté en fin de liste — sa sélection ouvre la modale
+ *  d'orientation vers le support (mode « Type de contrat »). */
 function comboboxGroupsFor(field: FieldSpec): ComboboxGroup[] {
   if (field.comboboxSource === "contrats-types") {
-    return CONTRATS_CATEGORIES.map((c) => ({
+    return [...CONTRATS_CATEGORIES, CONTRATS_AUTRE_GROUPE].map((c) => ({
       label: c.label,
       options: c.types.map((t) => ({ value: t.id, label: t.label, price: t.price })),
     }));
@@ -498,6 +501,10 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
   const [submitting, setSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [smartModal, setSmartModal] = useState<"closed" | "open" | "blocked">("closed");
+  // Mandat 2027-01 — option « Autre » de la combobox types de contrat : sa
+  // sélection ouvre une modale qui oriente vers le support (3e mode « Type
+  // de contrat » de l'Espace Client).
+  const [modalAutreOuverte, setModalAutreOuverte] = useState(false);
   const [savedDraft, setSavedDraft] = useState<any | null>(null);
   const [draftResolved, setDraftResolved] = useState(false);
   const [dragOver, setDragOver] = useState<string | null>(null);
@@ -675,6 +682,36 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
       /* ignoré */
     }
   }, [spec.urlPackParam]);
+
+  // ---------- Pré-remplissage par paramètres URL (mandat 2027-01) ----------
+  // Les tableaux de frais administratifs (GrilleFeesAdmin) sont cliquables :
+  // chaque ligne pointe vers ce formulaire avec ?formeJuridique=SARLU&
+  // capital=… / ?caEstime=… / ?typeActif=Marque / ?typeContrat=contrats-nda.
+  // Un paramètre n'est appliqué QUE s'il correspond à un champ réel du spec
+  // (jamais step / pack / options / fichiers). Le formulaire s'ouvre à
+  // l'étape 1, pré-rempli selon le pack / régime / forfait de la ligne cliquée.
+  useEffect(() => {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const nomsChamps = new Set<string>();
+      for (const st of spec.steps) {
+        for (const f of st.fields ?? []) nomsChamps.add(f.name);
+      }
+      let applique = false;
+      sp.forEach((valeur, cle) => {
+        if (nomsChamps.has(cle) && valeur) {
+          set(cle, valeur);
+          applique = true;
+        }
+      });
+      if (applique) setStep(1);
+    } catch {
+      /* ignoré */
+    }
+    // Une seule application au montage du spec (les valeurs restent ensuite
+    // éditables par l'utilisateur).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spec]);
 
   // ---------- Chargement brouillon ----------
 
@@ -1691,7 +1728,12 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                                 required={fieldRequired}
                                 groups={comboboxGroupsFor(field)}
                                 value={form[field.name] || ""}
-                                onChange={(v) => set(field.name, v)}
+                                onChange={(v) => {
+                                  set(field.name, v);
+                                  // Mandat 2027-01 : l'option « Autre » ouvre la
+                                  // modale d'orientation vers le support.
+                                  if (v === CONTRATS_AUTRE_ID) setModalAutreOuverte(true);
+                                }}
                                 error={Boolean(fieldErrors[field.name])}
                                 helpNoteHtml={field.helpNoteHtml}
                                 supportHref={routes.espaceClient + "?tab=support"}
@@ -2205,8 +2247,12 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                       )}
                       {/* Détail tarifaire officiel — honoraires FEDPAWA vs frais
                           administratifs (visible dès la souscription, mandat
-                          GRILLE FEDPAWA.pdf) */}
-                      {stepDef.id === step && step === TOTAL_STEPS && (
+                          GRILLE FEDPAWA.pdf). N'apparaît QUE si le service a
+                          réellement des frais administratifs : la domiciliation
+                          n'est pas concernée (mandat 2027-01) — pas de carte
+                          « Grille officielle » sur son étape KYC/validation. */}
+                      {stepDef.id === step && step === TOTAL_STEPS &&
+                        (fraisAdmin.lignesAdmin.length > 0 || fraisAdmin.surDevis) && (
                         <div
                           className="frais-admin-recap"
                           style={{
@@ -2612,6 +2658,47 @@ export default function GeneriqueFormulaire({ locale = "fr", spec, onSubmit }: G
                   {t.smartUnderstood}
                 </button>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mandat 2027-01 — modale « Autre » (types de contrat) : le texte
+          « Vous ne connaissez pas le type de contrat adapté à votre
+          situation ? » vit ICI (il n'est plus affiché sous la combobox),
+          avec un bouton qui mène au support — 3e mode « Type de contrat ». */}
+      {modalAutreOuverte && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(8,12,24,0.55)", backdropFilter: "blur(2px)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+          <div role="dialog" aria-modal="true" aria-label="Type de contrat adapté à votre situation" style={{ background: "var(--color-bg-main)", borderRadius: 14, maxWidth: 560, width: "100%", padding: 28, boxShadow: "0 20px 60px rgba(0,0,0,0.3)", border: "1px solid var(--color-border)" }}>
+            <h3 style={{ marginBottom: 10, fontSize: "1.05rem" }}>
+              Vous ne connaissez pas le type de contrat adapté à votre situation&nbsp;?
+            </h3>
+            <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.6, margin: "0 0 10px" }}>
+              Aucun souci : notre équipe identifie avec vous le contrat qui correspond
+              à votre besoin (contrat social, commercial, de travail, de prestation,
+              de confidentialité ou autre acte sur mesure).
+            </p>
+            <p style={{ fontSize: "0.9rem", color: "var(--color-text-main)", lineHeight: 1.6, margin: 0 }}>
+              Ouvrez l'onglet <strong>Support</strong> de votre Espace Client : le mode
+              <strong> « Type de contrat »</strong> y est dédié — votre demande est
+              directement catégorisée et traitée plus vite.
+            </p>
+            <div style={{ display: "grid", gap: 10, marginTop: 20 }}>
+              <a
+                className="btn btn-primary"
+                style={{ width: "100%", textAlign: "center" }}
+                href={`${routes.espaceClient}?tab=support&mode=contrat`}
+              >
+                Ouvrir le support — mode « Type de contrat »
+              </a>
+              <button
+                type="button"
+                className="btn btn-outline"
+                style={{ width: "100%" }}
+                onClick={() => setModalAutreOuverte(false)}
+              >
+                Continuer avec « Autre »
+              </button>
             </div>
           </div>
         </div>

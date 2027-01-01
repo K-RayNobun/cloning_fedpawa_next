@@ -32,6 +32,7 @@ export const GRILLE_OFFICIELLE: Record<"creation" | "fiscalite" | "oapi" | "cont
         title: "Création d'entreprise — formes et seuils (Loi n° 2016/014)",
         columns: ["Forme / Seuil de capital social", "Modalité juridique (Notaire)", "Frais administratifs & timbres", "Honoraires FEDPAWA"],
         rows: [
+          ["Établissement (Nom propre)", "Acte sous seing privé (CFCE)", "Inclus dans le forfait", "90 000 FCFA (tout inclus)"],
           ["SARL pluripersonnelle — capital de 100 000 à 1 000 000 FCFA", "Acte sous seing privé (notaire facultatif ; CFCE)", "110 000 FCFA + timbres (min. 20 000 F)", "100 000 FCFA"],
           ["SARL Unipersonnelle (SARLU) — quel que soit le capital", "Acte sous seing privé (notaire facultatif)", "110 000 FCFA + timbres (min. 20 000 F)", "100 000 FCFA"],
           ["SARL pluripersonnelle — capital strictement supérieur à 1 000 000 FCFA", "Acte notarié obligatoire (passage direct chez le notaire)", "Selon barème notarial & enregistrement", "SUR DEVIS PERSONNALISÉ"],
@@ -128,4 +129,95 @@ export const GRILLE_OFFICIELLE: Record<"creation" | "fiscalite" | "oapi" | "cont
       },
     ],
   },
+};
+
+/* ==========================================================
+   LIENS DE SOUSCRIPTION PRÉ-REMPLIE (mandat 2027-01)
+   Chaque ligne des tableaux ci-dessus est CLIQUABLE : le lien
+   ouvre le formulaire de souscription du service correspondant
+   avec les valeurs pré-remplies de la ligne (forme, capital,
+   régime, CA, type d'actif, code pack).
+   Structure : service → [tableaux] → [lignes] (aligné sur les
+   index de GRILLE_OFFICIELLE ; null = ligne non cliquable).
+   ========================================================== */
+
+export const GRILLE_LIENS: Record<
+  "creation" | "fiscalite" | "oapi" | "contrats",
+  (string | null)[][]
+> = {
+  creation: [
+    [
+      // Établissement (Nom propre) — forfait tout inclus.
+      "/souscription/creation-entreprise?formeJuridique=%C3%89tablissement%20(Nom%20propre)",
+      // SARL pluripersonnelle — capital 100 000 à 1 000 000.
+      "/souscription/creation-entreprise?formeJuridique=SARL&capital=1000000",
+      // SARLU — quel que soit le capital.
+      "/souscription/creation-entreprise?formeJuridique=SARLU&capital=1000000",
+      // SARL pluripersonnelle — capital > 1 000 000 (acte notarié → devis).
+      "/souscription/creation-entreprise?formeJuridique=SARL&capital=1500000",
+      // SA, SAS ou création volontaire chez le notaire (→ devis).
+      "/souscription/creation-entreprise?formeJuridique=SAS",
+      // Restructuration et transformations (→ devis).
+      "/souscription/creation-entreprise?formeJuridique=Autre",
+    ],
+  ],
+  fiscalite: [
+    [
+      "/souscription/conseil-fiscal?caEstime=300000",
+      "/souscription/conseil-fiscal?caEstime=750000",
+      "/souscription/conseil-fiscal?caEstime=1200000",
+      "/souscription/conseil-fiscal?caEstime=1700000",
+      "/souscription/conseil-fiscal?caEstime=2200000",
+      "/souscription/conseil-fiscal?caEstime=3500000",
+      "/souscription/conseil-fiscal?caEstime=7000000",
+      "/souscription/conseil-fiscal?caEstime=15000000",
+      "/souscription/conseil-fiscal?caEstime=25000000",
+      "/souscription/conseil-fiscal?caEstime=40000000",
+      // Régime du Réel (CA ≥ 50 M).
+      "/souscription/conseil-fiscal?caEstime=60000000",
+    ],
+  ],
+  oapi: [
+    [
+      "/souscription/oapi?typeActif=Invention%20(brevet)",
+      "/souscription/oapi?typeActif=Mod%C3%A8le%20d'utilit%C3%A9",
+      "/souscription/oapi?typeActif=Marque",
+      "/souscription/oapi?typeActif=Nom%20commercial",
+      "/souscription/oapi?typeActif=Droit%20d'auteur%20(logiciel%20%26%20application)",
+      "/souscription/oapi?typeActif=Dessin%20et%20mod%C3%A8le%20esth%C3%A9tique",
+      "/souscription/oapi?typeActif=Indication%20g%C3%A9ographique",
+      "/souscription/oapi?typeActif=Obtention%20v%C3%A9g%C3%A9tale",
+    ],
+  ],
+  contrats: [
+    // Table A — forfaits actes standards.
+    [
+      "/souscription/contrats?typeContrat=contrats-garantie-cautionnement",
+      "/souscription/contrats?typeContrat=contrats-mandat-procuration",
+      "/souscription/contrats?typeContrat=contrats-avenant",
+      "/souscription/contrats?typeContrat=contrats-nda",
+      "/souscription/contrats?typeContrat=contrats-travail",
+      "/souscription/contrats?typeContrat=contrats-prestation-simple",
+      "/souscription/contrats?typeContrat=contrats-cgv-cgu",
+      "/souscription/contrats?typeContrat=contrats-bail",
+    ],
+    // Table B — forfaits actes complexes.
+    [
+      "/souscription/contrats?typeContrat=contrats-location-gerance",
+      "/souscription/contrats?typeContrat=contrats-sous-traitance",
+      "/souscription/contrats?typeContrat=contrats-informatique",
+      "/souscription/contrats?typeContrat=contrats-distribution-franchise",
+      "/souscription/contrats?typeContrat=contrats-cession-fonds",
+      "/souscription/contrats?typeContrat=contrats-partenariat-jv",
+      "/souscription/contrats?typeContrat=contrats-pacte-associes",
+    ],
+    // Table C — audits de tiers (devis personnalisé).
+    [
+      "/souscription/contrats?typeContrat=contrats-audit-pi",
+      "/souscription/contrats?typeContrat=contrats-audit-ohada",
+      "/souscription/contrats?typeContrat=contrats-audit-social",
+      "/souscription/contrats?typeContrat=contrats-audit-portfolio",
+      "/souscription/contrats?typeContrat=contrats-audit-dd",
+    ],
+  ],
 };

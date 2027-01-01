@@ -95,6 +95,15 @@ export const creationFr: PageDict = {
   form4Text:
     "Consacrée aux grands projets d'investissement, nécessitant un conseil d'administration structuré.",
 
+  // PRIX DU PANORAMA DES FORMES (mandat 2027-01 — détaillés, sans total)
+  form1PrixMain: "90 000 FCFA",
+  form1PrixNote: "Honoraires FEDPAWA et frais administratifs inclus",
+  form2PrixAdmin: "Frais administratifs : 110 000 FCFA",
+  form2PrixTimbres: "Timbres : à partir de 20 000 FCFA (prix variable)",
+  form2PrixFed: "Honoraires FEDPAWA : 100 000 FCFA",
+  form3PrixDevis: "Sur devis personnalisé",
+  form4PrixDevis: "Sur devis personnalisé",
+
   // TARIFS
   pricingKicker: "Conditions Tarifaires",
   pricingTitle: "Tarification Claire et Transparente",
@@ -214,6 +223,15 @@ export const creationEn: PageDict = {
   form4Title: "SA (Public Limited Company)",
   form4Text:
     "Reserved for large investment projects requiring a structured board of directors.",
+
+  // PANORAMA PRICES (mandate 2027-01 — itemized, no total)
+  form1PrixMain: "90 000 FCFA",
+  form1PrixNote: "FEDPAWA fees and administrative costs included",
+  form2PrixAdmin: "Administrative costs: 110 000 FCFA",
+  form2PrixTimbres: "Stamp duty: from 20 000 FCFA (variable)",
+  form2PrixFed: "FEDPAWA fees: 100 000 FCFA",
+  form3PrixDevis: "Custom quote",
+  form4PrixDevis: "Custom quote",
 
   // TARIFS
   pricingKicker: "Conditions Tarifaires",

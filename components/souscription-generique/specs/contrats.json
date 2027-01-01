@@ -21,8 +21,7 @@
           "comboboxSource": "contrats-types",
           "placeholder": "Ex. : audit, bail, NDA, sous-traitance…",
           "required": true,
-          "errorRequired": "Veuillez sélectionner le type de contrat",
-          "helpNoteHtml": "Vous ne connaissez pas le type de contrat adapté à votre situation ? Vous pouvez <a href=\"https://wa.me/237691704802?text=Bonjour%20FEDPAWA%2C%20j%27aimerais%20une%20pr%C3%A9cision%20sur%20le%20type%20de%20contrat%20adapt%C3%A9%20%C3%A0%20ma%20situation.\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"text-decoration:underline\">contacter rapidement un conseiller via WhatsApp</a> ou <a href=\"{supportHref}&type=renseignement&sujet=Pr%C3%A9cision%20sur%20le%20type%20de%20contrat%20adapt%C3%A9\" style=\"text-decoration:underline\">formuler une requête de clarification via l'onglet Support</a> de votre espace client (type « Renseignement » pré-sélectionné)."
+          "errorRequired": "Veuillez sélectionner le type de contrat"
         }
       ]
     },
@@ -36,16 +35,16 @@
           "label": "Nom de l'entreprise",
           "type": "text",
           "placeholder": "Exemple : FEDPAWA SARL",
-          "required": true,
-          "errorRequired": "Le nom de l'entreprise est requis"
+          "hint": "Facultatif — une personne physique peut souscrire sans entreprise",
+          "required": false
         },
         {
-          "name": "objetSocial",
-          "label": "Objet social",
+          "name": "descriptionProbleme",
+          "label": "Description du problème",
           "type": "textarea",
-          "placeholder": "Décrivez l'activité de votre entreprise.",
+          "placeholder": "Décrivez votre besoin ou le problème pour lequel vous avez besoin de ce contrat.",
           "required": true,
-          "errorRequired": "L'objet social est requis",
+          "errorRequired": "La description du problème est requise",
           "rows": 4
         },
         {
@@ -53,8 +52,8 @@
           "label": "Forme juridique",
           "type": "select",
           "placeholder": "Sélectionner la forme juridique",
-          "required": true,
-          "errorRequired": "La forme juridique est requise",
+          "hint": "Facultatif — vous n'avez pas forcément besoin d'avoir une entreprise",
+          "required": false,
           "options": [
             "SARL",
             "SARLU",
@@ -70,16 +69,16 @@
           "label": "RCCM",
           "type": "text",
           "placeholder": "Numéro RCCM",
-          "required": true,
-          "errorRequired": "Le RCCM est requis"
+          "hint": "Facultatif — laissez vide si vous n'avez pas encore de RCCM",
+          "required": false
         },
         {
           "name": "niu",
           "label": "NIU",
           "type": "text",
           "placeholder": "Numéro NIU",
-          "required": true,
-          "errorRequired": "Le NIU est requis"
+          "hint": "Facultatif — laissez vide si vous n'avez pas encore de NIU",
+          "required": false
         }
       ]
     },

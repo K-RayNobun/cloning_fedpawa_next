@@ -287,7 +287,7 @@ export default function Fiscalite({ locale = "fr" }: FiscaliteProps) {
             className="oapi-pricing-note"
             dangerouslySetInnerHTML={{ __html: t.pricingNote }}
           />
-          <GrilleFeesAdmin service="fiscalite" />
+          <GrilleFeesAdmin service="fiscalite" locale={locale} />
         </div>
       </section>
     </>

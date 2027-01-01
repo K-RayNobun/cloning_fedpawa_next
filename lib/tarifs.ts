@@ -59,6 +59,14 @@ export const TARIF_CREATION = {
   note: "Frais FEDPAWA. Les frais administratifs & timbres (110 000 FCFA + timbres) sont des frais officiels facturés au coût réel.",
 } as const;
 
+/** Établissement (Nom propre) — forfait TOUT INCLUS (mandat 2027-01) :
+ *  90 000 FCFA couvre les honoraires FEDPAWA ET les frais administratifs. */
+export const TARIF_CREATION_ETABLISSEMENT = {
+  packCode: "creation-etablissement",
+  prixFCFA: 90000,
+  note: "Honoraires FEDPAWA et frais administratifs inclus — tout est couvert par ce forfait.",
+} as const;
+
 /** Actes relevant d'un DEVIS PERSONNALISÉ (acte notarié obligatoire). */
 export const CREATION_SUR_DEVIS: {
   valeurFormeJuridique: RegExp;
@@ -266,6 +274,7 @@ export function forfaitPourActe(acte: string | null | undefined): ForfaitContrat
 export const TARIFS_GRILLE: Record<string, number> = {
   ...PACKS_DOMICILIATION,
   [TARIF_CREATION.packCode]: TARIF_CREATION.prixFCFA,
+  [TARIF_CREATION_ETABLISSEMENT.packCode]: TARIF_CREATION_ETABLISSEMENT.prixFCFA,
   [TARIF_FISCALITE.simplifie.packCode]: TARIF_FISCALITE.simplifie.prixFCFA,
   [TARIF_FISCALITE.cls89.packCode]: TARIF_FISCALITE.cls89.prixFCFA,
   [TARIF_FISCALITE.cls10.packCode]: TARIF_FISCALITE.cls10.prixFCFA,
@@ -273,6 +282,7 @@ export const TARIFS_GRILLE: Record<string, number> = {
   [TARIF_CONTRATS.standard.packCode]: TARIF_CONTRATS.standard.prixFCFA,
   [TARIF_CONTRATS.complexe.packCode]: TARIF_CONTRATS.complexe.prixFCFA,
   [TARIF_CONTRATS.audit.packCode]: TARIF_CONTRATS.audit.prixFCFA,
+  "contrats-autre": 0,
   ...Object.fromEntries(TARIFS_OAPI_TYPES.map((t) => [t.packCode, t.honorairesFCFA ?? 0])),
   ...Object.fromEntries(FORFAITS_CONTRATS.map((f) => [f.packCode, f.honorairesFCFA])),
   ...Object.fromEntries(AUDITS_SUR_DEVIS.map((a) => [a.packCode, 0])),
@@ -285,6 +295,7 @@ export const PACKS_SUR_DEVIS: string[] = [
   ...AUDITS_SUR_DEVIS.map((a) => a.packCode),
   "oapi-brevets",
   "creation-devis",
+  "contrats-autre",
 ];
 
 /** Alias legacy conservés pour compatibilité dossiers anciens (grille D6). */

@@ -25,6 +25,7 @@ import {
   FRAIS_ADMIN_CREATION,
   GRILLE_IGS,
   TARIF_CREATION,
+  TARIF_CREATION_ETABLISSEMENT,
   TARIF_FISCALITE,
   TARIFS_OAPI_TYPES,
   forfaitPourActe,
@@ -71,6 +72,11 @@ const Vide: ResultatFraisAdmin = {
 const FORFAITS_PAR_CODE = new Map(FORFAITS_CONTRATS.map((f) => [f.packCode, f]));
 const AUDITS_PAR_CODE = new Map(AUDITS_SUR_DEVIS.map((a) => [a.packCode, a]));
 
+/** Option « Autre » de la combobox types de contrat (mandat 2027-01).
+ *  Sélection → modale d'orientation vers le support (mode « Type de
+ *  contrat ») + devis personnalisé. */
+export const CONTRATS_AUTRE = "contrats-autre";
+
 /** Contrats : forfait connu → prix fixe ; sinon audit / acte non catalogué → devis. */
 function forfaitOuDevis(
   f: { packCode: string; acte: string; honorairesFCFA?: number | null } | null,
@@ -116,12 +122,18 @@ function evalueCreation(form: Record<string, any>): ResultatFraisAdmin {
   // SARL pluripersonnelle avec capital strictement > 1 000 000 FCFA → acte
   // notarié obligatoire → SUR DEVIS PERSONNALISÉ.
   const capitalEleve = /^SARL$/i.test(forme) && capital != null && capital > 1_000_000;
-  // Formes non forfaitisées par la grille officielle (établissement, GIE,
+  // Établissement (Nom propre) : forfait TOUT INCLUS 90 000 FCFA (mandat
+  // 2027-01) — honoraires FEDPAWA ET frais administratifs couverts.
+  const etablissement =
+    /^\s*Etablissement/i.test(forme.normalize("NFD").replace(/[\u0300-\u036f]/g, "")) ||
+    /^Établissement/i.test(forme);
+  // Autres formes non forfaitisées par la grille officielle (GIE,
   // succursale, autre, restructuration) → SUR DEVIS PERSONNALISÉ.
   const horsForfait =
     forme !== "" &&
     !/^SARL$/i.test(forme) &&
     !/^SARLU$/i.test(forme) &&
+    !etablissement &&
     !critereNotarial;
 
   if (critereNotarial || capitalEleve || horsForfait) {
@@ -142,6 +154,18 @@ function evalueCreation(form: Record<string, any>): ResultatFraisAdmin {
       honoraireFCFA: null,
       honoraireLibelle: "Honoraires FEDPAWA (sur devis personnalisé)",
       packCode: "creation-devis",
+    };
+  }
+
+  // Forfait Établissement (Nom propre) : 90 000 FCFA tout inclus.
+  if (etablissement) {
+    return {
+      surDevis: false,
+      criteresDevis: [],
+      lignesAdmin: [],
+      honoraireFCFA: TARIF_CREATION_ETABLISSEMENT.prixFCFA,
+      honoraireLibelle: "Honoraires FEDPAWA — Établissement (frais administratifs inclus)",
+      packCode: TARIF_CREATION_ETABLISSEMENT.packCode,
     };
   }
 
@@ -285,6 +309,21 @@ function evalueContrats(form: Record<string, any>): ResultatFraisAdmin {
       .map(([, v]) => String(v ?? "").trim()),
   ].filter(Boolean);
   if (candidats.length === 0) return { ...Vide };
+
+  // 0) Option « Autre » (mandat 2027-01) : type de contrat hors catalogue →
+  //    devis personnalisé, critère lisible (pas le code brut).
+  if (candidats[0] === CONTRATS_AUTRE) {
+    return {
+      surDevis: true,
+      criteresDevis: [
+        "type de contrat « Autre » non catalogué dans la grille officielle (à préciser avec notre équipe)",
+      ],
+      lignesAdmin: [],
+      honoraireFCFA: null,
+      honoraireLibelle: "Honoraires FEDPAWA (sur devis personnalisé)",
+      packCode: CONTRATS_AUTRE,
+    };
+  }
 
   // 1) Correspondance directe par packCode (radio du formulaire générique).
   const parCode = FORFAITS_PAR_CODE.get(candidats[0])
