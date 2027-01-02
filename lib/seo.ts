@@ -45,6 +45,16 @@ export function buildMetadata(path: string, locale: "fr" | "en", seo: { title: s
       siteName: "FEDPAWA Corporate Solutions",
       locale: locale === "fr" ? "fr_FR" : "en_US",
       type: "website",
+      // KEEN-0071 : vignette de partage branchée (l'asset existait sans
+      // aucune référence — partages WhatsApp/LinkedIn sans image).
+      images: [
+        {
+          url: `${SITE_URL}/assets/images/og-cover.jpg`,
+          width: 1200,
+          height: 630,
+          alt: "FEDPAWA Corporate Solutions",
+        },
+      ],
     },
   };
 }

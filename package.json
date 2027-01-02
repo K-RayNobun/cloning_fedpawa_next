@@ -25,5 +25,13 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "^19",
     "typescript": "5.9.3"
-  }
+  },
+  "browserslist": [
+    "Chrome >= 90",
+    "Firefox >= 90",
+    "Safari >= 14",
+    "iOS Safari >= 14",
+    "Android WebView >= 90",
+    "Edge >= 90"
+  ]
 }

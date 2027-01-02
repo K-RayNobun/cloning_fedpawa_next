@@ -49,6 +49,8 @@ export interface PublicationMedia {
   nom_origine?: string;
   mime?: string;
   taille_octets?: number;
+  /** KEEN-0078 : transcription textuelle du média vidéo (WCAG 1.2.2). */
+  transcription?: string;
 }
 
 export interface PublicationSummary {

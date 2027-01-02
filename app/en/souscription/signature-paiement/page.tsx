@@ -32,5 +32,7 @@ export default async function EnSignaturePaiementPage({
   // la domiciliation — les autres services vont au paiement directement.
   const sp = await searchParams;
   const service = typeof sp.service === "string" && sp.service ? sp.service : "domiciliation";
-  return <SouscriptionNouveauFlux locale="fr" service={service} />;
+  return // KEEN-0083 : chrome EN (dictionnaire souscription_domiciliation EN existe) ;
+  // les libellés serveur restent FR tant que non traduits (JAMAIS INVENTER).
+  <SouscriptionNouveauFlux locale="en" service={service} />;
 }

@@ -14,7 +14,7 @@ import { SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: { absolute: `OAPI Protection — Online Subscription | FEDPAWA CORPORATE SOLUTIONS` },
-  description: "Subscribe to FEDPAWA OAPI protection: trademark, logo, software, design, patent. (Form served in French pending translation.)",
+  description: "Subscribe to FEDPAWA OAPI protection: trademark, logo, software, design, patent. (Business labels remain in French pending spec translation — no invented translations.)",
   robots: { index: false, follow: true },
   alternates: {
     canonical: SITE_URL + "/en/souscription/oapi",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 
 export default function EnSouscriptionPage() {
   return (
-    <GeneriqueGuarded locale="fr">
+    <GeneriqueGuarded locale="en">
       <GeneriqueFormulaire locale="fr" spec={appliquerTarifsSurSpec(spec as any)} />
     </GeneriqueGuarded>
   );

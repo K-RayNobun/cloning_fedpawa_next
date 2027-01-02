@@ -23,6 +23,14 @@ export type GrilleOfficielle = {
   tables: GrilleTable[];
 };
 
+/**
+ * KEEN-0076 : date de mise à jour du barème — toute page portant des
+ * valeurs à péremption expose un repère de fraîcheur vérifiable.
+ * À incrémenter à CHAQUE révision du barème (DGI/OAPI/honoraires).
+ */
+export const GRILLE_DATE_MISE_A_JOUR = "2027-01-03";
+export const GRILLE_SOURCE = "GRILLE FEDPAWA (document officiel du cabinet)";
+
 export const GRILLE_OFFICIELLE: Record<"creation" | "fiscalite" | "oapi" | "contrats", GrilleOfficielle> = {
   creation: {
     intro:

@@ -5,15 +5,25 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/routes";
 
-/** Chemins privés (source : public/robots.txt) — FR + miroir /en. */
+/** Chemins privés (KEEN-0070 : alignés sur l'arborescence RÉELLE — les
+ * anciens chemins sont conservés pour compat, les routes renommées/
+ * ajoutées sont couvertes). FR + miroir /en. */
 const privatePaths = [
   "/espace-client",
+  "/espace-admin",
   "/admin-dashboard",
+  "/admin",
   "/admin-document",
   "/authentification",
   "/mot-de-passe-oublie",
   "/tunnel-souscription",
   "/souscription-domiciliation",
+  "/souscription",
+  "/souscription-nouveau-flux",
+  "/client",
+  "/notifications",
+  "/contrat-a-signer",
+  "/verification-email",
 ];
 
 export default function robots(): MetadataRoute.Robots {

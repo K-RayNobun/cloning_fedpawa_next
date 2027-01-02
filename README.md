@@ -34,3 +34,15 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Navigateurs supportés (matrice de support, KEEN-0080)
+
+Cible explicite déclarée dans `package.json` (`browserslist`) — le build
+Next compile les JS/CSS pour ces navigateurs :
+
+| Navigateur | Version minimale | Raison |
+|---|---|---|
+| Chrome Android | 90 | cœur de cible mobile |
+| Android WebView (WhatsApp in-app) | 90 | parcours d'arrivée WhatsApp (cible Afrique centrale) |
+| iOS Safari | 14 | AbortSignal.timeout / structuredClone poly-contrôlés |
+| Firefox / Edge desktop | 90 | desktop standard |

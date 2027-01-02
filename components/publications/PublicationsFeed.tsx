@@ -81,14 +81,25 @@ function MediaPreview({
     if (!vid) return null;
     const poster = mediaImage(pub.medias)?.url;
     return (
-      <video
-        className="pub-media-video"
-        src={vid.url}
-        poster={poster}
-        controls
-        preload="metadata"
-        aria-label={`${t.videoLabel} — ${pub.titre}`}
-      />
+      <>
+        {/* KEEN-0078 : voie alternative — si l'admin a déclaré un champ
+            « transcription » sur le média vidéo, il est rendu sous le
+            lecteur (WCAG 1.2.2). Le CMS accepte ce champ optionnel. */}
+        <video
+          className="pub-media-video"
+          src={vid.url}
+          poster={poster}
+          controls
+          preload="metadata"
+          aria-label={`${t.videoLabel} — ${pub.titre}`}
+        />
+        {typeof vid.transcription === "string" && vid.transcription.trim() !== "" ? (
+          <details className="pub-video-transcription" style={{ marginTop: 8, fontSize: "0.9rem", lineHeight: 1.5 }}>
+            <summary>{t.transcription ?? "Transcription"}</summary>
+            <p style={{ whiteSpace: "pre-line" }}>{vid.transcription}</p>
+          </details>
+        ) : null}
+      </>
     );
   }
   if (pub.type === "galerie") {
@@ -97,7 +108,7 @@ function MediaPreview({
     return (
       <div className="pub-gallery" aria-label={t.galleryOpen}>
         {imgs.slice(0, 4).map((m) => (
-          <img key={m.id ?? m.url} src={m.url} alt={pub.titre} loading="lazy" />
+          <img key={m.id ?? m.url} src={m.url} alt={pub.titre} loading="lazy" style={{ width: "100%", height: "auto", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: 8 }} />
         ))}
       </div>
     );

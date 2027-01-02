@@ -15,6 +15,7 @@ export const publicationsFr: PageDict = {
   demoNotice:
     "API indisponible : affichage de données de démonstration (les publications réelles apparaîtront dès que l'API répond).",
   loading: "Chargement des publications…",
+  transcription: "Transcription de la vidéo",
   loadError: "Impossible de charger les publications pour le moment.",
   empty: "Aucune publication pour le moment.",
   readMore: "Lire la publication",
@@ -52,6 +53,7 @@ export const publicationsEn: PageDict = {
   demoNotice:
     "API unavailable: showing demo data (real publications will appear as soon as the API responds).",
   loading: "Loading publications…",
+  transcription: "Video transcript",
   loadError: "Publications cannot be loaded right now.",
   empty: "No publication yet.",
   readMore: "Read publication",

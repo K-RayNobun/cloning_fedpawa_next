@@ -20,7 +20,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "@/lib/api";
-import { GRILLE_LIENS, GRILLE_OFFICIELLE } from "@/lib/grille-officielle";
+import { GRILLE_DATE_MISE_A_JOUR, GRILLE_LIENS, GRILLE_OFFICIELLE } from "@/lib/grille-officielle";
 
 export type GrilleService = keyof typeof GRILLE_OFFICIELLE;
 
@@ -96,6 +96,11 @@ export default function GrilleFeesAdmin({
       </h3>
       <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: 8, lineHeight: 1.55 }}>
         {grille.intro}
+      </p>
+      <p style={{ fontSize: "0.78rem", color: "var(--color-text-muted)", marginBottom: 10 }}>
+        {locale === "en"
+          ? `Updated ${GRILLE_DATE_MISE_A_JOUR} — official fee schedule (source: cabinet's official grid).`
+          : `Mis à jour le ${GRILLE_DATE_MISE_A_JOUR} — barème officiel (source : grille officielle du cabinet).`}
       </p>
       <p
         style={{

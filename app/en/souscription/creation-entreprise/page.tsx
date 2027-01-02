@@ -14,7 +14,7 @@ import { SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: { absolute: `Company Formation — Online Subscription | FEDPAWA CORPORATE SOLUTIONS` },
-  description: "Subscribe to FEDPAWA company formation: 6 steps with expert guidance. (Form served in French pending translation.)",
+  description: "Subscribe to FEDPAWA company formation: 6 steps with expert guidance. (Business labels remain in French pending spec translation — no invented translations.)",
   robots: { index: false, follow: true },
   alternates: {
     canonical: SITE_URL + "/en/souscription/creation-entreprise",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 
 export default function EnSouscriptionPage() {
   return (
-    <GeneriqueGuarded locale="fr">
+    <GeneriqueGuarded locale="en">
       <GeneriqueFormulaire locale="fr" spec={appliquerTarifsSurSpec(spec as any)} />
     </GeneriqueGuarded>
   );

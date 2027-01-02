@@ -14,7 +14,7 @@ import { SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: { absolute: `Legal & Tax Advisory — Online Subscription | FEDPAWA CORPORATE SOLUTIONS` },
-  description: "Subscribe to FEDPAWA legal and tax advisory and monitoring services. (Form served in French pending translation.)",
+  description: "Subscribe to FEDPAWA legal and tax advisory and monitoring services. (Business labels remain in French pending spec translation — no invented translations.)",
   robots: { index: false, follow: true },
   alternates: {
     canonical: SITE_URL + "/en/souscription/conseil-fiscal",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 
 export default function EnSouscriptionPage() {
   return (
-    <GeneriqueGuarded locale="fr">
+    <GeneriqueGuarded locale="en">
       <GeneriqueFormulaire locale="fr" spec={appliquerTarifsSurSpec(spec as any)} />
     </GeneriqueGuarded>
   );

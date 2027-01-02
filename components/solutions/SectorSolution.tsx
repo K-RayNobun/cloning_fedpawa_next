@@ -337,7 +337,7 @@ export default function SectorSolution({
       <div className="sector-photo-band">
         <figure className="spb-item spb-main">
           {/* eslint-disable-next-line @next/next/no-img-element -- dimensions inconnues */}
-          <img src={media.band} alt={t.hero.title} loading="eager" />
+          <img src={media.band} alt={t.hero.title} loading="eager" width={1600} height={600} style={{ width: "100%", height: "auto", aspectRatio: "1600 / 600", objectFit: "cover" }} />
           <figcaption>
             <span className="spb-caption">
               {BAND_CAPTIONS[sectorSlug]?.[locale]?.[0] ??
@@ -347,7 +347,7 @@ export default function SectorSolution({
         </figure>
         <figure className="spb-item">
           {/* eslint-disable-next-line @next/next/no-img-element -- dimensions inconnues */}
-          <img src={media.narrative} alt={t.hero.title} loading="lazy" />
+          <img src={media.narrative} alt={t.hero.title} loading="lazy" width={1200} height={700} style={{ width: "100%", height: "auto", aspectRatio: "1200 / 700", objectFit: "cover" }} />
           <figcaption>
             <span className="spb-caption">
               {BAND_CAPTIONS[sectorSlug]?.[locale]?.[1] ??
@@ -444,7 +444,7 @@ export default function SectorSolution({
             </div>
             <div className="sector-narrative-visual">
               {/* eslint-disable-next-line @next/next/no-img-element -- dimensions inconnues */}
-              <img src={media.narrative} alt={t.hero.title} loading="lazy" />
+              <img src={media.narrative} alt={t.hero.title} loading="lazy" width={1200} height={700} style={{ width: "100%", height: "auto", aspectRatio: "1200 / 700", objectFit: "cover" }} />
               <div className="sector-narrative-progress" aria-hidden="true">
                 <div
                   className="sector-narrative-fill"

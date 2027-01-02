@@ -8,6 +8,18 @@
    par Next (ordre non contrôlable, constaté : sombre AVANT clair). */
 @layer legacy {
 :root {
+  /* KEEN-0074 : échelle de z-index fermée — plus d'invention de valeurs
+     littérales (10000 etc.) à chaque nouvelle modale. */
+  --z-base: 0;
+  --z-content: 2;
+  --z-float: 80;
+  --z-header: 90;
+  --z-overlay: 94;
+  --z-topbar: 100;
+  --z-mobile-nav: 110;
+  --z-modal: 130;
+  --z-toast: 140;
+  --z-critical: 200;
   --font-serif: var(--font-playfair), Georgia, serif;
   --font-sans: var(--font-open-sans), "Helvetica Neue", Arial, sans-serif;
   --font-heading: var(--font-playfair), Georgia, serif;
@@ -467,4 +479,29 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* KEEN-0072 : fil d'Ariane des pages internes (PageBreadcrumb). */
+.hero-breadcrumb { margin-bottom: 14px; }
+.hero-breadcrumb a { text-decoration: underline; text-underline-offset: 2px; }
+
+/* KEEN-0073 : classes d'alerte référencées par les écrans de garde
+   (GeneriqueGuarded, Guarded, Auth) — désormais réellement définies
+   (un message critique ne doit pas ressembler à du texte brut). */
+.alert {
+  padding: 14px 18px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.alert-info {
+  background: rgba(21, 41, 77, 0.06);
+  border-color: rgba(21, 41, 77, 0.25);
+  color: var(--color-primary, #15294D);
+}
+.alert-warning {
+  background: rgba(180, 35, 24, 0.05);
+  border-color: rgba(180, 35, 24, 0.35);
+  color: var(--danger, #B42318);
 }

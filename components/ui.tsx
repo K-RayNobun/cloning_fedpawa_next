@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PageBreadcrumb from "./ui/PageBreadcrumb";
 import { Icon } from "./icons";
 import Counter from "./Counter";
 
@@ -57,10 +58,12 @@ type KitProps = Record<string, any>;
 /* ---------- Hero de page interne (B1) ----------
    Enrichi à la façon des pages industrie longues : ligne de preuve sociale
    (kicker), liste de points clés et badge de confiance sous le CTA. */
-export function PageHero({ badge, kicker = badge, title, subtitle, text, bullets, trust, cta, ctaHref, ctaNote, ctaModal = false, contactProfile, secondary, secondaryHref, children }: KitProps) {
+export function PageHero({ badge, kicker = badge, title, subtitle, text, bullets, trust, cta, ctaHref, ctaNote, ctaModal = false, contactProfile, secondary, secondaryHref, breadcrumb, children }: KitProps) {
   return (
     <section className="page-hero">
       <div className="container">
+        {/* KEEN-0072 : fil d'Ariane automatique pour toute route à profondeur >= 2 (composant client séparé). */}
+        <PageBreadcrumb />
         <div className="hero-content">
           {badge ? <span className="hero-badge">{badge}</span> : null}
           {kicker ? <p className="hero-kicker">{kicker}</p> : null}
