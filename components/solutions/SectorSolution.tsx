@@ -256,6 +256,9 @@ export default function SectorSolution({
 
   const onHudMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse") return;
+    // KEEN-0082 : parallaxe désactivée si prefers-reduced-motion
+    // (utilisateurs vestibulaires — SC 2.3.3).
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const el = hudRef.current;
     if (!el) return;
     const r = el.getBoundingClientRect();

@@ -586,7 +586,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
   // moins ~1,4 s (phase de retour visible), puis la boîte « Envoyés » est
   // rechargée et affichée — le mail envoyé y est immédiatement visible.
 
-  const ouvrirNouveau = () => {
+  const ouvrirNouveau = async () => {
     setView("nouveau");
     setSendError("");
     setSendSuccess("");
@@ -597,8 +597,9 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
     setFormPiecesJointes([]);
   };
 
-  const annulerNouveau = () => {
-    if (dirty && !window.confirm("Vous avez des modifications non enregistrées. Quitter quand même ?")) return;
+  const annulerNouveau = async () => {
+    // KEEN-0063/0067 : confirmation accessible + texte du dictionnaire.
+        if (dirty && !(await confirmDialog({ message: t.confirmQuitter, danger: true }))) return;
     setView("liste");
   };
 
@@ -663,8 +664,9 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
     setView("repondre");
   };
 
-  const annulerReponse = () => {
-    if (dirty && !window.confirm("Vous avez des modifications non enregistrées. Quitter quand même ?")) return;
+  const annulerReponse = async () => {
+    // KEEN-0063/0067 : confirmation accessible + texte du dictionnaire.
+        if (dirty && !(await confirmDialog({ message: t.confirmQuitter, danger: true }))) return;
     setReplyingTo(null);
     setView("detail");
   };
@@ -700,8 +702,9 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
     setView("transfert");
   };
 
-  const annulerTransfert = () => {
-    if (dirty && !window.confirm("Vous avez des modifications non enregistrées. Quitter quand même ?")) return;
+  const annulerTransfert = async () => {
+    // KEEN-0063/0067 : confirmation accessible + texte du dictionnaire.
+        if (dirty && !(await confirmDialog({ message: t.confirmQuitter, danger: true }))) return;
     setTransfertDest("");
     setTransfertSujet("");
     setTransfertCorps("");
@@ -1956,8 +1959,9 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                 <button
                 type="button"
                 className="btn btn-outline mail-btn-delete"
-                onClick={() => {
-                  if (window.confirm("Supprimer le brouillon en cours ?")) clearDraft();
+                onClick={async () => {
+                  // KEEN-0063/0067 : confirmation accessible + texte du dictionnaire.
+                        if (await confirmDialog({ message: t.confirmSupprimerBrouillon, danger: true })) clearDraft();
                 }}
               >
                   SUPPRIMER

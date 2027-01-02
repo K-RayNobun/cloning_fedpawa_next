@@ -42,6 +42,7 @@ import NotificationPopup from "@/components/pwa/NotificationPopup";
 import WelcomeTour from "@/components/tutoriels/WelcomeTour";
 import EmailVerificationProvider from "@/components/verification/EmailVerificationProvider";
 import { GlobalLoaderProvider } from "@/components/ui/GlobalLoaderContext";
+import { ConfirmDialogHost } from "@/components/ui/confirm";
 import PageLoader from "@/components/ui/PageLoader";
 import { getDictionary } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/routes";
@@ -165,6 +166,8 @@ export default function EnRootLayout({ children }: { children: React.ReactNode }
       </head>
       <body>
         <GlobalLoaderProvider>
+          {/* KEEN-0063 : accessible dialog host (replaces native alert/confirm) */}
+          <ConfirmDialogHost confirmLabel="Confirm" cancelLabel="Cancel" closeLabel="Close" />
           {/* P3 — trio transverse de la référence (copie ALT). */}
           <PromoBanner />
           {/* is-active polyfill: parité PHP (état actif rendu avant JS, aucun flash) */}

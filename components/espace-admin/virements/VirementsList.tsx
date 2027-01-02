@@ -4,6 +4,7 @@
 
 "use client";
 
+import { confirmDialog } from "@/components/ui/confirm";
 import { useEffect, useState } from "react";
 import { apiAuthGet, apiAuthPost, apiAuthGetBlob } from "@/lib/auth";
 import type { Locale } from "@/lib/i18n";
@@ -246,14 +247,14 @@ function VirementDetail({
       window.open(url, "_blank", "noopener,noreferrer");
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch {
-      alert("Impossible de charger la preuve. Réessayez.");
+      void confirmDialog({ message: "Impossible de charger la preuve. Réessayez." });
     } finally {
       setProofLoading(false);
     }
   };
 
   const handleValider = async () => {
-    if (!confirm("Valider ce virement ?")) return;
+    if (!(await confirmDialog({ message: "Valider ce virement ?", danger: true }))) return;
     setIsProcessing(true);
     try {
       const res = await apiAuthPost(
@@ -264,7 +265,7 @@ function VirementDetail({
       onRefresh();
       onClose();
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Erreur");
+      void confirmDialog({ message: e instanceof Error ? e.message : "Erreur" });
     } finally {
       setIsProcessing(false);
     }
@@ -273,7 +274,7 @@ function VirementDetail({
   const handleRejeter = async () => {
     const motif = prompt("Motif du rejet (obligatoire) :");
     if (!motif || motif.trim() === "") {
-      alert("Un motif est requis pour rejeter.");
+      void confirmDialog({ message: "Un motif est requis pour rejeter." });
       return;
     }
     setIsProcessing(true);
@@ -286,7 +287,7 @@ function VirementDetail({
       onRefresh();
       onClose();
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Erreur");
+      void confirmDialog({ message: e instanceof Error ? e.message : "Erreur" });
     } finally {
       setIsProcessing(false);
     }

@@ -281,7 +281,19 @@ export default function PublicationsFeed({ locale = "fr" }: PublicationsFeedProp
             </p>
           )}
 
-          {loading && !resp && <p className="pub-empty">{t.loading}</p>}
+          {/* KEEN-0081 : squelette aligné au layout du feed (ancien composant mort PageSkeletonLoader retiré — un spinner générique était le seul état de chargement). */}
+          {loading && !resp && (
+            <div className="pub-feed" aria-busy="true" role="status" aria-label={t.loading}>
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="pub-skeleton-card" style={{ padding: "18px", border: "1px solid var(--border-subtle, #E2DDD5)", borderRadius: "12px", background: "var(--card-bg, #fff)" }}>
+                  <div style={{ height: "14px", width: "55%", borderRadius: "6px", background: "var(--skeleton, rgba(10,20,36,0.08))", marginBottom: "12px" }} />
+                  <div style={{ height: "10px", width: "92%", borderRadius: "6px", background: "var(--skeleton, rgba(10,20,36,0.06))", marginBottom: "8px" }} />
+                  <div style={{ height: "10px", width: "78%", borderRadius: "6px", background: "var(--skeleton, rgba(10,20,36,0.06))", marginBottom: "8px" }} />
+                  <div style={{ height: "10px", width: "64%", borderRadius: "6px", background: "var(--skeleton, rgba(10,20,36,0.06))" }} />
+                </div>
+              ))}
+            </div>
+          )}
 
           {!loading && resp && resp.data.length === 0 && (
             <p className="pub-empty">{t.empty}</p>

@@ -14,6 +14,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { type Locale, getPageDictionary } from "@/lib/i18n";
+import { confirmDialog } from "@/components/ui/confirm";
 import { routesFor } from "@/lib/routes";
 import {
   adminFetchPublications,
@@ -263,8 +264,9 @@ export default function AdminPublications({
       .finally(() => setBusy(false));
   };
 
-  const onSupprimer = (id: number) => {
-    if (!window.confirm(t.confirmSupprimer)) return;
+  const onSupprimer = async (id: number) => {
+    // KEEN-0063 : confirmation accessible, texte du dictionnaire.
+    if (!(await confirmDialog({ message: t.confirmSupprimer, danger: true }))) return;
     setBusy(true);
     adminDeletePublication(id)
       .then(() => {

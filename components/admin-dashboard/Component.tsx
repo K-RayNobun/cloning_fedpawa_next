@@ -20,6 +20,7 @@ import {
   apiAuthPostForm,
 } from "@/lib/auth";
 import { getFriendlyErrorMessage } from "@/lib/errors";
+import { confirmDialog } from "@/components/ui/confirm";
 import type {
   AdminLists,
   AdminOverview,
@@ -1896,7 +1897,8 @@ function TabMessages() {
   const [resettingThrottleId, setResettingThrottleId] = useState<string | null>(null);
 
   const resetThrottle = async (email: string, userType: string) => {
-    if (!window.confirm(`Réinitialiser les tentatives de connexion pour ${email} ?`)) return;
+    // KEEN-0063 : confirmation accessible (texte FR — page sans dictionnaire).
+    if (!(await confirmDialog({ message: `Réinitialiser les tentatives de connexion pour ${email} ?`, danger: true }))) return;
     const key = `${email}:${userType}`;
     setResettingThrottleId(key);
     try {

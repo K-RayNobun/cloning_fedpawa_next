@@ -453,3 +453,18 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   .timeline-item { opacity: 1 !important; transform: none !important; }
 }
 }
+
+/* KEEN-0082 : garde globale prefers-reduced-motion — toute transition et
+   animation non essentielle est neutralisée quand la préférence système
+   est active (WCAG 2.2 SC 2.3.3). Les gardes JS (Reveal, parallaxe HUD)
+   complètent cette règle côté script. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

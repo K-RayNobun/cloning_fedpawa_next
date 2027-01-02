@@ -67,6 +67,8 @@ export const adminMailsFr: PageDict = {
   envoyesTitre: "Courriers envoyés",
   envoyesSubtitle: "Historique des e-mails envoyés depuis l'administration.",
   envoyesEmpty: "Aucun courrier envoyé pour le moment.",
+  confirmQuitter: "Vous avez des modifications non enregistrées. Quitter quand même ?",
+  confirmSupprimerBrouillon: "Supprimer le brouillon en cours ?",
 };
 
 export const adminMailsEn: PageDict = {
@@ -131,4 +133,6 @@ export const adminMailsEn: PageDict = {
   envoyesTitre: "Sent messages",
   envoyesSubtitle: "History of emails sent from the administration.",
   envoyesEmpty: "No messages sent yet.",
+  confirmQuitter: "You have unsaved changes. Leave anyway?",
+  confirmSupprimerBrouillon: "Delete the current draft?",
 };

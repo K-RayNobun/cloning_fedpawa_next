@@ -695,7 +695,8 @@ function TabAbonnement({ routes }: { routes: ReturnType<typeof routesFor> }) {
   };
 
   const resilierAbonnement = async () => {
-    if (!window.confirm("Êtes-vous sûr de vouloir résilier votre abonnement ? Cette action est irréversible.")) return;
+    // KEEN-0063 : confirmation accessible (texte FR — page sans dictionnaire).
+    if (!(await confirmDialog({ message: "Êtes-vous sûr de vouloir résilier votre abonnement ? Cette action est irréversible.", danger: true }))) return;
     setResiliating(true);
     try {
       // M11 (audit 2026-12-27) : l'ancien appel visait la route admin

@@ -7,6 +7,7 @@
 "use client";
 
 import Link from "next/link";
+import { confirmDialog } from "@/components/ui/confirm";
 import { useEffect, useRef, useState } from "react";
 import { type Locale, getPageDictionary } from "@/lib/i18n";
 import { routesFor } from "@/lib/routes";
@@ -468,7 +469,8 @@ export default function About({ locale = "fr" }: AboutProps) {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              window.alert(t.modalSuccess);
+              // KEEN-0063 : feedback homogène — dialogue accessible au lieu d'un alert natif.
+              void confirmDialog({ message: t.modalSuccess, cancelLabel: null, confirmLabel: "OK" });
               setRdvSent(true);
               setRdvOpen(false);
             }}

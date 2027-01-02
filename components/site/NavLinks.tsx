@@ -123,7 +123,8 @@ export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
             {solutionsI18n.menu}
             <Icon name="chevron" size={12} />
           </button>
-          <div className="nav-mega-panel" role="menu" id="nav-mega-panel">
+          {/* KEEN-0065 : navigation = liste de liens, pas un pattern menu ARIA (le pattern menu exige la navigation aux flèches). */}
+          <div className="nav-mega-panel" id="nav-mega-panel">
             <div className="nav-mega-inner">
               <div className="nav-mega-col nav-mega-col-main">
                 <p className="nav-mega-title">{solutionsI18n.title}</p>
@@ -133,7 +134,7 @@ export default function NavLinks({ locale = "fr" }: { locale?: "fr" | "en" }) {
                       key={s.slug}
                       href={solutionHref(locale, s.slug)}
                       className="nav-mega-item"
-                      role="menuitem"
+                      
                     >
                       <span className="nav-mega-item-icon">
                         <Icon name={s.icon} size={20} />
