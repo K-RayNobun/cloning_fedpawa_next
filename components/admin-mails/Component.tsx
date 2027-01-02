@@ -15,15 +15,7 @@ import { type Locale, getPageDictionary } from "@/lib/i18n";
 import { routesFor } from "@/lib/routes";
 import { sanitizeMailHtml } from "@/lib/sanitize-mail-html";
 import { apiAuthGetBlob, getToken } from "@/lib/auth";
-import {
-  FiMenu,
-  FiInbox,
-  FiStar,
-  FiSend,
-  FiMail,
-  FiTrash2,
-  FiSearch,
-} from "react-icons/fi";
+import { Icon } from "@/components/icons";
 import { RichTextEditor } from "./RichTextEditor";
 import {
   MAILS_PAR_PAGE,
@@ -1068,7 +1060,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
             onClick={ouvrirNouveau}
             disabled={busy}
           >
-            Nouveau message <FiSend size={18} />
+            Nouveau message <Icon name="arrow" size={18} />
           </button>
           {/* Switch de compte (mandat 2026-12-31) : boîte et expédition
               suivent le compte choisi — Administrateur ou Support. */}
@@ -1098,7 +1090,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
             className={`mail-nav-item ${folder === "inbox" ? "active" : ""}`}
             onClick={() => setFolder("inbox")}
           >
-            <FiInbox size={18} /> Boîte de réception
+            <Icon name="mail" size={18} /> Boîte de réception
             {count && Math.max(count.non_lus || 0, imapUnreadCount) > 0 && folder === "inbox" && (
               <span className="mail-badge">{Math.max(count.non_lus || 0, imapUnreadCount)}</span>
             )}
@@ -1107,7 +1099,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
             className={`mail-nav-item ${folder === "favoris" ? "active" : ""}`}
             onClick={() => setFolder("favoris")}
           >
-            <FiStar size={18} /> Favoris
+            <Icon name="star" size={18} /> Favoris
             {count && count.non_lus > 0 && folder === "favoris" && (
               <span className="mail-badge">{count.non_lus}</span>
             )}
@@ -1116,7 +1108,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
             className={`mail-nav-item ${folder === "envoyes" ? "active" : ""}`}
             onClick={() => setFolder("envoyes")}
           >
-            <FiSend size={18} /> Envoyés
+            <Icon name="arrow" size={18} /> Envoyés
             {count && count.non_lus > 0 && folder === "envoyes" && (
               <span className="mail-badge">{count.non_lus}</span>
             )}
@@ -1125,7 +1117,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
             className={`mail-nav-item ${folder === "brouillons" ? "active" : ""}`}
             onClick={() => setFolder("brouillons")}
           >
-            <FiMail size={18} /> Brouillons
+            <Icon name="mail" size={18} /> Brouillons
             {count && count.non_lus > 0 && folder === "brouillons" && (
               <span className="mail-badge">{count.non_lus}</span>
             )}
@@ -1134,7 +1126,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
             className={`mail-nav-item ${folder === "corbeille" ? "active" : ""}`}
             onClick={() => setFolder("corbeille")}
           >
-            <FiTrash2 size={18} /> Corbeille
+            <Icon name="close" size={18} /> Corbeille
             {count && count.non_lus > 0 && folder === "corbeille" && (
               <span className="mail-badge">{count.non_lus}</span>
             )}
@@ -1152,7 +1144,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
         {/* Barre de recherche centrale (masquée en mode rédaction) */}
         {view !== "nouveau" && (
           <div className="mail-search-wrapper">
-            <span className="mail-search-icon"><FiSearch size={18} /></span>
+            <span className="mail-search-icon"><Icon name="search" size={18} /></span>
             <input
               type="search"
               className={`mail-search-input ${searchFocused ? 'mail-search-focused' : ''}`}
@@ -1201,7 +1193,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                 {(categorie.non_lus_count ?? 0) > 0 && (
                   <span className="mail-badge">{categorie.non_lus_count}</span>
                 )}
-                {isDefault && <span className="mail-badge-default"><FiStar size={14} fill="#f59e0b" /></span>}
+                {isDefault && <span className="mail-badge-default"><Icon name="star" size={14} /></span>}
                 {!categorie.est_systeme && (
                   <>
                     <button
@@ -1383,7 +1375,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                   disabled={imapLoading}
                   title={`Boîte et envoi actifs : ${compteActif?.adresse} — basculer vers ${imapAccount === 1 ? "le compte Support" : "le compte Administrateur"}`}
                 >
-                  <FiMail size={16} />
+                  <Icon name="mail" size={16} />
                   {compteActif ? `${compteActif.label} (${compteActif.adresse})` : `Compte ${imapAccount}`}
                 </button>
                 <button
@@ -1618,7 +1610,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                 className="btn btn-outline"
                 onClick={() => basculerFavori(detail.id)}
               >
-                {detail.lu ? <FiStar size={18} fill="#f59e0b" /> : <FiStar size={18} />} Favoris
+                {detail.lu ? <Icon name="star" size={18} /> : <Icon name="star" size={18} />} Favoris
               </button>
               <button
                 type="button"
@@ -1641,7 +1633,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                 className="btn btn-outline mail-btn-delete"
                 onClick={() => supprimerMail(detail.id, detail.sujet || "")}
               >
-                <FiTrash2 size={18} /> Supprimer
+                <Icon name="close" size={18} /> Supprimer
               </button>
             </div>
 

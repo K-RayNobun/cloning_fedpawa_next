@@ -42,7 +42,14 @@ export interface ApiErrorBody {
 
 export type ApiInit = Omit<RequestInit, "body"> & {
   body?: unknown;
+  /** KEEN-0050 : délai maximal en ms (défaut 30 s — opérations de
+   * paiement/signature re-soumissibles : l'UI n'est plus laissée dans un
+   * spinner infini qui autorise une double soumission). */
+  timeoutMs?: number;
 };
+
+/** Délai par défaut des appels API (ms). */
+export const DEFAULT_API_TIMEOUT_MS = 30_000;
 
 function buildUrl(path: string): string {
   if (/^https?:\/\//i.test(path)) return path;
@@ -79,7 +86,7 @@ export async function apiFetch<T = unknown>(
   path: string,
   init: ApiInit = {},
 ): Promise<T> {
-  const { body, ...rest } = init;
+  const { body, timeoutMs, ...rest } = init;
   const method = (init.method || "GET").toUpperCase();
   let response: Response;
 
@@ -88,16 +95,25 @@ export async function apiFetch<T = unknown>(
     startGlobalLoading(method);
   }
 
+  // KEEN-0050 : tout appel est borné dans le temps (AbortSignal.timeout) —
+  // une API en TCP-hang ne laisse plus l'UI pendre indéfiniment.
+  const signal = timeoutMs
+    ? AbortSignal.timeout(timeoutMs)
+    : rest.signal ?? AbortSignal.timeout(DEFAULT_API_TIMEOUT_MS);
   try {
     response = await fetch(buildUrl(path), {
       credentials: "include",
       ...rest,
+      signal,
       headers: buildHeaders(init),
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
-  } catch {
+  } catch (err) {
     if (typeof window !== "undefined") {
       stopGlobalLoading(method);
+    }
+    if (err instanceof DOMException && err.name === "TimeoutError") {
+      throw new ApiError(0, "Délai d'attente dépassé. Réessayez.");
     }
     throw new ApiError(0, "Erreur réseau : API inaccessible.");
   }
