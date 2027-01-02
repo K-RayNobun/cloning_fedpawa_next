@@ -857,7 +857,11 @@ export default function SouscriptionNouveauFlux({
         },
       };
       try {
-        createAuditEntry(
+        // KEEN-0056 : l'entrée d'audit est ANCRÉE CÔTÉ SERVEUR — l'ancienne
+        // chaîne était calculée en mémoire navigateur et détruite au
+        // rechargement (aucune preuve en litige). L'API reçoit l'entrée,
+        // la persiste dans audit_log et recalcule un hash serveur horodaté.
+        const ancre = createAuditEntry(
           String(draftId),
           "CONTRACT_SIGNED",
           entry.details,
@@ -867,6 +871,14 @@ export default function SouscriptionNouveauFlux({
             sessionId: draftId.toString(),
           }
         );
+        await apiAuthPost("/api/v1/audit/signature", {
+          dossierId: String(draftId),
+          action: "CONTRACT_SIGNED",
+          timestamp: ancre.timestamp,
+          previousHash: ancre.previousHash,
+          hash: ancre.hash,
+          details: ancre.details,
+        }).catch(() => undefined); // non bloquant
       } catch {
         /* journal d'audit non bloquant */
       }

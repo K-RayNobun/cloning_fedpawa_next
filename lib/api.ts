@@ -15,6 +15,12 @@ if (process.env.NODE_ENV === "production" && !rawApiUrl) {
 }
 export const API_BASE_URL = rawApiUrl ?? "http://localhost:8000";
 
+// KEEN-0004 : couplage explicite par import (plus d'état global posé sur
+// `window.__fedpawa*` par un autre module) — le client API importe le
+// loader directement ; l'appel est sans effet tant qu'aucun provider
+// n'est monté, mais la chaîne de dépendance est statique et vérifiable.
+import { startGlobalLoading, stopGlobalLoading } from "@/components/ui/GlobalLoaderContext";
+
 /** Erreur API unifiée : status HTTP + message serveur ou réseau. */
 export class ApiError extends Error {
   status: number;
@@ -78,11 +84,8 @@ export async function apiFetch<T = unknown>(
   let response: Response;
 
   // Notifier le début du chargement (côté client uniquement)
-  if (
-    typeof window !== "undefined" &&
-    (window as any).__fedpawaStartLoading
-  ) {
-    (window as any).__fedpawaStartLoading(method);
+  if (typeof window !== "undefined") {
+    startGlobalLoading(method);
   }
 
   try {
@@ -93,11 +96,8 @@ export async function apiFetch<T = unknown>(
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    if (
-      typeof window !== "undefined" &&
-      (window as any).__fedpawaStopLoading
-    ) {
-      (window as any).__fedpawaStopLoading(method);
+    if (typeof window !== "undefined") {
+      stopGlobalLoading(method);
     }
     throw new ApiError(0, "Erreur réseau : API inaccessible.");
   }
@@ -108,20 +108,14 @@ export async function apiFetch<T = unknown>(
       | null;
     const message =
       parsed?.message ?? `Erreur API (${response.status} ${response.statusText}).`;
-    if (
-      typeof window !== "undefined" &&
-      (window as any).__fedpawaStopLoading
-    ) {
-      (window as any).__fedpawaStopLoading(method);
+    if (typeof window !== "undefined") {
+      stopGlobalLoading(method);
     }
     throw new ApiError(response.status, message, parsed ?? null);
   }
 
-  if (
-    typeof window !== "undefined" &&
-    (window as any).__fedpawaStopLoading
-  ) {
-    (window as any).__fedpawaStopLoading(method);
+  if (typeof window !== "undefined") {
+    stopGlobalLoading(method);
   }
 
   return (await parseBody(response)) as T;

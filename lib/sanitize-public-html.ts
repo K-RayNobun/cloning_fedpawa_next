@@ -46,9 +46,27 @@ function safeUrl(raw: string | null): string | null {
   return raw;
 }
 
-/** Assainit du HTML non fiable pour un rendu public. Côté client uniquement. */
+/**
+ * KEEN-0038 : le saniteur est ISOMORPHE — plus de no-op silencieux en SSR.
+ * Côté serveur (pas de DOMParser), un assainissement dégradé mais réel est
+ * appliqué (retrait des blocs dangereux, des attributs on*, des schémas
+ * interdits) ; le client ré-applique l'allowlist complète à l'hydratation.
+ */
+function sanitizeServerFallback(html: string): string {
+  return html
+    // Blocs porteurs de payloads, contenus compris.
+    .replace(/<\s*(script|style|iframe|object|embed|form|svg|math|base|meta|link|template)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+    .replace(/<\s*(script|style|iframe|object|embed|form|svg|math|base|meta|link|template)[^>]*\/>/gi, "")
+    .replace(/<\s*(script|style|iframe|object|embed|form|svg|math|base|meta|link|template)[^>]*>/gi, "")
+    // Attributs d'événement (on*) et javascript:/data:/vbscript:.
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/\s(href|src|action|formaction)\s*=\s*("\s*(javascript|data|vbscript):[^"]*"|'\s*(javascript|data|vbscript):[^']*'|(javascript|data|vbscript):[^\s>]+)/gi, ' $1="#"');
+}
+
+/** Assainit du HTML non fiable pour un rendu public (isomorphe). */
 export function sanitizePublicHtml(html: string): string {
-  if (typeof window === "undefined" || !html) return html || "";
+  if (!html) return "";
+  if (typeof window === "undefined") return sanitizeServerFallback(html);
   const doc = new DOMParser().parseFromString(html, "text/html");
 
   // 1. Retrait des nœuds interdits ENTIERS (y compris leur contenu pour

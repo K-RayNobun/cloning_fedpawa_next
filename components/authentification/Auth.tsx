@@ -132,8 +132,11 @@ export default function Auth({ locale = "fr" }: AuthProps) {
       const safeNext = isSafeNextPath(next) ? next : null;
       setTimeout(() => {
         // Admin: redirect backend explicite. Client: ?next= puis espace client.
+        // KEEN-0022 : plus d'artefact legacy — le routage admin repose sur
+        // `role` (le champ `redirect` porte la route canonique ; l'ancienne
+        // valeur « admin_dashboard.html » reste tolérée pour compat).
         const base =
-          data.redirect === "admin_dashboard.html"
+          data.role === "admin" || data.redirect === "admin_dashboard.html"
             ? routes.adminDashboard
             : data.redirect || routes.espaceClient;
         window.location.href = safeNext ?? base;

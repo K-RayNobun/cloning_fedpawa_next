@@ -89,14 +89,10 @@ export function getMinDuration(method: string = "GET"): number {
   return minDurationByType[method] || 300;
 }
 
-// Exposer globalement pour les scripts inline et lib/api.ts
-if (typeof window !== "undefined") {
-  (window as any).__fedpawaStartLoading = startGlobalLoading;
-  (window as any).__fedpawaStopLoading = stopGlobalLoading;
-  (window as any).__fedpawaMarkUrlVisited = markUrlVisited;
-  (window as any).__fedpawaIsUrlNew = isUrlNew;
-  (window as any).__fedpawaGetMinDuration = getMinDuration;
-}
+// KEEN-0004 : lib/api.ts importe désormais directement ces fonctions —
+// plus de pont implicite par `window.__fedpawa*` (couplage statique,
+// vérifiable par le compilateur). Les scripts inline historiques, s'ils
+// existent encore, utilisent withLoader via le contexte React.
 
 /**
  * Wrapper qui affiche le loader global pendant l'exécution d'une promise.

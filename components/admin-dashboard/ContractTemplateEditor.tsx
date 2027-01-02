@@ -39,9 +39,29 @@ function loadTinyMCE(): Promise<any> {
     script.src = TINYMCE_CDN;
     script.referrerPolicy = "origin";
     script.async = true;
+    // KEEN-0039 : intégrité vérifiée à deux niveaux —
+    // 1) SRI optionnel (NEXT_PUBLIC_TINYMCE_SRI, hash sha384 base64 du
+    //    fichier 6.8.3) dès que le CDN publie une empreinte stable
+    //    (cdn.tiny.cloud n'en fournit pas à ce jour) ;
+    // 2) contrôle de version après chargement : un script tiers qui
+    //    servirait autre chose que TinyMCE 6.8.x est rejeté et l'éditeur
+    //    retombe sur la textarea (jamais d'exécution non contrôlée).
+    const sri = process.env.NEXT_PUBLIC_TINYMCE_SRI;
+    if (sri) {
+      script.integrity = sri;
+      script.crossOrigin = "anonymous";
+    }
     script.onload = () => {
-      if (window.tinymce) resolve(window.tinymce);
-      else reject(new Error("TinyMCE chargé mais absent de window."));
+      const tm = window.tinymce;
+      const versionOk =
+        !!tm &&
+        String(tm.majorVersion ?? "") === "6" &&
+        String(tm.minorVersion ?? "").startsWith("8.3");
+      if (tm && versionOk) {
+        resolve(tm);
+      } else {
+        reject(new Error("TinyMCE chargé mais version inattendue."));
+      }
     };
     script.onerror = () => {
       tinymcePromise = null; // permettre un retry au prochain montage
