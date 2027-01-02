@@ -5,7 +5,8 @@
 // Barre latérale, recherche centrale, onglets catégories dynamiques,
 // liste de mails en 2 lignes avec sélection multiple, vue détail style site FEDPAWA,
 // envoi / réponse / suppression / favori / création de catégories.
-// Données : repli sur DEMO_MAILS si l'API répond 404.
+// Données : Correction #10 — plus AUCUN repli sur des mails de démonstration.
+// Inbox vide = état honnête (réception indisponible si aucun mail reçu).
 // ==========================================================
 
 import Link from "next/link";
@@ -26,6 +27,7 @@ import {
 import { RichTextEditor } from "./RichTextEditor";
 import {
   MAILS_PAR_PAGE,
+  adminFetchEnvoyeDetail,
   adminFetchMail,
   adminFetchMails,
   adminFetchMailsCount,
@@ -55,7 +57,6 @@ import {
   type MailSegment,
   type UserCategory,
   type ImapMessage,
-  DEMO_MAILS,
   adminUploadPieceJointe,
 } from "@/lib/mails";
 
@@ -360,11 +361,12 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
     setImapSyncing(true);
     setImapError("");
     try {
+      // Correction #10 : le mode direct IMAP est désactivé — la réception
+      // passe par mails_recus (le sync serveur importe les messages), puis
+      // l'inbox API. Plus d'affichage UID direct (ids incohérents).
       await adminFetchImapSync(imapAccount);
-      const messages = rechercheAppliquee
-        ? await adminSearchImapMails(imapAccount, rechercheAppliquee)
-        : await adminFetchImapMails(imapAccount, imapCurrentPage, 'INBOX');
-      setImapMails(messages);
+      setImapMails([]);
+      load();
     } catch (e) {
       setImapError(e instanceof Error ? e.message : "Échec du chargement des mails IMAP.");
       setImapMails([]);
@@ -372,7 +374,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
       setImapLoading(false);
       setImapSyncing(false);
     }
-  }, [imapAccount, rechercheAppliquee]);
+  }, [imapAccount, rechercheAppliquee, load]);
 
   const rafraîchirImap = useCallback(() => {
     loadImapMails();
@@ -491,6 +493,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
   // ---------- Conversion IMAP → format d'affichage ----------
   const imapToMailSummary = useCallback((m: ImapMessage): MailSummary => ({
     id: m.uid,
+    type: "imap",
     expediteur: m.expediteur,
     destinataires: [],
     sujet: m.sujet,
@@ -503,6 +506,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
   // ---------- Conversion MailEnvoye → format d'affichage ----------
   const envoyeToMailSummary = useCallback((e: MailEnvoye): MailSummary => ({
     id: e.id,
+    type: "envoye",
     expediteur: e.expediteur,
     destinataires: e.destinataire ? [e.destinataire] : [],
     sujet: e.sujet,
@@ -515,7 +519,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
 
   // ---------- Données affichées ----------
   const mailsDisplay = useMemo(() => {
-    const apiMails = resp?.data ?? [];
+    const apiMails = (resp?.data ?? []).map((m) => ({ ...m, type: "recu" as const }));
     let list: MailSummary[];
     // M20 (audit 2026-12-27) : les données réelles de l'API passent désormais
     // par le MÊME pipeline dossiers/filtre/recherche/tri que les autres
@@ -538,11 +542,10 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
         default: // inbox
           list = [...apiMails];
       }
-    } else if (folder === "inbox" && imapMails.length > 0) {
-      // Utiliser les vrais mails IMAP pour l'onglet inbox
-      list = imapMails.map(imapToMailSummary);
     } else {
-      list = [...DEMO_MAILS];
+      // Correction #10 : plus AUCUN repli sur des mails de démonstration —
+      // inbox vide = état honnête (réception indisponible si aucun mail reçu).
+      list = [];
       switch (folder) {
         case "inbox":
           break;
@@ -582,11 +585,6 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
   // UX (mandat client) : le clic sur « Envoyer » affiche « ENVOI... » au
   // moins ~1,4 s (phase de retour visible), puis la boîte « Envoyés » est
   // rechargée et affichée — le mail envoyé y est immédiatement visible.
-  const DUREE_ENVOI_MIN_MS = 1400;
-  const attendrePhaseEnvoi = async (t0: number) => {
-    const reste = DUREE_ENVOI_MIN_MS - (Date.now() - t0);
-    if (reste > 0) await new Promise((res) => setTimeout(res, reste));
-  };
 
   const ouvrirNouveau = () => {
     setView("nouveau");
@@ -609,7 +607,6 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
     setBusy(true);
     setSendError("");
     setSendSuccess("");
-    const t0 = Date.now();
     try {
       // 1. Téléverser les pièces jointes (l'API d'envoi n'accepte que des
       //    URL hébergées) : elles étaient auparavant collectées puis jamais
@@ -646,8 +643,6 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
               compte: imapAccount,
             };
       const r = await adminSendMail(payload);
-      // Phase « ENVOI... » minimale pour une UX lisible (1-2 s).
-      await attendrePhaseEnvoi(t0);
       setSendSuccess(r.message);
       clearDraft();
       // Le mail envoyé doit être visible dans la boîte des envois :
@@ -656,7 +651,6 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
       setFolder("envoyes");
       setView("liste");
     } catch (e) {
-      await attendrePhaseEnvoi(t0);
       setSendError(e instanceof Error ? e.message : "Échec de l'envoi de l'e-mail.");
     } finally {
       setBusy(false);
@@ -680,7 +674,6 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
     setBusy(true);
     setSendError("");
     setSendSuccess("");
-    const t0 = Date.now();
     try {
       const r = await adminReplyMail(replyingTo, {
         sujet: replyDraft.sujet || undefined,
@@ -689,13 +682,11 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
         // Compte d'expédition : le compte de boîte actif (mandat 2026-12-31).
         compte: imapAccount,
       });
-      await attendrePhaseEnvoi(t0);
       setSendSuccess(r.message);
       setView("detail");
-      if (detail) ouvrir(detail.id);
+      if (detail) ouvrir(detail.id, detail.type);
       loadEnvoyes();
     } catch (e) {
-      await attendrePhaseEnvoi(t0);
       setSendError(e instanceof Error ? e.message : "Échec de l'envoi de la réponse.");
     } finally {
       setBusy(false);
@@ -722,7 +713,6 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
     setBusy(true);
     setSendError("");
     setSendSuccess("");
-    const t0 = Date.now();
     try {
       const r = await adminSendMail({
         destinataire: transfertDest,
@@ -731,19 +721,17 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
         corps_texte: transfertCorps,
         compte: imapAccount,
       });
-      await attendrePhaseEnvoi(t0);
       setSendSuccess(r.message);
       setView("detail");
       loadEnvoyes();
     } catch (e) {
-      await attendrePhaseEnvoi(t0);
       setSendError(e instanceof Error ? e.message : "Échec du transfert.");
     } finally {
       setBusy(false);
     }
   };
 
-  const ouvrir = (id: number, e?: React.MouseEvent) => {
+  const ouvrir = (id: number, type: "recu" | "envoye" | "imap" = "recu", e?: React.MouseEvent) => {
     // Si Ctrl/Cmd+clic, ouvrir dans un nouvel onglet (géré par le navigateur)
     if (e && (e.ctrlKey || e.metaKey)) return;
     setSelectedMailId(id);
@@ -751,11 +739,26 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
     setDetail(null);
     setDetailError(null);
     setView("detail");
-    adminFetchMail(id)
-      .then((d) => {
-        setDetail(d);
-        setDetailDemo(Boolean((d as { demo?: boolean }).demo));
-        if (!d.lu) void marquerLu(d.id);
+    // Correction #10 : les envoyés vivent dans mails_envoyes (endpoint dédié) —
+    // avant, le clic cherchait toujours dans mails_recus → « Impossible
+    // d'afficher le contenu de ce mail. »
+    const requete: Promise<any> =
+      type === "envoye" ? adminFetchEnvoyeDetail(id) : adminFetchMail(id);
+    requete
+      .then((d: any) => {
+        setDetail(
+          type === "envoye"
+            ? {
+                ...d,
+                type: "envoye",
+                destinataires: [d.destinataire],
+                recu_le: d.envoye_le ?? new Date().toISOString(),
+                lu: true,
+              }
+            : d,
+        );
+        setDetailDemo(false);
+        if (type === "recu" && d.lu === false) void marquerLu(d.id);
       })
       .catch(() => {
         setDetailError("Impossible d'afficher le contenu de ce mail.");
@@ -1028,7 +1031,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
           );
         } else if (e.key === "Enter" && keyboardFocusedIndex !== null) {
           e.preventDefault();
-          ouvrir(mailsDisplay[keyboardFocusedIndex].id);
+          ouvrir(mailsDisplay[keyboardFocusedIndex].id, mailsDisplay[keyboardFocusedIndex].type);
         } else if (e.key === "Delete" && keyboardFocusedIndex !== null) {
           e.preventDefault();
           supprimerMail(mailsDisplay[keyboardFocusedIndex].id, mailsDisplay[keyboardFocusedIndex].sujet);
@@ -1496,7 +1499,7 @@ export default function AdminMails({ locale = "fr" }: AdminMailsProps) {
                         }
                         setDraggedMailId(null);
                       }}
-                      onClick={(e) => ouvrir(m.id, e)}
+                      onClick={(e) => ouvrir(m.id, m.type, e)}
                     >
                       <td className="mail-td-checkbox">
                         <input type="checkbox" checked={isSelected(m.id)} onChange={(e) => toggleSelect(m.id, e)} />
